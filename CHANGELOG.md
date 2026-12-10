@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5rc1
+
+- Integrate counterexample-driven air refinement into the ordinary Planner.optimize / native optimization action.
+- Select paths from actual bottleneck completion times and rail reversal; preserve original processing geometry and gun-off hold locations.
+- Use station CAD, robot model, registered rail intervals and station/call speed limits. Save actual counterexamples and partial geometry progress between calls.
+- Run normal full static and all-robot-pair time verification before replacing the master paths, selected execution and export basis.
+- Keep the complete incumbent if a path or time candidate fails; continue the existing timing and assignment feedback flow when air refinement does not improve it.
+- 42 source regression tests. Installed wheel and real-geometry qualification are recorded separately in SDK_VALIDATION.json.
+
+
 ## 0.1.4rc1
 
 - Add counterexample-driven air-path decomposition. Failed actual connections select retained safe waypoints; accepted chords enter a directed graph with original edges preserved.
