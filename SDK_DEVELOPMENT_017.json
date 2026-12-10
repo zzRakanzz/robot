@@ -1,0 +1,85 @@
+{
+  "schema": "glueplan_sdk_development_qualification/v1",
+  "version": "0.1.7.dev3",
+  "branch": "codex/timing-priority017",
+  "stable_version": "0.1.6rc1",
+  "source_and_installed_tests": 56,
+  "tests_passed": true,
+  "engine_hashes_matched": true,
+  "source_CRC_passed": true,
+  "actual_current_package_API_test": {
+    "schema": "installed_sdk_execution_option_expansion/v1",
+    "version": "0.1.7.dev3",
+    "actual_public_API": [
+      "Planner.optimize",
+      "Planner.verify"
+    ],
+    "accepted": true,
+    "joint_verified": true,
+    "covered_count": 164,
+    "before_Cmax_s": 787.7355448870039,
+    "Cmax_s": 787.7355448870039,
+    "all_four_processing_s": 1.7833867460932993,
+    "total_rail_distance_m": 114.52319490887727,
+    "minimum_interrobot_mm": 7.000102968453612,
+    "clock_sha256": "a3a304daf4d256781e8d6c2b98b071452fa2dd023c1927da02cac627234bb229",
+    "command_clock_sha256": "f099058d214ce43c704f2391c641345ed03d30d480a089cb180af24bf0afdfd4",
+    "baseline_files_unchanged": true,
+    "prior_candidate_attempt_reused": true,
+    "new_neural_training_performed": false,
+    "wall_s": 886.8495851326734,
+    "timing_stage_actually_serviced_in_previous_dev2": true,
+    "continuation_action_regression_fixed": true,
+    "status": "passed",
+    "peak_process_tree_RSS_bytes": 6422573056,
+    "lease_released": true
+  },
+  "previous_dev1_API_test": {
+    "operations": [
+      "Planner.optimize",
+      "Planner.verify",
+      "Planner.export"
+    ],
+    "covered_count": 164,
+    "Cmax_s": 787.7355448870039,
+    "all_four_processing_s": 1.7833867460932993,
+    "ten_CSV_column_and_event_audits_passed": true
+  },
+  "previous_dev2_failure": {
+    "reason": "Unverified reassigned child inherited optimize action",
+    "fix": "Explicit planning continuation for the new child",
+    "regression_test_passed": true
+  },
+  "specialized_current_geometry_experiments": {
+    "priority_searches": 2,
+    "priority_candidates_each": 32,
+    "improved_execution_adopted": false,
+    "reservation_candidates": 12,
+    "wait_position_screens": 19,
+    "processing_target_groups": 36,
+    "target_samples_clear": 28,
+    "target_conflicts": 8,
+    "local_target_sampling_max_period_s": 0.05,
+    "local_clear_is_not_full_clock_acceptance": true
+  },
+  "neural_weights_changed": false,
+  "new_neural_training_performed": false,
+  "EXE_replaced": false,
+  "real_hardware_validated": false,
+  "stable_delivery_replaced": false,
+  "artifacts": [
+    {
+      "file": "glueplan_sdk-0.1.7.dev3-py3-none-any.whl",
+      "bytes": 857149,
+      "sha256": "bca3984cb5ae93da75908ab4ff492e440a91bb465eedb8024ed3fab65b4ea1b7"
+    },
+    {
+      "file": "glueplan_sdk-0.1.7.dev3-source.zip",
+      "bytes": 886928,
+      "sha256": "3aa564a425c8f5d2c01e929e51ba3a55aa04cd76a22068bd6b4464452f555de1"
+    }
+  ],
+  "current_package_export_rerun": false,
+  "export_scope": "dev1 export and CSV audit recorded separately; current optimize/verify did not change the accepted clock",
+  "search_jobs_running": false
+}
