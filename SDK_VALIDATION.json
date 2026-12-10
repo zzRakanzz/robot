@@ -1,39 +1,53 @@
 {
   "schema": "glueplan_sdk_release_validation/v1",
-  "version": "0.1.2rc1",
-  "tests_run": 30,
+  "version": "0.1.3rc1",
+  "tests_run": 31,
   "tests_passed": true,
   "installed_wheel": true,
   "engine_manifest_all_hashes_passed": true,
   "source_zip_CRC_passed": true,
   "source_zip_file_count": 155,
-  "actual164_timing_projection": {
-    "registered": 164,
+  "actual_processing_target_handoff_verified": true,
+  "actual_164_pair_clock": {
     "covered": 164,
-    "accepted": true,
-    "joint_verified": true,
-    "before_Cmax_s": 1067.9500938089313,
-    "after_Cmax_s": 808.9000938089316,
+    "Cmax_s": 808.9000938089316,
     "checked_pairs": 433614,
     "minimum_interrobot_m": 0.049366740310717916,
     "T4_s": 0.0,
-    "T3_s": 1.277757414698101,
-    "geometry_scope": "current CAD and 50 mm virtual process point",
     "source_clock_sha256": "9cade05782e7c33eb8a4187ee1e331695e7323d61292a2ab8c1aa8f5fae1d967"
   },
-  "current_T4_search": "pending; unsuccessful candidates retained separately",
-  "full_SDK_optimize_integration_164_completed": false,
+  "previous_installed_SDK_integration": {
+    "version": "0.1.2rc1",
+    "public_API": "Planner.optimize",
+    "covered": 164,
+    "accepted": true,
+    "joint_verified": true,
+    "Cmax_s": 808.9000938089316,
+    "wall_s": 708.7633507084101
+  },
+  "this_version_full_SDK_integration_completed": true,
   "artifacts": [
     {
-      "file": "glueplan_sdk-0.1.2rc1-py3-none-any.whl",
-      "bytes": 841952,
-      "sha256": "cdf80cf38483086bc6b2be1bc3937d6b4fa349534792d36aaad2eee14063acca"
+      "file": "glueplan_sdk-0.1.3rc1-py3-none-any.whl",
+      "bytes": 842348,
+      "sha256": "03d2c2ee754b541b44153274e620b630d53f734adc7522397db915da194485d3"
     },
     {
-      "file": "glueplan_sdk-0.1.2rc1-source.zip",
-      "bytes": 855328,
-      "sha256": "96fe548b5d86ec922791f0cff7f396098b5671a10835325b4a8f01eca5976271"
+      "file": "glueplan_sdk-0.1.3rc1-source.zip",
+      "bytes": 856750,
+      "sha256": "f2ae40d8124ae7e28966868db548a605bf1d5f4a6195a79c6574ee8963456ade"
     }
   ],
-  "real_hardware_validated": false
+  "real_hardware_validated": false,
+  "this_version_full_SDK_integration": {
+    "public_API": "Planner.optimize",
+    "covered": 164,
+    "accepted": true,
+    "joint_verified": true,
+    "Cmax_s": 808.9000938089316,
+    "wall_s": 539.5676404051483,
+    "processing_feedback_serviced": true,
+    "baseline_unchanged": true
+  },
+  "local_install_runtime": "Linux x86_64, Python 3.12, NumPy, SciPy, python-fcl"
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3rc1
+
+- Fix concurrent-processing target handoff: numeric candidates retain actual task, mode, port and process-local time through scheduling and reservation repair.
+- Generate hint ownership in the closed-loop caller so repair receives the same candidates that were geometrically tested.
+- Preserve the 164-route incumbent when a concurrent-processing repair remains in collision; no failed candidate inherits acceptance.
+- Add a regression for processing targets under nonzero existing start delays (31 tests total).
+- Installed 0.1.2rc1 public Planner.optimize completed the real 164-route case at 808.9001 s. The new handoff and its repair calls were also exercised on actual geometry; four-arm simultaneous processing is still unsolved.
+
+
 ## 0.1.2rc1
 
 - Add geometry-matched numeric timing projection; changed or ambiguous air paths lose old waits.
