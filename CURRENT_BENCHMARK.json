@@ -1,12 +1,12 @@
 {
   "schema": "glueplan_current_four_arm_benchmark/v1",
-  "version": "0.1.5rc1",
-  "updated_at_utc": "2026-12-10T19:08:06.922404+00:00",
+  "version": "0.1.6rc1",
+  "updated_at_utc": "2026-12-10T21:11:38.706258+00:00",
   "robot_count": 4,
   "task_count": 164,
   "installed_SDK_default_pipeline": {
-    "schema": "installed_sdk_default_air_refinement/v1",
-    "version": "0.1.5rc1",
+    "schema": "installed_sdk_execution_option_expansion/v1",
+    "version": "0.1.6rc1",
     "actual_public_API": [
       "Planner.optimize",
       "Planner.verify",
@@ -15,22 +15,75 @@
     "accepted": true,
     "joint_verified": true,
     "covered_count": 164,
-    "before_Cmax_s": 808.9000938089316,
-    "Cmax_s": 788.7805400366713,
-    "automatic_air_refinement": true,
-    "changed_operation_count": 2,
-    "optimized_path_or_clock_supplied": false,
-    "prior_geometric_observations_reused": true,
+    "before_Cmax_s": 788.7805400366713,
+    "Cmax_s": 787.7355448870039,
     "all_four_processing_s": 1.7833867460932993,
-    "total_rail_distance_m": 114.60217989219298,
-    "clock_sha256": "bbfd7c6330103a8f8e2af6008766d67b1df2b45f4f98bb00eee8e58712f8dd77",
-    "command_clock_sha256": "d70d60530414908a2c1ab5f3e1f61938a939ea01b7b58fcde6555a601cb69f77",
-    "minimum_interrobot_mm": 7.000417693889269,
-    "original_processing_geometry_preserved": true,
+    "total_rail_distance_m": 114.52319490887727,
+    "minimum_interrobot_mm": 7.000102968453612,
+    "clock_sha256": "a3a304daf4d256781e8d6c2b98b071452fa2dd023c1927da02cac627234bb229",
+    "command_clock_sha256": "f099058d214ce43c704f2391c641345ed03d30d480a089cb180af24bf0afdfd4",
     "baseline_files_unchanged": true,
-    "wheel_sha256": "c13f8be5330ad8534b4abcad5349033310d1920ab4ffcbec4ef0d1b3661bb053",
-    "wall_s": 970.16128863208,
-    "checked_pairs": 398946
+    "prior_candidate_attempt_reused": true,
+    "new_neural_training_performed": false,
+    "wall_s": 1049.6237027160823,
+    "checked_pairs": 398352,
+    "actual_optimization_neural_inference": {
+      "schema": "paper_neural_inference_summary/v1",
+      "scope": "current_outer_request",
+      "mode_strategy": {
+        "configured": true,
+        "identity": {
+          "schema": "learned_relative_endpoint_strategy/v1",
+          "model_sha256": "e5cbee840d488db252656af60ba9df4f4c713a0dc5422706dd3c88851294c56b",
+          "training_dataset_sha256": "5ddbb1cb57035f0e461862ec89641793c51c3cb4b3035070505050ad4dc23587",
+          "feature_version": "curve_tool_preference/v1",
+          "architecture": "shared_curve_tool_relative_direction/v1",
+          "label_version": "relative_endpoint_strategy/v1",
+          "station_feature_geometry_sha256": "a5dc92c3c9bb87795204a9f525e8d82f5c0f82a9fb4be41a3e158672b2cd0ac9",
+          "candidate_policy": "stable preference/style ordering; all candidates retained",
+          "candidate_count": 3,
+          "all_candidates_retained": true,
+          "relative_style_mode": "learned_direction",
+          "relative_style_baseline_recipe_sha256": null,
+          "style_cos_scale": 0.25,
+          "style_log_ratio_scale": 1.0,
+          "style_semantics": "relative_intended_TCP_motion_style_not_feasibility",
+          "physical_acceptance_claimed": false,
+          "decoding_policy": "joint_tool_entry_energy_round_robin/v1",
+          "entry_recovery": "kinematically_mapped_contact_relative_shape/v2",
+          "shape_bank": {
+            "bank_sha256": "c089faa045754c70f9c9d200ff49b3a4b3313400e556fad0961b758af1a1b224",
+            "schema": "relative_motion_shape_bank/v1",
+            "recipe_sha256": "79474c82a9e70bea8b01421c2beedee2b29153b7b76f93c75774bef8819fd40e",
+            "sample_count": 8,
+            "prototype_count": 4,
+            "not_a_feasibility_model": true
+          },
+          "shape_cluster_sizes": [
+            3,
+            26,
+            1,
+            1
+          ]
+        },
+        "shared_model_forward_calls": 1,
+        "tool_preference_head_inference_calls": 1,
+        "relative_direction_head_inference_calls": 1,
+        "head_count_basis": "two heads computed by the same shared forward; do not sum as separate forwards",
+        "inference_wall_s": 0.0029935315251350403,
+        "ordering_effect_or_candidate_service_claimed": false
+      },
+      "air_action_graph": {
+        "inference_calls": 0,
+        "batch_count": 0,
+        "model_sha256s": []
+      },
+      "any_inference_called": true,
+      "physical_acceptance_claimed": false
+    },
+    "generated_alternative_mode_count": 0,
+    "actual_expansion_attempt_count": 4,
+    "adopted_new_allocation": false
   },
   "best_known_accepted_clock": {
     "covered_count": 164,
@@ -47,10 +100,9 @@
   },
   "separate_clocks": true,
   "installation": {
-    "tests_passed": 42,
+    "tests_passed": 52,
     "source_zip_CRC_passed": true,
-    "github_roundtrip": true,
-    "github_commit": "c0fa40242bb07e41c945b0a6f4c5a93237133acf"
+    "github_roundtrip": false
   },
   "route_geometry": "source closed-door CAD, registered independent rails, CAD nozzle +50mm virtual endpoint",
   "new_neural_training_performed": false,
@@ -60,10 +112,38 @@
     "version": "1.3.8",
     "clock_sha256": "bbfd7c6330103a8f8e2af6008766d67b1df2b45f4f98bb00eee8e58712f8dd77",
     "Cmax_s": 788.7805400366713,
-    "current_SDK_backend_installed": true,
+    "current_SDK_backend_installed": false,
     "sdk_version": "0.1.5rc1",
     "exe_sha256": "2ae3de7e31c635131e6cb532f2c6b904e3556f06a03570d8a9c418e471bb6f4e",
     "relocated_portable_started": true,
     "normal_gui_checked": true
+  },
+  "model_cache_native_comparison": {
+    "schema": "same_native_geometry_model_cache_comparison/v1",
+    "same_queries_and_acceptance": true,
+    "sampled_pose_queries_per_profile": 6,
+    "raw_CAD_surface_unchanged": true,
+    "geometry_answers_cached": false,
+    "whole_pipeline_speedup_claimed": false,
+    "profiles": [
+      {
+        "resource_profile": "bounded_local",
+        "total_query_wall_s": 90.47666161321104,
+        "warm_last_three_s": 43.60962721519172,
+        "model_builds": 1218,
+        "evictions": 1184,
+        "peak_resident_model_triangles": 299966,
+        "missing_faces": 0
+      },
+      {
+        "resource_profile": "balanced_local",
+        "total_query_wall_s": 27.265383010730147,
+        "warm_last_three_s": 9.897548742592335,
+        "model_builds": 91,
+        "evictions": 0,
+        "peak_resident_model_triangles": 876255,
+        "missing_faces": 0
+      }
+    ]
   }
 }

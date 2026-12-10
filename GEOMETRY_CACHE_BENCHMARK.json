@@ -1,0 +1,28 @@
+{
+  "schema": "same_native_geometry_model_cache_comparison/v1",
+  "same_queries_and_acceptance": true,
+  "sampled_pose_queries_per_profile": 6,
+  "raw_CAD_surface_unchanged": true,
+  "geometry_answers_cached": false,
+  "whole_pipeline_speedup_claimed": false,
+  "profiles": [
+    {
+      "resource_profile": "bounded_local",
+      "total_query_wall_s": 90.47666161321104,
+      "warm_last_three_s": 43.60962721519172,
+      "model_builds": 1218,
+      "evictions": 1184,
+      "peak_resident_model_triangles": 299966,
+      "missing_faces": 0
+    },
+    {
+      "resource_profile": "balanced_local",
+      "total_query_wall_s": 27.265383010730147,
+      "warm_last_three_s": 9.897548742592335,
+      "model_builds": 91,
+      "evictions": 0,
+      "peak_resident_model_triangles": 876255,
+      "missing_faces": 0
+    }
+  ]
+}

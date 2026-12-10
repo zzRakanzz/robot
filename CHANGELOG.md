@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.6rc1
+
+- Expand missing execution-arm options from measured completion slack and incoming air cost, before repeating timing on unchanged routes.
+- Keep opposite-side ownership and each input rail domain; use the existing continuous-IK, physical-outlet and real-CAD generator for the selected alternative.
+- Invoke the trained shared tool/direction model in ordinary optimize requests. Record actual forward calls separately from model configuration.
+- Retain candidate attempts and geometric frontiers across optimize calls; a bounded unsuccessful search does not remove an executable task.
+- Feed newly connected options to reachability-first allocation, then to complete common-clock verification. A qualified locally optimized parent remains usable for later reassignment.
+- Merge new and retained timing proposals with their paired node waits and source records, after checking their command identity.
+- Use a bounded 1.5-million-triangle/1024-model body cache to reduce repeated reconstruction. Cache models only; query exact source geometry at every checked pose.
+- 52 installed-wheel tests passed, including preservation of a feasible local parent when a shorter successor is unverified. Real-scene SDK qualification is recorded separately in SDK_VALIDATION.json.
+
 ## 0.1.5rc1
 
 - Integrate counterexample-driven air refinement into the ordinary Planner.optimize / native optimization action.

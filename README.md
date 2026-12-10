@@ -1,17 +1,17 @@
 # GluePlan SDK
 
 Python SDK，用于连续涂胶任务的可达性优先分配、路径生成与共同时间核验。
-SDK0.1.5rc1已同步ABBGluePlanner1.3.8的实际计算入口。界面和录屏不是依赖项。
+SDK提供独立算法入口，界面和录屏不是依赖项。当前EXE1.3.8使用0.1.5rc1，SDK按独立版本迭代。
 
-当前算法候选版为 **0.1.5rc1**：默认 Planner.optimize 先优化当前瓶颈机械臂的关胶空程，再进行完整静态与共同时间核验。只有更优完整方案才替换本次路线、时间表和导出依据。42 项回归测试通过。具体接口见 [空程路径与核验反馈](air_path_feedback.md)。
+当前算法候选版为 **0.1.6rc1**：`Planner.optimize`根据实际完工时间扩展缺失的执行臂候选，调用已训练的喷口与相对方向网络，联合关胶空程、任务分配和共同时间核验。保存已发生的搜索进度；更优完整方案通过核验后才替换时间表。52项安装包测试通过。方法见[执行候选扩展](execution_option_expansion.md)和[空程路径与核验反馈](air_path_feedback.md)，完整场景验收结果见`SDK_VALIDATION.json`。
 
 项目仓库：https://github.com/zzRakanzz/robot
 
-交付提供独立 wheel 和 `glueplan_sdk-0.1.5rc1-source.zip` 完整源码包。
+交付提供独立 wheel 和 `glueplan_sdk-0.1.6rc1-source.zip` 完整源码包。
 下载 wheel 后可直接安装：
 
 ```bash
-python -m pip install glueplan_sdk-0.1.5rc1-py3-none-any.whl
+python -m pip install glueplan_sdk-0.1.6rc1-py3-none-any.whl
 ```
 
 持续开发可拉取仓库后解压对应版本的源码；源码 ZIP 根目录直接含 `pyproject.toml`：
@@ -19,7 +19,7 @@ python -m pip install glueplan_sdk-0.1.5rc1-py3-none-any.whl
 ```powershell
 git clone https://github.com/zzRakanzz/robot.git
 cd robot
-Expand-Archive -LiteralPath glueplan_sdk-0.1.5rc1-source.zip -DestinationPath sdk-source
+Expand-Archive -LiteralPath glueplan_sdk-0.1.6rc1-source.zip -DestinationPath sdk-source
 cd sdk-source
 python -m pip install -e ".[test]"
 python -m unittest discover -s tests -v
