@@ -1,20 +1,20 @@
 {
   "schema": "glueplan_current_four_arm_benchmark/v1",
   "version": "0.1.4rc1",
-  "updated_at_utc": "2026-12-10T18:05:17.470247+00:00",
+  "updated_at_utc": "2026-12-10T18:15:41.035056+00:00",
   "robot_count": 4,
   "task_count": 164,
   "baseline_Cmax_s": 1067.9500938089313,
   "algorithm_generated_clock": {
     "covered_count": 164,
-    "Cmax_s": 797.797938932257,
-    "total_rail_distance_m": 115.73872353089023,
+    "Cmax_s": 782.918124184499,
+    "total_rail_distance_m": 112.99721908250143,
     "all_four_processing_s": 1.7833867460932993,
     "all_four_moving_s": 60.80352644049083,
-    "minimum_interrobot_m": 0.0070004948932359135,
-    "checked_pairs": 401970,
-    "clock_sha256": "b9ce1f214b672459527ad899b0a3288fa27f439c9774f6e0699d787d7f3df3a2",
-    "wall_s": 543.2970531564206,
+    "minimum_interrobot_m": 0.0070003061243540925,
+    "checked_pairs": 395652,
+    "clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
+    "wall_s": 613.0696521699429,
     "source": "SDK air-path generation + normal native static/all-pair common-clock gate",
     "automatically_invoked_by_Planner_optimize": false
   },
@@ -34,7 +34,8 @@
   "installation": {
     "tests_passed": 38,
     "source_zip_CRC_passed": true,
-    "github_roundtrip": false
+    "github_roundtrip": true,
+    "artifact_commit": "961695f8674c71b816acf4c0f7692e0673e132ac"
   },
   "route_geometry": "source closed-door CAD, registered disjoint 3.2m rails, CAD nozzle +50mm virtual endpoint",
   "separate_clocks": true,
