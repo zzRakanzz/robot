@@ -1,42 +1,51 @@
 {
   "schema": "glueplan_current_four_arm_benchmark/v1",
-  "updated_at_utc": "2026-12-10T14:59:26.539067+00:00",
-  "version": "0.1.3rc1",
-  "sdk_artifact_commit": "959ed945e85e52ac4be0aecddc2300b58e48a5d2",
+  "version": "0.1.4rc1",
+  "updated_at_utc": "2026-12-10T18:05:17.470247+00:00",
   "robot_count": 4,
   "task_count": 164,
   "baseline_Cmax_s": 1067.9500938089313,
   "algorithm_generated_clock": {
-    "Cmax_s": 808.9000938089316,
+    "covered_count": 164,
+    "Cmax_s": 797.797938932257,
+    "total_rail_distance_m": 115.73872353089023,
     "all_four_processing_s": 1.7833867460932993,
-    "all_four_moving_s": 38.107442226524654,
-    "checked_pairs": 432762,
-    "minimum_interrobot_m": 0.012348780681116344,
-    "clock_sha256": "fee94f486b1f37666210bca94de7c273a2dbe122a1d29b45724d2a27aa3a7db7",
-    "total_rail_distance_m": 123.70745003533864
+    "all_four_moving_s": 60.80352644049083,
+    "minimum_interrobot_m": 0.0070004948932359135,
+    "checked_pairs": 401970,
+    "clock_sha256": "b9ce1f214b672459527ad899b0a3288fa27f439c9774f6e0699d787d7f3df3a2",
+    "wall_s": 543.2970531564206,
+    "source": "SDK air-path generation + normal native static/all-pair common-clock gate",
+    "automatically_invoked_by_Planner_optimize": false
   },
   "installed_SDK_reverification": {
-    "public_API": "Planner.optimize(timing_reference=algorithm_candidate)",
+    "schema": "installed_sdk_real_station_integration/v1",
+    "version": "0.1.4rc1",
+    "actual_public_API": "Planner.verify",
     "accepted": true,
     "joint_verified": true,
-    "covered": 164,
+    "covered_count": 164,
     "Cmax_s": 808.9000938089316,
     "all_four_processing_s": 1.7833867460932993,
-    "checked_pairs": 431730,
-    "minimum_interrobot_m": 0.007000837675254865,
     "clock_sha256": "185fe46c12a88251b8659a54ad3060f25e16b9ea88e7404ef492f5127092d689",
-    "wall_s": 660.6207402665168
+    "wall_s": 293.2859213743359,
+    "baseline_files_unchanged": true
   },
   "installation": {
-    "github_roundtrip": true,
-    "tests_passed": 31,
-    "source_zip_CRC_passed": true
+    "tests_passed": 38,
+    "source_zip_CRC_passed": true,
+    "github_roundtrip": false
   },
   "route_geometry": "source closed-door CAD, registered disjoint 3.2m rails, CAD nozzle +50mm virtual endpoint",
   "separate_clocks": true,
   "formal_controller_TCP_qualification_complete": false,
   "real_hardware_validated": false,
   "new_neural_training_performed": false,
-  "rail_travel_reduced": false,
-  "EXE_updated": false
+  "rail_travel_reduced": true,
+  "EXE": {
+    "version": "1.3.7",
+    "clock_sha256": "185fe46c12a88251b8659a54ad3060f25e16b9ea88e7404ef492f5127092d689",
+    "Cmax_s": 808.9000938089316,
+    "new_air_clock_installed": false
+  }
 }

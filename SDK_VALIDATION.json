@@ -1,95 +1,52 @@
 {
   "schema": "glueplan_sdk_release_validation/v1",
-  "version": "0.1.3rc1",
-  "tests_run": 31,
+  "version": "0.1.4rc1",
+  "tests_run": 38,
   "tests_passed": true,
   "installed_wheel": true,
   "engine_manifest_all_hashes_passed": true,
   "source_zip_CRC_passed": true,
-  "source_zip_file_count": 155,
-  "actual_processing_target_handoff_verified": true,
-  "actual_164_pair_clock": {
-    "covered": 164,
-    "Cmax_s": 808.9000938089316,
-    "checked_pairs": 433614,
-    "minimum_interrobot_m": 0.049366740310717916,
-    "T4_s": 0.0,
-    "source_clock_sha256": "9cade05782e7c33eb8a4187ee1e331695e7323d61292a2ab8c1aa8f5fae1d967"
-  },
-  "previous_installed_SDK_integration": {
-    "version": "0.1.2rc1",
-    "public_API": "Planner.optimize",
-    "covered": 164,
-    "accepted": true,
-    "joint_verified": true,
-    "Cmax_s": 808.9000938089316,
-    "wall_s": 708.7633507084101
-  },
+  "source_zip_file_count": 157,
   "this_version_full_SDK_integration_completed": true,
+  "actual_rail_candidate_common_clock_status": "accepted",
+  "real_hardware_validated": false,
   "artifacts": [
     {
-      "file": "glueplan_sdk-0.1.3rc1-py3-none-any.whl",
-      "bytes": 842348,
-      "sha256": "03d2c2ee754b541b44153274e620b630d53f734adc7522397db915da194485d3"
+      "file": "glueplan_sdk-0.1.4rc1-py3-none-any.whl",
+      "bytes": 844309,
+      "sha256": "b2f8e5ef52978c9c48be449157398d474b8374b7ef21211bb7d0dbc8896a28fd"
     },
     {
-      "file": "glueplan_sdk-0.1.3rc1-source.zip",
-      "bytes": 856750,
-      "sha256": "f2ae40d8124ae7e28966868db548a605bf1d5f4a6195a79c6574ee8963456ade"
+      "file": "glueplan_sdk-0.1.4rc1-source.zip",
+      "bytes": 862865,
+      "sha256": "5109acd3a52ebca1bbba13f80a75c38ee5b264ed98010f7fe4170ecf7be935eb"
     }
   ],
-  "real_hardware_validated": false,
-  "this_version_full_SDK_integration": {
-    "public_API": "Planner.optimize",
-    "covered": 164,
+  "installed_public_API": {
+    "schema": "installed_sdk_real_station_integration/v1",
+    "version": "0.1.4rc1",
+    "actual_public_API": "Planner.verify",
     "accepted": true,
     "joint_verified": true,
+    "covered_count": 164,
     "Cmax_s": 808.9000938089316,
-    "wall_s": 539.5676404051483,
-    "processing_feedback_serviced": true,
-    "baseline_unchanged": true
+    "all_four_processing_s": 1.7833867460932993,
+    "clock_sha256": "185fe46c12a88251b8659a54ad3060f25e16b9ea88e7404ef492f5127092d689",
+    "wall_s": 293.2859213743359,
+    "baseline_files_unchanged": true
   },
-  "local_install_runtime": "Linux x86_64, Python 3.12, NumPy, SciPy, python-fcl",
-  "latest_four_arm_benchmark": {
-    "schema": "glueplan_current_four_arm_benchmark/v1",
-    "updated_at_utc": "2026-12-10T14:59:26.539067+00:00",
-    "version": "0.1.3rc1",
-    "sdk_artifact_commit": "959ed945e85e52ac4be0aecddc2300b58e48a5d2",
-    "robot_count": 4,
-    "task_count": 164,
-    "baseline_Cmax_s": 1067.9500938089313,
-    "algorithm_generated_clock": {
-      "Cmax_s": 808.9000938089316,
-      "all_four_processing_s": 1.7833867460932993,
-      "all_four_moving_s": 38.107442226524654,
-      "checked_pairs": 432762,
-      "minimum_interrobot_m": 0.012348780681116344,
-      "clock_sha256": "fee94f486b1f37666210bca94de7c273a2dbe122a1d29b45724d2a27aa3a7db7",
-      "total_rail_distance_m": 123.70745003533864
-    },
-    "installed_SDK_reverification": {
-      "public_API": "Planner.optimize(timing_reference=algorithm_candidate)",
-      "accepted": true,
-      "joint_verified": true,
-      "covered": 164,
-      "Cmax_s": 808.9000938089316,
-      "all_four_processing_s": 1.7833867460932993,
-      "checked_pairs": 431730,
-      "minimum_interrobot_m": 0.007000837675254865,
-      "clock_sha256": "185fe46c12a88251b8659a54ad3060f25e16b9ea88e7404ef492f5127092d689",
-      "wall_s": 660.6207402665168
-    },
-    "installation": {
-      "github_roundtrip": true,
-      "tests_passed": 31,
-      "source_zip_CRC_passed": true
-    },
-    "route_geometry": "source closed-door CAD, registered disjoint 3.2m rails, CAD nozzle +50mm virtual endpoint",
-    "separate_clocks": true,
-    "formal_controller_TCP_qualification_complete": false,
-    "real_hardware_validated": false,
-    "new_neural_training_performed": false,
-    "rail_travel_reduced": false,
-    "EXE_updated": false
-  }
+  "actual_air_feedback": {
+    "covered_count": 164,
+    "Cmax_s": 797.797938932257,
+    "total_rail_distance_m": 115.73872353089023,
+    "all_four_processing_s": 1.7833867460932993,
+    "all_four_moving_s": 60.80352644049083,
+    "minimum_interrobot_m": 0.0070004948932359135,
+    "checked_pairs": 401970,
+    "clock_sha256": "b9ce1f214b672459527ad899b0a3288fa27f439c9774f6e0699d787d7f3df3a2",
+    "wall_s": 543.2970531564206,
+    "source": "SDK air-path generation + normal native static/all-pair common-clock gate",
+    "automatically_invoked_by_Planner_optimize": false
+  },
+  "updated_at_utc": "2026-12-10T18:05:17.470247+00:00"
 }

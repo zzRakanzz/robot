@@ -1,19 +1,17 @@
 # GluePlan SDK
 
 Python SDK，用于连续涂胶任务的可达性优先分配、路径生成与共同时间核验。
-算法代码来自 ABBGluePlanner 1.3.6 的实际计算入口。界面和录屏不是依赖项。
+算法代码来自 ABBGluePlanner 1.3.7 的实际计算入口。界面和录屏不是依赖项。
 
-当前算法候选版为 **0.1.3rc1**：接入按实际运动匹配的时序复用、非关键机械臂
-时间余量配对及干涉反馈。新版本完整传递目标加工段和真实冲突，继续求解关胶等待；31 项回归测试通过。0.1.1 保留为上一个稳定接口版本；
-0.1.0 的重验状态与输入绑定缺陷已在后续版本修复，不应用于新测试。
+当前算法候选版为 **0.1.4rc1**：增加反例驱动的空程分解、导轨往返削减、分层核验查询和等待节点保护。38 项回归测试通过。具体接口见 [空程路径与核验反馈](air_path_feedback.md)。
 
 项目仓库：https://github.com/zzRakanzz/robot
 
-交付提供独立 wheel 和 `glueplan_sdk-0.1.3rc1-source.zip` 完整源码包。
+交付提供独立 wheel 和 `glueplan_sdk-0.1.4rc1-source.zip` 完整源码包。
 下载 wheel 后可直接安装：
 
 ```bash
-python -m pip install glueplan_sdk-0.1.3rc1-py3-none-any.whl
+python -m pip install glueplan_sdk-0.1.4rc1-py3-none-any.whl
 ```
 
 持续开发可拉取仓库后解压对应版本的源码；源码 ZIP 根目录直接含 `pyproject.toml`：
@@ -21,7 +19,7 @@ python -m pip install glueplan_sdk-0.1.3rc1-py3-none-any.whl
 ```powershell
 git clone https://github.com/zzRakanzz/robot.git
 cd robot
-Expand-Archive -LiteralPath glueplan_sdk-0.1.3rc1-source.zip -DestinationPath sdk-source
+Expand-Archive -LiteralPath glueplan_sdk-0.1.4rc1-source.zip -DestinationPath sdk-source
 cd sdk-source
 python -m pip install -e ".[test]"
 python -m unittest discover -s tests -v
@@ -128,4 +126,3 @@ SDK 包含当前实际使用的已训练喷口/相对方向先验、接触动作
 秒数直接当作整批节拍改善，也不会自动替换当前 EXE 的已验时间表。
 
 
-[时序优化与反馈](timing_optimization.md)

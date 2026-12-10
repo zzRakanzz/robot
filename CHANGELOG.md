@@ -1,10 +1,14 @@
 # Changelog
 
-## 0.1.3rc1 运行证据补充
+## 0.1.4rc1
 
-- The algorithm-produced 164-route clock passed all six robot pairs with 1.7834 s of four-arm processing at the same 808.9001 s makespan.
-- Installed `Planner.optimize` re-evaluated that numeric warm start and accepted a new 164-route clock with the same four-arm overlap. Its changed waits and pair proof are recorded separately in CURRENT_BENCHMARK.json.
-- Source/wheel artifacts remain unchanged. Rail travel and formal controller TCP qualification remain outstanding.
+- Add counterexample-driven air-path decomposition. Failed actual connections select retained safe waypoints; accepted chords enter a directed graph with original edges preserved.
+- Prioritize rail reversals and time saving without task-specific poses or vehicle dimensions.
+- Query the unchanged static sample grid in hierarchical order with reusable failure locations. Integrate the same implementation into native static and air-connection checks.
+- Preserve gun-off hold anchors and provide remap_air_wait_nodes; a removed hold cannot silently move to another pose.
+- Keep path proposals separate from complete common-clock acceptance. No new neural-network training in this revision.
+- 38 clean-install regression tests. Real geometry and common-clock qualification are reported separately in SDK_VALIDATION.json.
+
 
 ## 0.1.3rc1
 
@@ -38,4 +42,5 @@
 - Add safe ZIP input, scene binding, progress/error handling and disk export.
 - Include current trained priors and generic constraint/recovery-policy helpers.
 - Add synthetic positive/negative controls and package-installation checks.
+
 
