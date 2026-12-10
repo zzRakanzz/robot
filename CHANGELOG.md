@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3rc1 运行证据补充
+
+- The algorithm-produced 164-route clock passed all six robot pairs with 1.7834 s of four-arm processing at the same 808.9001 s makespan.
+- Installed `Planner.optimize` re-evaluated that numeric warm start and accepted a new 164-route clock with the same four-arm overlap. Its changed waits and pair proof are recorded separately in CURRENT_BENCHMARK.json.
+- Source/wheel artifacts remain unchanged. Rail travel and formal controller TCP qualification remain outstanding.
+
 ## 0.1.3rc1
 
 - Fix concurrent-processing target handoff: numeric candidates retain actual task, mode, port and process-local time through scheduling and reservation repair.

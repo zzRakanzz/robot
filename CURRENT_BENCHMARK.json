@@ -1,0 +1,42 @@
+{
+  "schema": "glueplan_current_four_arm_benchmark/v1",
+  "updated_at_utc": "2026-12-10T14:59:26.539067+00:00",
+  "version": "0.1.3rc1",
+  "sdk_artifact_commit": "959ed945e85e52ac4be0aecddc2300b58e48a5d2",
+  "robot_count": 4,
+  "task_count": 164,
+  "baseline_Cmax_s": 1067.9500938089313,
+  "algorithm_generated_clock": {
+    "Cmax_s": 808.9000938089316,
+    "all_four_processing_s": 1.7833867460932993,
+    "all_four_moving_s": 38.107442226524654,
+    "checked_pairs": 432762,
+    "minimum_interrobot_m": 0.012348780681116344,
+    "clock_sha256": "fee94f486b1f37666210bca94de7c273a2dbe122a1d29b45724d2a27aa3a7db7",
+    "total_rail_distance_m": 123.70745003533864
+  },
+  "installed_SDK_reverification": {
+    "public_API": "Planner.optimize(timing_reference=algorithm_candidate)",
+    "accepted": true,
+    "joint_verified": true,
+    "covered": 164,
+    "Cmax_s": 808.9000938089316,
+    "all_four_processing_s": 1.7833867460932993,
+    "checked_pairs": 431730,
+    "minimum_interrobot_m": 0.007000837675254865,
+    "clock_sha256": "185fe46c12a88251b8659a54ad3060f25e16b9ea88e7404ef492f5127092d689",
+    "wall_s": 660.6207402665168
+  },
+  "installation": {
+    "github_roundtrip": true,
+    "tests_passed": 31,
+    "source_zip_CRC_passed": true
+  },
+  "route_geometry": "source closed-door CAD, registered disjoint 3.2m rails, CAD nozzle +50mm virtual endpoint",
+  "separate_clocks": true,
+  "formal_controller_TCP_qualification_complete": false,
+  "real_hardware_validated": false,
+  "new_neural_training_performed": false,
+  "rail_travel_reduced": false,
+  "EXE_updated": false
+}
