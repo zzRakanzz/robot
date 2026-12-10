@@ -75,5 +75,45 @@
     "tests_run": 42,
     "test_log": "github_roundtrip015rc1_tests.log",
     "source_inputs_public": false
+  },
+  "desktop_integration": {
+    "schema": "native138_release/v1",
+    "version": "1.3.8",
+    "sdk_version": "0.1.5rc1",
+    "exe_sha256": "2ae3de7e31c635131e6cb532f2c6b904e3556f06a03570d8a9c418e471bb6f4e",
+    "exe_bytes": 420446085,
+    "relocated_portable_started": true,
+    "self_extracted_files_verified": 7192,
+    "normal_gui_allocation": {
+      "tasks": 164,
+      "covered": 164,
+      "pending": 0,
+      "wall_s": 35.87,
+      "master_wall_s": 4.07,
+      "source": "relocated single-file EXE",
+      "unpacked_candidate_wall_s": 36.64
+    },
+    "portable_gui": {
+      "full164_replay": true,
+      "full164_command_data_loaded": true,
+      "paused_seek": true,
+      "seek_four_guns_on_at_s": 393.2,
+      "completed_at_four_guns_on": 98,
+      "all_four_states_are_processing": true,
+      "end_time_s": 788.7805400366713,
+      "end_completed_count": 164,
+      "end_all_guns_off": true,
+      "camera_mouse_rotation": true,
+      "reset_to_input_state": true,
+      "continuous_real_time_whole_run_watched": false
+    },
+    "native_export_dialog_tested": false,
+    "same_version_SDK_export_tested": true,
+    "clock_sha256": "bbfd7c6330103a8f8e2af6008766d67b1df2b45f4f98bb00eee8e58712f8dd77",
+    "command_clock_sha256": "d70d60530414908a2c1ab5f3e1f61938a939ea01b7b58fcde6555a601cb69f77",
+    "physical_input_geometry_unchanged": true,
+    "hardware_tested": false,
+    "formal_TCP_registration_confirmed": false,
+    "created_utc": "2026-12-10T19:55:48.910963+00:00"
   }
 }

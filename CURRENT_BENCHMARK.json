@@ -57,9 +57,13 @@
   "formal_controller_TCP_qualification_complete": false,
   "real_hardware_validated": false,
   "EXE": {
-    "version": "1.3.7",
-    "clock_sha256": "185fe46c12a88251b8659a54ad3060f25e16b9ea88e7404ef492f5127092d689",
-    "Cmax_s": 808.9000938089316,
-    "current_SDK_backend_installed": false
+    "version": "1.3.8",
+    "clock_sha256": "bbfd7c6330103a8f8e2af6008766d67b1df2b45f4f98bb00eee8e58712f8dd77",
+    "Cmax_s": 788.7805400366713,
+    "current_SDK_backend_installed": true,
+    "sdk_version": "0.1.5rc1",
+    "exe_sha256": "2ae3de7e31c635131e6cb532f2c6b904e3556f06a03570d8a9c418e471bb6f4e",
+    "relocated_portable_started": true,
+    "normal_gui_checked": true
   }
 }
