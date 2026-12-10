@@ -3,13 +3,16 @@
 Python SDK，用于连续涂胶任务的可达性优先分配、路径生成与共同时间核验。
 算法代码来自 ABBGluePlanner 1.3.6 的实际计算入口。界面和录屏不是依赖项。
 
+请使用 0.1.1。0.1.0 的候选后端存在重验状态继承和候选内容版本绑定问题，
+已在 0.1.1 修复；历史 0.1.0 文件保留用于版本追踪，不应用于新测试。
+
 项目仓库：https://github.com/zzRakanzz/robot
 
-首版交付提供独立 wheel 和 `glueplan_sdk-0.1.0-source.zip` 完整源码包。
+首版交付提供独立 wheel 和 `glueplan_sdk-0.1.1-source.zip` 完整源码包。
 下载 wheel 后可直接安装：
 
 ```bash
-python -m pip install glueplan_sdk-0.1.0-py3-none-any.whl
+python -m pip install glueplan_sdk-0.1.1-py3-none-any.whl
 ```
 
 持续开发可拉取仓库后解压对应版本的源码；源码 ZIP 根目录直接含 `pyproject.toml`：
@@ -17,7 +20,7 @@ python -m pip install glueplan_sdk-0.1.0-py3-none-any.whl
 ```powershell
 git clone https://github.com/zzRakanzz/robot.git
 cd robot
-Expand-Archive -LiteralPath glueplan_sdk-0.1.0-source.zip -DestinationPath sdk-source
+Expand-Archive -LiteralPath glueplan_sdk-0.1.1-source.zip -DestinationPath sdk-source
 cd sdk-source
 python -m pip install -e ".[test]"
 python -m unittest discover -s tests -v
