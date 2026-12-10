@@ -1,0 +1,105 @@
+# 输入、生命周期和输出
+
+## 1. 工站包
+
+ZIP 根目录固定包含 `station.json`，所有引用为相对路径；禁止路径越界、重复
+大小写文件名与符号链接。不会覆盖已有工站目录。RAR/7z 应先提取和规范化。
+源 CAD 或 RobotStudio 原始压缩包仍需数据转换，不会把未知格式默认为可运行。
+
+```json
+{
+  "schema": "glueplan_station/v1",
+  "station_id": "vehicle_project_A",
+  "backend": "abb_station",
+  "units": {"length": "m", "angle": "rad", "time": "s"},
+  "workspace_root": "workspace",
+  "files": [
+    {"path": "workspace/example.json", "sha256": "替换为实际文件摘要"}
+  ]
+}
+```
+
+`files` 是可选的整体资源校验清单。ABB 核心另会校验其内部输入清单和场景版本。
+真实工作区应包含：
+
+```text
+workspace/
+  abb_planner_release/backend/
+    simulation_contract.json
+    shared_rail_inputs/input_manifest.json
+    shared_rail_inputs/execution_robots.json
+    shared_rail_inputs/source_profile_json.json
+    shared_rail_inputs/base_cad_manifest.json
+    shared_rail_inputs/base_obj.obj
+    scenario_inputs/ ...
+    paper_algorithm_inputs/ ...       # 可选，只有匹配依赖的历史证据才复用
+    shared_initial_evidence/ ...      # 可选，不匹配时重新查初态
+    shared_verified_batches/ ...      # 可选，属于已验回放而非新计算
+  realistic_station_20261104/
+    source/source_station.json
+    cad/joint_model.json
+    cad/tool_mount.json
+    cad/实际资产及各自清单
+    station/scene_manifest.json
+    station_config.json
+```
+
+这些名称是当前 ABB 数据适配器的接口，和车型名称无关。模型/车体/工具资源是
+用户数据，不应复制执行脚本到工站压缩包。代码始终由 SDK 提供，禁止从导入包
+执行 Python 文件。详细字段遵循产品原有输入契约：
+
+| 对象 | 关键字段与含义 |
+|---|---|
+| 机器人实例 | 唯一 ID、基座 4×4 刚体变换、初始各轴值、轴方向、固定导轨区间、工具 |
+| 机器人模型 | 有序关节轴、转轴中心、角限、额定速度、连杆实体及法兰定义 |
+| 车身 | 车系原点、刚体资产、门状态、外形与空间单位 |
+| 工具 | 实体安装变换、各喷口物理出口、喷射方向、TCP 外延；三者不得重复叠加 |
+| 胶路 | 源开胶至关胶段、点序/方向、位置和姿态、源标识、工站类别 |
+| 限制 | 警戒净距、位置/角度容差、速度、导轨断口、所有权和工艺可选策略 |
+
+绝对关节角及导轨数值属于具体场景，不作为跨车型的学习规则。跨车型评估和
+新机器人适配需独立数据验证，SDK 不内置另一车型的实验结果。
+
+## 2. 调用生命周期
+
+`import_station → validate → Planner.catalog → allocate → plan/verify → export`。
+
+`allocate` 使用当前 `scenario_id`、`planning_profile_id`、约束和可达候选。
+`plan` 必须引用对应 `run_id` 和 `assignment_id`；输入变化后旧分配不能执行。
+进退场和共同时间尚未通过时，结果保持 pending，并保留已经通过的子段。
+`verify` 和 `plan` 共用实际续算过程，不保证单次调用就覆盖全部任务。
+`optimize` 以已有可行批次继续优化共同时间，不隐式重算所有沿胶。
+
+可以传 `progress=callable` 接收真实阶段信息。请将完整返回 JSON 持久化，
+不要只保存“通过数量”。一个会话内部顺序执行请求；每个工站独占结果目录。
+
+## 3. 实际 ABB 输出
+
+真实 `paper_export` 输出保留产品的每机 CSV、合并 CSV、原始 JSONL/Parquet、
+机器人信息及当前证据。字段包括时间、顺序、任务归属、7 轴指令、TCP、喷嘴、
+空程/沿胶/等待、开关胶和优化事件。离散路径记录包括事件和阶段端点，
+5 mm 空间采样不能替代控制器原生插补周期。
+
+| 字段组 | 示例类型 |
+|---|---|
+| 身份 | string：scene/profile/assignment/plan/attempt/task/seam |
+| 时间 | float，s；同一步事件用递增 sequence 区分 |
+| 外轴 | float，m |
+| 关节 | float[]，rad，按模型顺序 |
+| TCP/出口 | float[3]，m，明确 world/workpiece 参考系 |
+| 运动状态 | enum：空程、沿胶、等待、退出等 |
+| 工艺状态 | bool：planned/simulated gun 与有效加工分开 |
+| 事件 | AIR_MOVE、DISPENSE_ON/START/END/OFF、WAIT、CONTACT、优化、完成 |
+| 净距 | float，m，注明场景与采样口径 |
+
+`reachable_modes` 是较低层接口，输出原始输入轨迹和共同调度；其 CSV 只含
+给定轴状态，不声称计算了缺失的 TCP 或喷距。需要完整真实车身导出时使用
+`abb_station`。Python 结果为普通字典，可直接 JSON 保存或经调用方映射 DTO。
+
+## 4. 控制器适配输出建议
+
+以独立模块把通用轨迹转换为 RAPID/EGM：显式传入模型关节映射、控制器零位、
+法兰/TCP 标定、工件坐标、外轴校准、加速度限制、IO 通道和命令应答协议。
+保留算法原始输出、映射版本和控制器执行记录三份证据，现场回读覆盖实际执行
+状态，禁止将计划开胶直接描述为真实 IO 已观察。
+

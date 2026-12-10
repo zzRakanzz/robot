@@ -1,0 +1,48 @@
+{
+  "schema": "glueplan_sdk_release_validation/v1",
+  "version": "0.1.0",
+  "python": "3.13.14",
+  "installed_wheel_import": true,
+  "tests_run": 17,
+  "tests_passed": true,
+  "engine_file_count": 124,
+  "wheel_required_recursive_dependencies_present": true,
+  "source_zip_file_count": 148,
+  "source_zip_includes_workflow": true,
+  "real_catalog": {
+    "robot_count": 4,
+    "original_routes": 164,
+    "supplemental_routes": 2,
+    "wall_s": 12.539653000014368,
+    "actual_same_product_backend_called": true
+  },
+  "real_allocate": {
+    "requested": 4,
+    "covered": 4,
+    "unresolved": 0,
+    "geometry_queries": 0,
+    "wall_s": 11.248119700001553,
+    "accepted": false,
+    "joint_verified": false
+  },
+  "artifacts": [
+    {
+      "file": "glueplan_sdk-0.1.0-py3-none-any.whl",
+      "bytes": 834085,
+      "sha256": "8123b1274ecb78d020e73cf59af670ce9b4d33755b0aabffedf28afe5be86c54"
+    },
+    {
+      "file": "glueplan_sdk-0.1.0-source.zip",
+      "bytes": 841540,
+      "sha256": "8293643d690980f83cbda8f3fdd0d45919fa06a16e4eab77ab75df80d650dc33"
+    },
+    {
+      "file": "glueplan_sdk-0.1.0.tar.gz",
+      "bytes": 778565,
+      "sha256": "0a8769ff7b0b00851a39819eb5484fcc62eb6e833bf7b454547efded660a612e"
+    }
+  ],
+  "new_neural_weights_trained": false,
+  "real_hardware_validated": false,
+  "GitHub_uploaded_by_this_agent": false
+}
