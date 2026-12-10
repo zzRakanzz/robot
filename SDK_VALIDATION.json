@@ -1,37 +1,39 @@
 {
   "schema": "glueplan_sdk_release_validation/v1",
-  "version": "0.1.1",
-  "python": "3.13.14",
-  "clean_installed_wheel_import": "D:\\robot_research\\sdk_20261210\\sdk-qa\\clean_install011\\glueplan\\__init__.py",
-  "tests_run": 21,
+  "version": "0.1.2rc1",
+  "tests_run": 30,
   "tests_passed": true,
-  "original_0_1_0_artifacts_unchanged": true,
-  "bug_reproduction_receipt": "v010_regression_reproduction.json",
-  "regressions_fixed": [
-    "failed_or_pending_reverification_never_inherits_old_acceptance",
-    "callback_exception_contains_unaccepted_partial_result",
-    "candidate_identity_binds_manifest_and_problem_bytes",
-    "changed_disk_or_memory_inputs_rejected_before_plan_verify_export"
-  ],
-  "actual_ABB_backend_modified": false,
+  "installed_wheel": true,
+  "engine_manifest_all_hashes_passed": true,
+  "source_zip_CRC_passed": true,
+  "source_zip_file_count": 155,
+  "actual164_timing_projection": {
+    "registered": 164,
+    "covered": 164,
+    "accepted": true,
+    "joint_verified": true,
+    "before_Cmax_s": 1067.9500938089313,
+    "after_Cmax_s": 808.9000938089316,
+    "checked_pairs": 433614,
+    "minimum_interrobot_m": 0.049366740310717916,
+    "T4_s": 0.0,
+    "T3_s": 1.277757414698101,
+    "geometry_scope": "current CAD and 50 mm virtual process point",
+    "source_clock_sha256": "9cade05782e7c33eb8a4187ee1e331695e7323d61292a2ab8c1aa8f5fae1d967"
+  },
+  "current_T4_search": "pending; unsuccessful candidates retained separately",
+  "full_SDK_optimize_integration_164_completed": false,
   "artifacts": [
     {
-      "file": "glueplan_sdk-0.1.1-py3-none-any.whl",
-      "bytes": 835074,
-      "sha256": "3683cfb879999cba45119bccbcafb1cab9c60774a2c0fc44ad15cbf7dbe7df33"
+      "file": "glueplan_sdk-0.1.2rc1-py3-none-any.whl",
+      "bytes": 841952,
+      "sha256": "cdf80cf38483086bc6b2be1bc3937d6b4fa349534792d36aaad2eee14063acca"
     },
     {
-      "file": "glueplan_sdk-0.1.1-source.zip",
-      "bytes": 843742,
-      "sha256": "b0740a92b26d4c28fcc0454e1f4c113002220b16d00f2d4374fdb70498c959a2"
-    },
-    {
-      "file": "glueplan_sdk-0.1.1.tar.gz",
-      "bytes": 780409,
-      "sha256": "a0988da97343d10bab8fec3de8347c5f2506c3ed2ba2e9f043a3e63de2edc5ff"
+      "file": "glueplan_sdk-0.1.2rc1-source.zip",
+      "bytes": 855328,
+      "sha256": "96fe548b5d86ec922791f0cff7f396098b5671a10835325b4a8f01eca5976271"
     }
   ],
-  "source_zip_file_count": 148,
-  "real_hardware_validated": false,
-  "GitHub_uploaded_by_this_agent": false
+  "real_hardware_validated": false
 }

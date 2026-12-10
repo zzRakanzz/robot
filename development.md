@@ -12,7 +12,8 @@ python -m unittest discover -s tests -v
 python -m build
 ```
 
-CI 在 Python 3.11/3.12/3.13 执行无 CAD 的单元与合成求解测试。真实资产由
+源码附带 Python 3.11/3.12/3.13 的 CI 配置；压缩包内的工作流需先展开到仓库
+才会由 GitHub 执行，不能把本地测试写成云端 CI 已通过。真实资产由
 数据持有人私有保存，在配置好 FCL 的专用运行器执行几何集成测试，不上传
 工站 CAD、原始 RAPID、机器人完整轨迹或账号凭据。
 
@@ -35,4 +36,11 @@ ABB 后端使用独立 Python 进程运行同一 `worker.execute_request` 协议
 当前已验证机器人适配器为 ABB IRB4400＋导轨。其它车型、机器人类型、真实
 控制器插补、动力学、IO 回读及完整工艺质量需要相应实验。真机章节和接口
 应按实际记录补充，不能把合成测试或缓存回放填作物理实验。
+
+## 时序优化入口
+
+`Planner.optimize(result)` 会先用当前已验路线的完工余量生成时序候选，再进入
+原有的冲突反馈流程。可选 `timing_reference=旧 selected_execution 的 JSON 对象`
+只提供历史时序初值；匹配依据是完整共享参数和实际定向运动，不是胶路编号。
+详见 `timing_optimization.md`。
 
