@@ -144,5 +144,11 @@
         "missing_faces": 0
       }
     ]
+  },
+  "github_roundtrip": {
+    "commit": "ac3d156ee2ebc66431890b5a86f67db4ebdb1151",
+    "tests_run": 52,
+    "tests_passed": true,
+    "artifacts_match_declared_SHA256": true
   }
 }
