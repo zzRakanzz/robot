@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.8.dev1 — development
+
+- Added processing-window checks before entry repair: own joint motion uses local time and every opposing robot uses the proposed absolute time.
+- Added time-label search over retained gun-off path nodes, allowing extra waits to be split across safe actual nodes while preserving the original directed processing path.
+- Connected the operator to reserved-progress scheduling and its ordinary hold, coarse and complete-roster checks. Completed observations are bound to the exact parent clock and retained across attempts.
+- No new network training or improved real-station makespan is claimed for this revision. The production EXE and released 0.1.6rc1 remain unchanged pending qualification.
+
+## 0.1.7.dev3 — development
+
+- Add event-anchored interaction-priority exchange to ordinary optimization. Robot groups come from input rail regions; task identifiers and vehicle dimensions are not embedded in the proposal rule.
+- Carry the selected processing tasks, tools, directed modes and local start times into reservation repair so that fixing an air-movement conflict does not silently remove the intended common processing interval.
+- Require timing candidates to preserve the incumbent's all-active-robot processing overlap while reducing the completion time.
+- Alternate current-clock optimization with execution-option and assignment work, so an unfinished reassignment does not consume every later optimization call.
+- Fix the continuation action after conflict-feedback reassignment: a newly allocated child enters planning instead of trying to optimize a clock it does not yet have.
+- 56 source and installed-wheel tests passed. Installed 0.1.7.dev3 completed the real 164-task optimize and verify calls, retaining the qualified 787.735545 s clock and 1.783387 s common processing interval. Specialized shorter timing candidates still failed the geometric gate. This development revision has not replaced the released 0.1.6rc1 SDK or the EXE.
+
 ## 0.1.6rc1
 
 - Expand missing execution-arm options from measured completion slack and incoming air cost, before repeating timing on unchanged routes.

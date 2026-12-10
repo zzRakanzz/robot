@@ -1,0 +1,60 @@
+{
+  "schema": "sdk_development_qualification/v1",
+  "version": "0.1.8.dev1",
+  "development_only": true,
+  "source_and_installed_tests": 72,
+  "engine_manifest_hashes_passed": true,
+  "source_zip_CRC_passed": true,
+  "current_actual_call": "schedule_reserved_processing_feedback from the independently installed wheel",
+  "full_public_API_chain_retested": false,
+  "current_station": {
+    "schema": "installed_arrival_operator_qualification/v1",
+    "version": "0.1.8.dev1",
+    "covered_count": 164,
+    "accepted": true,
+    "joint_verified": true,
+    "new_operator_actually_called": true,
+    "Cmax_s": 787.7355448870039,
+    "before_Cmax_s": 787.7355448870039,
+    "all_four_processing_s": 1.7833867460932993,
+    "total_rail_distance_m": 114.52319490887727,
+    "new_pair_queries": 36164,
+    "reused_pair_queries": 350377,
+    "clock_sha256": "a3a304daf4d256781e8d6c2b98b071452fa2dd023c1927da02cac627234bb229",
+    "unchanged_source_baseline": true,
+    "full_public_API_qualification": false,
+    "arrival_checks": 7,
+    "end_reason": "wall_budget_reached",
+    "whole_trials": 5,
+    "hold_screens": 8,
+    "wall_s": 464.34351131878793
+  },
+  "terminal": {
+    "returncode": 0,
+    "peak_process_tree_RSS_bytes": 3508490240,
+    "lease_released": true
+  },
+  "new_neural_training_performed": false,
+  "existing_trained_weights_retained": true,
+  "EXE_replaced": false,
+  "main_replaced": false,
+  "experiments": {
+    "processing_only_does_not_prove_entry": true,
+    "original_air_time_label_search": "no route on the checked finite labels",
+    "alternative_retained_entries_checked": 14,
+    "alternative_entry_clear": 0,
+    "no_unreachability_inference": true
+  },
+  "artifacts": [
+    {
+      "file": "glueplan_sdk-0.1.8.dev1-py3-none-any.whl",
+      "bytes": 866213,
+      "sha256": "9f238c7f4fda5934b42af2c924c387ce10022651b961d4f9920a5336e7df5ed6"
+    },
+    {
+      "file": "glueplan_sdk-0.1.8.dev1-source.zip",
+      "bytes": 900951,
+      "sha256": "36ca64ffe475b974b33bbdddbb315b88907f2ef0f615767560bd2cf14d12b86b"
+    }
+  ]
+}

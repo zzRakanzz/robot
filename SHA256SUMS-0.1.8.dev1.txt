@@ -1,0 +1,2 @@
+9f238c7f4fda5934b42af2c924c387ce10022651b961d4f9920a5336e7df5ed6  glueplan_sdk-0.1.8.dev1-py3-none-any.whl
+36ca64ffe475b974b33bbdddbb315b88907f2ef0f615767560bd2cf14d12b86b  glueplan_sdk-0.1.8.dev1-source.zip
