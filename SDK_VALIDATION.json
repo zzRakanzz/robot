@@ -52,5 +52,28 @@
   },
   "updated_at_utc": "2026-12-10T19:08:06.922404+00:00",
   "new_neural_training_performed": false,
-  "formal_controller_TCP_qualification_complete": false
+  "formal_controller_TCP_qualification_complete": false,
+  "github_roundtrip": {
+    "schema": "github_sdk_roundtrip/v1",
+    "version": "0.1.5rc1",
+    "commit": "c0fa40242bb07e41c945b0a6f4c5a93237133acf",
+    "artifacts": [
+      {
+        "file": "glueplan_sdk-0.1.5rc1-py3-none-any.whl",
+        "bytes": 850536,
+        "sha256": "c13f8be5330ad8534b4abcad5349033310d1920ab4ffcbec4ef0d1b3661bb053"
+      },
+      {
+        "file": "glueplan_sdk-0.1.5rc1-source.zip",
+        "bytes": 871550,
+        "sha256": "41e34fd2353ba152e74f477060d39d39f5ec3ee342955c88cf3bb044ad9172f9"
+      }
+    ],
+    "remote_pull_succeeded": true,
+    "source_zip_CRC_passed": true,
+    "installed_wheel_tests_passed": true,
+    "tests_run": 42,
+    "test_log": "github_roundtrip015rc1_tests.log",
+    "source_inputs_public": false
+  }
 }

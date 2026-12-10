@@ -49,7 +49,8 @@
   "installation": {
     "tests_passed": 42,
     "source_zip_CRC_passed": true,
-    "github_roundtrip": false
+    "github_roundtrip": true,
+    "github_commit": "c0fa40242bb07e41c945b0a6f4c5a93237133acf"
   },
   "route_geometry": "source closed-door CAD, registered independent rails, CAD nozzle +50mm virtual endpoint",
   "new_neural_training_performed": false,
