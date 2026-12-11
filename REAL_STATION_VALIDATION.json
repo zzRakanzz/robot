@@ -1,68 +1,30 @@
 {
   "schema": "sdk_real_station_qualification/v1",
-  "version": "0.1.13.dev5",
-  "artifact_sha256": "4afc89290ec8b15017e858d83ad0860c1c85dba25013f63c9534612d556ed00e",
+  "version": "0.1.13.dev6",
   "entrypoint": "Planner.optimize",
-  "incoming_optimization_stage": "execution_options",
-  "stage_controls_modified": false,
+  "artifact_sha256": "801ccd1ad168f14b752a07fe0ae1aa7617a89e81a601528254ebad770a972b6e",
   "covered_count": 164,
-  "selected_schedule_joint_verified": true,
-  "disposition": "incumbent_retained",
   "Cmax_s": 782.918124184499,
   "all_four_dispensing_s": 1.7833867460932993,
-  "clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
-  "Cmax_improvement_s": 0.0,
-  "local_release_probe_count": 20,
-  "local_release_probe_scope": "Frozen conflict pose versus actual peer motion; proposal generation, not full motion clearance.",
-  "evaluated_wait_exchanges": [
-    {
-      "candidate_index": 21,
-      "numeric_Cmax_s": 518.0285264404909,
-      "numeric_all_robot_processing_s": 5.566259492764118,
-      "target_processing_times_preserved": true,
-      "total_wait_preserved": true,
-      "moved_wait_s": 5.275,
-      "yielding_robot": "R22",
-      "original_conflict_time_s": 7.379935140812222,
-      "subsequent_conflict_time_s": 8.543002318045321,
-      "subsequent_pair": [
-        "R11",
-        "R21"
-      ],
-      "subsequent_limiting_parts": [
-        "NOZZLE_F2",
-        "NOZZLE_F2"
-      ],
-      "geometry_status": "conflict",
-      "accepted": false
-    }
-  ],
-  "neural_inference": {
-    "configured": true,
-    "ranker_instances": 2,
-    "ranked_proposals": 87,
-    "cached_proposals": 220,
-    "model_forward_calls": 2307,
-    "model_sha256s": [
-      "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e"
-    ]
-  },
-  "feature_and_ranking_wall_s": 37.30990722961724,
-  "optimization_wall_s": 554.1106573473662,
-  "geometry_queries": {
-    "native_calls": 22439,
-    "exact_reuse": 56649,
-    "derived_certificates": 41879
-  },
-  "prior_qualified_geometry_reused": true,
   "source_batch_unchanged": true,
-  "trained_weights_changed": false,
-  "resource_guard": {
-    "returncode": 0,
-    "peak_process_tree_RSS_bytes": 3467976704,
-    "lease_released": true
+  "optimization_wall_s": 536.4538932349533,
+  "ranked_proposals": 110,
+  "model_forward_calls": 2928,
+  "local_handoff": {
+    "seed_file": "/mnt/sda/robot_research/dead_end_strategy_learning_20261204/results/SDK013dev6_LocalHandoff_20261211/runtime_results/paper_closed_loop/8712ad4a3f684ae993dc2287cee257d0/reservation_progress_feedback/attempt_001/seed_source.json",
+    "hint_index": null,
+    "source_candidate": 21,
+    "phase": "local_air_node_coordination",
+    "variant": "exchange_future_wait_before_conflict",
+    "target_robot_count": 4,
+    "Cmax_s": 518.0285264404909,
+    "prior_conflict_s": 8.543002318045321,
+    "choice_id": "ed5d67d4802d1856af4290d0cf05572fe2dd641cfd14498eb4b5af035b381ec6",
+    "end_reason": "optimization_budget_reached",
+    "hold_screen_count": 8,
+    "selected_clock_sha256": null
   },
-  "real_robot_experiment_completed": false,
-  "processing_feedback_end_reason": "finite_feedback_frontier_exhausted",
-  "scope": "Installed SDK ordinary optimization on isolated real 164-path input. A wait exchange preserved target times and advanced the first witnessed collision, but was rejected at a subsequent collision. The complete incumbent remains unchanged; this is not a controlled performance ablation."
+  "disposition": "incumbent_retained",
+  "Cmax_improvement_s": 0,
+  "real_robot_experiment_completed": false
 }

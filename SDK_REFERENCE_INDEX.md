@@ -12,4 +12,4 @@
 
 `SDK_VALIDATION.json`记录本工程基线的安装和整批核验；`GITHUB_VALIDATION.json`记录发布后从GitHub重新拉取的文件摘要与93项安装测试。开发分支的`PACKAGE_VALIDATION.json`及单独的真实工站实验记录属于另一版本，不与基线成绩混写。
 
-开发分支当前版本为0.1.13.dev5，包含局部加工预约、净距释放时间探测、预约等待交换、时序网络排序和执行模式扩展。dev4保留为回退版。较早开发包按安装复测后的清理记录移除，历史提交仍可恢复。安装复测见GITHUB_NEURAL_VALIDATION.json，实际工站调用见REAL_STATION_VALIDATION.json。工程基线与旧EXE仍为0.1.12rc1，不与开发版实验混写。
+开发分支当前版本为0.1.13.dev6，包含局部加工预约、净距释放时间探测、预约等待交换、时序网络排序和执行模式扩展。dev5作为回退版；较早开发包的历史提交仍可恢复。安装复测见GITHUB_NEURAL_VALIDATION.json，实际工站调用见REAL_STATION_VALIDATION.json。工程基线与旧EXE仍为0.1.12rc1，不与开发版实验混写。
