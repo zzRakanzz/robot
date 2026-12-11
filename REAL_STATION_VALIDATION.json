@@ -1,60 +1,95 @@
 {
   "schema": "sdk_real_station_qualification/v1",
-  "entrypoint": "Planner.optimize",
-  "artifact_sha256": "b58cc337f5565aa94b44933e06ed62a6b9f04e689fd9b05bd5f5d8c220ec0608",
-  "version": "0.1.13.dev7",
+  "version": "0.1.13.dev8",
+  "entrypoint": "two ordinary Planner.optimize calls in one persistent worker",
+  "artifact_sha256": "ca9701fe0ca807850d6c43fe68cec0b23f9094ebb69fb0317bc1e5d0c117fd6c",
   "covered_count": 164,
   "accepted": true,
   "joint_verified": true,
   "Cmax_s": 782.918124184499,
   "T4_s": 1.7833867460932993,
-  "clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
-  "wall_s": 542.3631462920457,
+  "clock_sha256": "cd965e08fcd34394c515f185db893df985d6be564d1472fc770817e0de4f2d7b",
+  "total_rail_distance_m": 112.2098851307822,
+  "wall_s": 1842.7503798417747,
   "prior_feedback_unchanged": true,
-  "priority_checks": 50,
-  "priority_conflicts": 0,
-  "priority_examples": [
-    {
-      "time_s": 12.039181990468897,
-      "robot_a": "R11",
-      "robot_b": "R21",
-      "status": "clear",
-      "predicted_collision_risk": 0.025597202288857538
+  "air_change": {
+    "robot_id": "R12",
+    "task_id": "G_R12_012",
+    "role": "final_exit",
+    "before": {
+      "duration_s": 61.3676756196062,
+      "rail_travel_m": 6.433413514989038,
+      "axis_total_variation": [
+        6.433413514989038,
+        6.050701844788443,
+        1.8849252083985646,
+        1.8598815557798365,
+        6.3821208213732294,
+        3.9646723915664475,
+        4.552911648732532
+      ],
+      "node_count": 27
     },
-    {
-      "time_s": 8.472515323802229,
-      "robot_a": "R11",
-      "robot_b": "R21",
-      "status": "clear",
-      "predicted_collision_risk": 0.0065844132447731435
-    },
-    {
-      "time_s": 8.543002318045321,
-      "robot_a": "R11",
-      "robot_b": "R21",
-      "status": "clear",
-      "predicted_collision_risk": 0.0043291354320084486
-    },
-    {
-      "time_s": 11.14751532380223,
-      "robot_a": "R11",
-      "robot_b": "R21",
-      "status": "clear",
-      "predicted_collision_risk": 0.0027185589582041318
+    "after": {
+      "duration_s": 51.68886460807437,
+      "rail_travel_m": 5.646079563269808,
+      "axis_total_variation": [
+        5.646079563269808,
+        5.890574855853675,
+        1.8447095373171165,
+        1.8437497398399407,
+        5.280608251647864,
+        3.729194056086971,
+        2.9729820594976717
+      ],
+      "node_count": 15
     }
-  ],
-  "disposition": "incumbent_retained",
-  "Cmax_improvement_s": 0,
-  "real_robot_experiment_completed": false,
+  },
+  "cycle_makespan_improvement_s": 0,
+  "all_four_overlap_improvement_s": 0,
   "neural": {
-    "ranker_instances": 1,
-    "ranked_proposals": 138,
-    "cached_proposals": 1011,
-    "model_forward_calls": 3684,
-    "inference_wall_s": 74.33889394253492,
+    "ranker_instances": 2,
+    "ranked_proposals": 95,
+    "cached_proposals": 217,
+    "model_forward_calls": 4185,
+    "inference_wall_s": 78.82411598786712,
     "model_sha256s": [
       "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e"
     ]
   },
-  "interpretation": "Forecast-first native hold inspection was exercised (50 clear samples); no accepted batch makespan or four-robot processing-overlap improvement. No matched-runtime speedup experiment is claimed."
+  "priority_checks": 23,
+  "priority_conflicts": 6,
+  "priority_examples": [
+    {
+      "time_s": 111.71779423108902,
+      "robot_a": "R12",
+      "robot_b": "R22",
+      "status": "clear",
+      "predicted_collision_risk": 0.9985614777703709
+    },
+    {
+      "time_s": 113.01779423108901,
+      "robot_a": "R12",
+      "robot_b": "R22",
+      "status": "clear",
+      "predicted_collision_risk": 0.5542320848364082
+    },
+    {
+      "time_s": 118.21779423108903,
+      "robot_a": "R12",
+      "robot_b": "R22",
+      "status": "clear",
+      "predicted_collision_risk": 0.48206601205766675
+    },
+    {
+      "time_s": 114.31779423108902,
+      "robot_a": "R12",
+      "robot_b": "R22",
+      "status": "clear",
+      "predicted_collision_risk": 0.4629033898443911
+    }
+  ],
+  "real_robot_experiment_completed": false,
+  "controller_certified": false,
+  "conclusion": "R12 final exit shortened by 9.678811 s and 0.787334 m of rail travel. Full clock accepted for all164 tasks. The later temporal/reassignment pass did not improve makespan or simultaneous processing. Neural integration is exercised; no matched-budget neural performance improvement is claimed."
 }
