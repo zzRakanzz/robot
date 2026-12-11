@@ -1,0 +1,24 @@
+{
+  "schema": "sdk_neural_common_clock_package_validation/v1",
+  "version": "0.1.13.dev1",
+  "installed_tests_passed": true,
+  "installed_test_count": 106,
+  "source_and_wheel_package_bytes_equal": true,
+  "engine_manifest_entries": 136,
+  "engine_manifest_passed": true,
+  "artifacts": [
+    {
+      "name": "glueplan_sdk-0.1.13.dev1-py3-none-any.whl",
+      "bytes": 955041,
+      "sha256": "aaa25de6e3ea3d46306795ff6d0ad234704ab69f18badd13fc0cd88ee232e384"
+    },
+    {
+      "name": "glueplan_sdk-0.1.13.dev1-source.zip",
+      "bytes": 1025419,
+      "sha256": "6adf614bc38636cab484743c98c148be2dd5ca60bed5debcc7ca0bcddc03eec0"
+    }
+  ],
+  "industrial_assets_included": false,
+  "trained_weights_changed": false,
+  "real_station_qualification": "separate receipt; do not infer makespan improvement from package tests"
+}
