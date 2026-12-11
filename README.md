@@ -1,49 +1,27 @@
 # GluePlan SDK
 
-## 工程师初步测试入口
+当前版本为0.1.12rc1。连续涂胶任务采用可达性优先分配、已验路线扩展、轨迹生成和共同时间反馈；19013参数的时序预约网络按预计完工时间和提前300毫秒的干涉风险选择修复候选。同工站、同任务集合的历史启动时刻和关胶等待位置可投影为新分配的搜索初值；连接图保留实际运动用时，显式预约等待由时间规划器安排。
 
-初步测试固定使用本主分支的 **0.1.6rc1**。完整清单和最小调用见 [工程师交接说明](ENGINEER_HANDOFF.md)。
+本版交付目标批次为164条、782.918124秒、导轨累计112.997219米，四机共同开胶1.783387秒。该批次已用当前算法后端完成整批核验，软件、SDK和事件数据按同一指令摘要集成；最终安装与集成记录见发布目录的SDK_VALIDATION.json和EXE_VALIDATION.json。方法见[时序预约学习](temporal_reservations.md)、[执行候选扩展](execution_option_expansion.md)和[空程反馈](air_path_feedback.md)。
 
-| 内容 | 下载或说明 |
-|---|---|
-| 可调用安装包 | [glueplan_sdk-0.1.6rc1-py3-none-any.whl](glueplan_sdk-0.1.6rc1-py3-none-any.whl) |
-| 对应完整源码 | [glueplan_sdk-0.1.6rc1-source.zip](glueplan_sdk-0.1.6rc1-source.zip) |
-| 工站输入和输出 | [input_output.md](input_output.md) |
-| 文件摘要 | [SHA256SUMS-0.1.6rc1.txt](SHA256SUMS-0.1.6rc1.txt) |
-| 实际测试结果 | [SDK_VALIDATION.json](SDK_VALIDATION.json)、[GitHub 拉取安装记录](GITHUB_VALIDATION.json) |
-
-真实工站输入通过私有渠道另行交付，公共仓库不含现场 CAD、RAPID 和完整客户轨迹。算法输出供接收团队生成实机程序。主分支已移除 0.1.0—0.1.5 的十二个过时安装包和源码包，历史代码仍可从提交记录追溯。开发分支用于新算法联调，不与本正式测试版混装。
-
-## 算法与调用
-
-Python SDK，用于连续涂胶任务的可达性优先分配、路径生成与共同时间核验。
-SDK提供独立算法入口，界面和录屏不是依赖项。当前EXE1.3.8使用0.1.5rc1，SDK按独立版本迭代。
-
-当前算法候选版为 **0.1.6rc1**：`Planner.optimize`根据实际完工时间扩展缺失的执行臂候选，调用已训练的喷口与相对方向网络，联合关胶空程、任务分配和共同时间核验。保存已发生的搜索进度；更优完整方案通过核验后才替换时间表。52项安装包测试通过。方法见[执行候选扩展](execution_option_expansion.md)和[空程路径与核验反馈](air_path_feedback.md)，完整场景验收结果见`SDK_VALIDATION.json`。
+另有781.888386秒的新分配候选通过核验，但四机共同开胶为0秒，保留为比较结果。当前默认批次采用保留共同加工时段的782.918124秒方案。所有时间均为计划仿真时间，真实工站数据通过私有渠道提供，公共仓库只包含算法、学习权重、示例和文档。
 
 项目仓库：https://github.com/zzRakanzz/robot
 
-交付提供独立 wheel 和 `glueplan_sdk-0.1.6rc1-source.zip` 完整源码包。
-下载 wheel 后可直接安装：
+完整工站范本同时提供EXE入口station_manifest.json和SDK入口station.json，共用一份workspace。数据整理工具见examples/prepare_station_inputs.py；它封装已经完成注册的数据，不做自动CAD标定。PVC参考模型可选，工具语义完整的原始RAPID路径可以单独作为工艺来源。
+
+工程师从[交接清单](ENGINEER_HANDOFF.md)开始。下载当前wheel后安装：
 
 ```bash
-python -m pip install glueplan_sdk-0.1.6rc1-py3-none-any.whl
+python -m pip install ./glueplan_sdk-0.1.12rc1-py3-none-any.whl
 ```
 
-持续开发可拉取仓库后解压对应版本的源码；源码 ZIP 根目录直接含 `pyproject.toml`：
+源码包glueplan_sdk-0.1.12rc1-source.zip解压后，在含pyproject.toml的目录安装：
 
-```powershell
-git clone https://github.com/zzRakanzz/robot.git
-cd robot
-Expand-Archive -LiteralPath glueplan_sdk-0.1.6rc1-source.zip -DestinationPath sdk-source
-cd sdk-source
+```bash
 python -m pip install -e ".[test]"
 python -m unittest discover -s tests -v
 ```
-
-Linux/macOS 将 `Expand-Archive` 换为 `unzip ... -d sdk-source`。
-每次迭代更新版本、源码包、wheel、摘要和变更说明；如仓库将来直接展开源码，
-可在 `pyproject.toml` 所在目录直接 `pip install -e .`，无需再解压。
 
 ## 安装与快速运行
 
@@ -115,8 +93,8 @@ with Planner(station, results_dir="results/car_A") as planner:
 提供细分依赖检查，未改变的实体检查结果可以复用，TCP 或时序变化只失效其
 依赖层。该策略接口提供恢复候选，不会用神经网络分数取代实际碰撞检查。
 
-SDK 包含当前实际使用的已训练喷口/相对方向先验、接触动作排序权重和相对
-绕行形状库。它们只对候选排序，未在本次打包中重新训练。源车型 CAD、RAPID、
+SDK 包含已训练的喷口/相对方向先验、接触动作排序权重、时序预约网络和相对
+绕行形状库。本次新训练了时序预约网络，其它权重保持原版。源车型 CAD、RAPID、
 人工绝对姿态和完整已验轨迹不在软件包中。
 
 ## 实机接入

@@ -1,154 +1,68 @@
 {
-  "schema": "glueplan_sdk_release_validation/v1",
-  "version": "0.1.6rc1",
-  "tests_run": 52,
-  "tests_passed": true,
-  "installed_wheel": true,
-  "engine_manifest_all_hashes_passed": true,
-  "source_zip_CRC_passed": true,
-  "source_zip_file_count": 163,
-  "this_version_full_SDK_integration_completed": true,
-  "actual_rail_candidate_common_clock_status": "accepted",
-  "real_hardware_validated": false,
-  "artifacts": [
-    {
-      "file": "glueplan_sdk-0.1.6rc1-py3-none-any.whl",
-      "bytes": 855543,
-      "sha256": "4e66aa0e6eb24a445b15fd924287a9d9792a830682d2f4ed80e5ef419c8ce5e0"
-    },
-    {
-      "file": "glueplan_sdk-0.1.6rc1-source.zip",
-      "bytes": 882684,
-      "sha256": "533452c48a847b0f3b5f31e04eca281a5de71269e5e06936c2551fddd056a4e0"
-    }
-  ],
-  "installed_public_API": {
-    "schema": "installed_sdk_execution_option_expansion/v1",
-    "version": "0.1.6rc1",
+  "schema": "SDK_candidate_install/v1",
+  "version": "0.1.12rc1",
+  "sha256": "9dbcba0f659928326b03ab0e1331138889d8f5bb80540ecaa830993bc6d7edb7",
+  "bytes": 951574,
+  "installed_tests": 93,
+  "passed": true,
+  "public_API_Windows": {
+    "version": "0.1.12rc1",
     "actual_public_API": [
-      "Planner.optimize",
-      "Planner.verify",
-      "Planner.export"
+      "catalog",
+      "allocate",
+      "plan"
     ],
+    "robot_count": 4,
+    "task_count": 166,
+    "covered": 164,
+    "Cmax_s": 782.918124184499,
+    "run_id": "5afa583dafa746b2b0fc52db0faeb615",
+    "assignment_id": "c3a271775344b81568e3405e5462f7737db444f03a20d04b30a98d96468cef7e",
+    "verified_incumbent_used": true,
+    "wall_s": 76.50679869996384,
+    "accepted": true,
+    "joint_verified": true
+  },
+  "catalog_count_note": "Windows bundled catalog has 164 original source tasks plus 2 supplementary examples; task_count=166 in the raw API receipt counts catalog entries. The requested and qualified source-task set contains 164.",
+  "full_batch_qualification": {
+    "version": "0.1.12.dev1",
+    "run_id": "8712ad4a3f684ae993dc2287cee257d0",
+    "covered_count": 164,
     "accepted": true,
     "joint_verified": true,
-    "covered_count": 164,
-    "before_Cmax_s": 788.7805400366713,
-    "Cmax_s": 787.7355448870039,
-    "all_four_processing_s": 1.7833867460932993,
-    "total_rail_distance_m": 114.52319490887727,
-    "minimum_interrobot_mm": 7.000102968453612,
-    "clock_sha256": "a3a304daf4d256781e8d6c2b98b071452fa2dd023c1927da02cac627234bb229",
-    "command_clock_sha256": "f099058d214ce43c704f2391c641345ed03d30d480a089cb180af24bf0afdfd4",
-    "baseline_files_unchanged": true,
-    "prior_candidate_attempt_reused": true,
-    "new_neural_training_performed": false,
-    "wall_s": 1049.6237027160823,
-    "checked_pairs": 398352,
-    "actual_optimization_neural_inference": {
-      "schema": "paper_neural_inference_summary/v1",
-      "scope": "current_outer_request",
-      "mode_strategy": {
-        "configured": true,
-        "identity": {
-          "schema": "learned_relative_endpoint_strategy/v1",
-          "model_sha256": "e5cbee840d488db252656af60ba9df4f4c713a0dc5422706dd3c88851294c56b",
-          "training_dataset_sha256": "5ddbb1cb57035f0e461862ec89641793c51c3cb4b3035070505050ad4dc23587",
-          "feature_version": "curve_tool_preference/v1",
-          "architecture": "shared_curve_tool_relative_direction/v1",
-          "label_version": "relative_endpoint_strategy/v1",
-          "station_feature_geometry_sha256": "a5dc92c3c9bb87795204a9f525e8d82f5c0f82a9fb4be41a3e158672b2cd0ac9",
-          "candidate_policy": "stable preference/style ordering; all candidates retained",
-          "candidate_count": 3,
-          "all_candidates_retained": true,
-          "relative_style_mode": "learned_direction",
-          "relative_style_baseline_recipe_sha256": null,
-          "style_cos_scale": 0.25,
-          "style_log_ratio_scale": 1.0,
-          "style_semantics": "relative_intended_TCP_motion_style_not_feasibility",
-          "physical_acceptance_claimed": false,
-          "decoding_policy": "joint_tool_entry_energy_round_robin/v1",
-          "entry_recovery": "kinematically_mapped_contact_relative_shape/v2",
-          "shape_bank": {
-            "bank_sha256": "c089faa045754c70f9c9d200ff49b3a4b3313400e556fad0961b758af1a1b224",
-            "schema": "relative_motion_shape_bank/v1",
-            "recipe_sha256": "79474c82a9e70bea8b01421c2beedee2b29153b7b76f93c75774bef8819fd40e",
-            "sample_count": 8,
-            "prototype_count": 4,
-            "not_a_feasibility_model": true
-          },
-          "shape_cluster_sizes": [
-            3,
-            26,
-            1,
-            1
-          ]
-        },
-        "shared_model_forward_calls": 1,
-        "tool_preference_head_inference_calls": 1,
-        "relative_direction_head_inference_calls": 1,
-        "head_count_basis": "two heads computed by the same shared forward; do not sum as separate forwards",
-        "inference_wall_s": 0.0029935315251350403,
-        "ordering_effect_or_candidate_service_claimed": false
-      },
-      "air_action_graph": {
-        "inference_calls": 0,
-        "batch_count": 0,
-        "model_sha256s": []
-      },
-      "any_inference_called": true,
-      "physical_acceptance_claimed": false
+    "Cmax_s": 782.918124184499,
+    "resume_verify_wall_s": 224.93839814327657,
+    "first_request_completed_qualification_before_response_metadata_error": true,
+    "pair_query_accounting": {
+      "native_calls": 2902,
+      "exact_reuse": 30974,
+      "derived_certificates": 8960,
+      "ignored_derived_history": 1827088,
+      "recorded_native_anchors": 2271,
+      "certificate_context_records": 1,
+      "scope": "this oracle instance; derived answers are not native observations"
     },
-    "generated_alternative_mode_count": 0,
-    "actual_expansion_attempt_count": 4,
-    "adopted_new_allocation": false
+    "clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
+    "all_four_processing_s": 1.7833867460932993,
+    "total_rail_distance_m": 112.99721908250143,
+    "schema": "selected_delivery_benchmark/v1",
+    "exe_version": "1.3.9",
+    "consumer_sdk_version": "0.1.12rc1",
+    "selected_for_delivery": true,
+    "global_optimality_proven": false,
+    "hardware_tested": false,
+    "comparison_not_selected": {
+      "Cmax_s": 781.8883856503362,
+      "all_four_processing_s": 0.0,
+      "total_rail_distance_m": 113.87952230380894,
+      "reason": "preserve actual common processing demonstration in selected batch"
+    }
   },
-  "description_only_wheel_rebuild": {
-    "same_all_package_files": true,
-    "package_file_count": 141,
-    "changed_files": [
-      "glueplan_sdk-0.1.6rc1.dist-info/METADATA",
-      "glueplan_sdk-0.1.6rc1.dist-info/RECORD"
-    ],
-    "full_API_wheel_sha256": "1a7dda0d13c400f8f5e1032defa5b4f6a9cc9f81d53302e618e9def95013a3b8",
-    "public_wheel_sha256": "4e66aa0e6eb24a445b15fd924287a9d9792a830682d2f4ed80e5ef419c8ce5e0",
-    "only_package_description_metadata_changed": true
+  "input_example_catalog": {
+    "robot_count": 4,
+    "source_task_count": 164,
+    "file": "input_example_sdk_catalog.json",
+    "scope": "actual public catalog; no cold full-route qualification claimed"
   },
-  "updated_at_utc": "2026-12-10T21:11:38.706258+00:00",
-  "new_neural_training_performed": false,
-  "formal_controller_TCP_qualification_complete": false,
-  "model_cache_native_comparison": {
-    "schema": "same_native_geometry_model_cache_comparison/v1",
-    "same_queries_and_acceptance": true,
-    "sampled_pose_queries_per_profile": 6,
-    "raw_CAD_surface_unchanged": true,
-    "geometry_answers_cached": false,
-    "whole_pipeline_speedup_claimed": false,
-    "profiles": [
-      {
-        "resource_profile": "bounded_local",
-        "total_query_wall_s": 90.47666161321104,
-        "warm_last_three_s": 43.60962721519172,
-        "model_builds": 1218,
-        "evictions": 1184,
-        "peak_resident_model_triangles": 299966,
-        "missing_faces": 0
-      },
-      {
-        "resource_profile": "balanced_local",
-        "total_query_wall_s": 27.265383010730147,
-        "warm_last_three_s": 9.897548742592335,
-        "model_builds": 91,
-        "evictions": 0,
-        "peak_resident_model_triangles": 876255,
-        "missing_faces": 0
-      }
-    ]
-  },
-  "github_roundtrip": {
-    "commit": "ac3d156ee2ebc66431890b5a86f67db4ebdb1151",
-    "tests_run": 52,
-    "tests_passed": true,
-    "artifacts_match_declared_SHA256": true
-  }
+  "publication_stage": "tested artifacts prepared for this repository commit; commit validation recorded after publication"
 }

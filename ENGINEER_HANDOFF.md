@@ -1,6 +1,6 @@
 # 工程师初步测试交付清单
 
-当前初步测试使用主分支的 **GluePlan SDK 0.1.6rc1**。下载同一版本的安装包、源码和说明。开发分支中的候选算法单独联调，不混用版本文件。
+当前初步测试使用主分支的 **GluePlan SDK 0.1.12rc1**。下载同一版本的安装包、源码和说明。开发分支中的候选算法单独联调，不混用版本文件。
 
 仓库：https://github.com/zzRakanzz/robot
 
@@ -8,12 +8,12 @@
 
 | 文件 | 用途 | 是否必需 |
 |---|---|---|
-| `glueplan_sdk-0.1.6rc1-py3-none-any.whl` | Python 可调用算法安装包，包含已有学习权重 | 是 |
+| `glueplan_sdk-0.1.12rc1-py3-none-any.whl` | Python 可调用算法安装包，包含已有学习权重 | 是 |
 | `README.md` | 安装、调用和版本入口 | 是 |
 | `input_output.md` | 工站数据格式、坐标和输出定义 | 是 |
 | `ENGINEER_HANDOFF.md` | 本清单、初测步骤和交接边界 | 是 |
-| `SHA256SUMS-0.1.6rc1.txt` | 安装包与源码的 SHA256 摘要 | 是 |
-| `glueplan_sdk-0.1.6rc1-source.zip` | 算法代码、测试、示例和详细文档；安装后调用无需解压源码 | 二次开发需要 |
+| `SHA256SUMS-0.1.12rc1.txt` | 安装包与源码的 SHA256 摘要 | 是 |
+| `glueplan_sdk-0.1.12rc1-source.zip` | 算法代码、测试、示例和详细文档；安装后调用无需解压源码 | 二次开发需要 |
 | `SDK_VALIDATION.json`、`GITHUB_VALIDATION.json` | 实际运行和仓库拉取测试记录 | 建议 |
 | `THIRD_PARTY_NOTICES.md` | 第三方算法及依赖说明 | 建议 |
 
@@ -21,9 +21,9 @@
 
 ## 工站输入需要包含什么
 
-入口为根目录含 `station.json` 的规范化 ZIP，或已解压的规范化工站目录。清单采用 `glueplan_station/v1`，包含工站身份、后端、相对数据根目录和米／弧度／秒单位；完整字段与目录示例见 `input_output.md`。RAR 中的原始现场文件需要先转换为该格式，不能把任意数模压缩包直接当作可运行工站。
+入口为根目录含 `station.json` 的规范化 ZIP，或已解压的规范化工站目录。清单采用 `glueplan_station/v1`，包含工站身份、后端、相对数据根目录和米／弧度／秒单位；完整字段与目录示例见 `input_output.md`。私有完整范本同时含桌面入口station_manifest.json及SDK入口station.json，共用同一workspace；examples/prepare_station_inputs.py封装已经完成坐标、关节、工具和显示注册的数据。PVC参考模型可选。RAR 中的原始现场文件需要先转换为该格式，不能把任意数模压缩包直接当作可运行工站。
 
-实际工站应提供机器人运动学和实体模型、车身 CAD、基座与工件坐标、导轨方向和区间、初始轴位、喷口与 TCP、完整胶路、开关胶边界及速度／距离约束。前后轨域分别声明，导轨中间断口不允许跨越。数模文件的单位和装配变换必须与清单一致。
+实际工站应提供机器人运动学和实体模型、车身 CAD、基座与工件坐标、导轨方向和区间、初始轴位、喷口与 TCP、完整胶路、开关胶边界及速度／距离约束。前后轨域分别声明，机械臂不跨越各自区间。本车型名义端点相接，未声称已测得正宽度物理断口；独立轨段身份及所有权保持。数模文件的单位和装配变换必须与清单一致。
 
 已有合格路线和时间表可以作为该工站的可复用输入一并私有交付；变更车型、胶路或工具后，算法根据实际依赖决定复用范围。不能将旧车型的通过状态复制到新车型。
 
@@ -32,7 +32,7 @@
 使用 Python 3.11 或更新版本。实际原生几何环境已经在现有 Linux 环境运行；Windows 需要可用的 `python-fcl` 及其原生依赖。wheel 为纯 Python 包，并不包含 FCL、机器人控制器或仿真软件。
 
 ```bash
-python -m pip install ./glueplan_sdk-0.1.6rc1-py3-none-any.whl
+python -m pip install ./glueplan_sdk-0.1.12rc1-py3-none-any.whl
 python -m pip install numpy scipy python-fcl ortools pyarrow
 python -c "import glueplan; print(glueplan.__version__)"
 ```
@@ -48,7 +48,7 @@ python -m unittest discover -s tests -v
 glueplan examples/synthetic --action allocate
 ```
 
-该正式版的仓库拉取安装测试为 52 项。合成例子包含四个抽象机器人和八条任务，只用于接口上手。
+该正式版的仓库拉取安装测试为 93 项。合成例子包含四个抽象机器人和八条任务，只用于接口上手。
 
 ## 最小调用流程
 
@@ -87,15 +87,15 @@ with Planner(station, results_dir="results/car_A") as planner:
 
 | 项目 | 当前结果 |
 |---|---|
-| 正式 SDK | 0.1.6rc1 |
+| 正式 SDK | 0.1.12rc1 |
 | 已验任务数 | 164 |
-| 整批加工时间 | 787.7355448870039 s |
+| 整批加工时间 | 782.918124184499 s |
 | 四机同时加工时间 | 1.7833867460932993 s |
-| 累计导轨移动 | 114.52319490887727 m |
-| 实际公开接口 | optimize → verify → export |
-| 桌面 EXE | 1.3.8，使用 SDK 0.1.5rc1，节拍与独立 SDK 不同 |
+| 累计导轨移动 | 112.99721908250143 m |
+| 实际公开接口 | catalog → allocate → plan；完整批次另有verify与export记录 |
+| 桌面 EXE | 1.3.9，与SDK采用同一782.918124秒批次 |
 
-新时序预约网络正在开发版联调，其预测实验不能替代整批加工时间改善。工程师先固定本正式版检查输入、轴顺序、TCP 和事件输出。后续升级需同时提供对应 wheel、源码、变更说明和实际测试记录。
+本版已包含训练后的19013参数时序预约网络，并集成同工站合格时序初值投影及实际空程代价复用。另外781.888386秒的新分配候选虽通过核验，但四机共同加工为0秒，保留为对照；本版默认批次保留1.783387秒共同加工。Windows公开API完整调用覆盖164条；EXE实际检查了导入、便携切换、分配、暂停拖动、四机共同涂胶时段、164条末帧及导出。后续升级同时提供对应wheel、源码、变更说明和实际测试记录。
 
 ## 仓库维护
 

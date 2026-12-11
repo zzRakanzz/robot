@@ -2,6 +2,11 @@
 
 ## 1. 工站包
 
+交接范本同时包含桌面入口 `station_manifest.json` 和SDK入口 `station.json`，
+两者共享同一workspace。`examples/prepare_station_inputs.py`为数据封装工具，
+输入须先完成坐标、关节、工具注册并生成匹配的显示GLB；不自动从原始CAD标定。
+PVC参考模型可选，工具语义完整的原始RAPID路径可单独作为工艺来源。
+
 ZIP 根目录固定包含 `station.json`，所有引用为相对路径；禁止路径越界、重复
 大小写文件名与符号链接。不会覆盖已有工站目录。RAR/7z 应先提取和规范化。
 源 CAD 或 RobotStudio 原始压缩包仍需数据转换，不会把未知格式默认为可运行。
