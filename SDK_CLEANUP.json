@@ -1,0 +1,25 @@
+{
+  "schema": "sdk_repository_cleanup/v1",
+  "preserved_versions": [
+    "0.1.13.dev10",
+    "0.1.13.dev9",
+    "0.1.12rc1"
+  ],
+  "removed": [
+    "SHA256SUMS-0.1.13.dev6.txt",
+    "SHA256SUMS-0.1.13.dev7.txt",
+    "SHA256SUMS-0.1.13.dev8.txt",
+    "glueplan_sdk-0.1.13.dev5-py3-none-any.whl",
+    "glueplan_sdk-0.1.13.dev5-source.zip",
+    "glueplan_sdk-0.1.13.dev6-py3-none-any.whl",
+    "glueplan_sdk-0.1.13.dev6-source.zip",
+    "glueplan_sdk-0.1.13.dev7-py3-none-any.whl",
+    "glueplan_sdk-0.1.13.dev7-source.zip",
+    "glueplan_sdk-0.1.13.dev8-py3-none-any.whl",
+    "glueplan_sdk-0.1.13.dev8-source.zip"
+  ],
+  "cleanup_tip": "e87747e4dc333a8c46d15180100ba1b6cc37e215",
+  "verified_against_git_tree": true,
+  "history_rewritten": false,
+  "engineer_baseline_replaced": false
+}

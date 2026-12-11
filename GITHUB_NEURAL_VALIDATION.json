@@ -1,37 +1,135 @@
 {
-  "commit": "eec0c2d19c0d80c9cf408d0ce70128221f63f468",
-  "method": "commit-pinned raw GitHub HTTPS",
+  "schema": "github_sdk_roundtrip/v1",
+  "version": "0.1.13.dev10",
+  "repository": "https://github.com/zzRakanzz/robot",
+  "branch": "codex/neural-common-clock",
+  "source_commit": "3a4b3bc2558a07e186716bae4bb0c7fe57664e9e",
   "artifacts": [
     {
-      "name": "glueplan_sdk-0.1.13.dev9-py3-none-any.whl",
-      "bytes": 976018,
-      "sha256": "f3893dbdff8ddb197b5861862200fd297ccb0337c17a32bc8253a528bebd443c"
-    },
-    {
-      "name": "glueplan_sdk-0.1.13.dev9-source.zip",
-      "bytes": 1074256,
-      "sha256": "47afc9fce73ec05eb9298a8dba6bac63cb6986f49e5157ae3be941868820bfb1"
-    },
-    {
       "name": "README.md",
-      "bytes": 11119,
-      "sha256": "9f097e604b28828bf806ed78e41663db5b7f09a8a3073f26939e8368f6e7d490"
+      "bytes": 11732,
+      "sha256": "ff94b0dc798d8e83aa948823334d7c305c9e6e928d00e0a52092f966037523bf",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "CHANGELOG.md",
+      "bytes": 19469,
+      "sha256": "2aa61233e82a0c3e5d6869bf3769cfaa4c0578749b8bed663a11e8d57a0cd722",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "THIRD_PARTY_NOTICES.md",
+      "bytes": 718,
+      "sha256": "5606fcd32231cc2c42086957747efd6455509d9535c5e6a4156434cf461f37d5",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "ENGINEER_HANDOFF.md",
+      "bytes": 6615,
+      "sha256": "b412748af4bd6bc44c7e280cf5a369ec10ab4f15715c737c27bee86d5ff117e3",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "SDK_REFERENCE_INDEX.md",
+      "bytes": 672,
+      "sha256": "1a269f97bb0fbdf08904ebb0523bfd1e8651689494f77261ab11873b54913f3d",
+      "matches_tested_local_artifact": true
     },
     {
       "name": "REAL_STATION_VALIDATION.json",
-      "bytes": 1356,
-      "sha256": "ca4c32acadcf5c1e57132cbcab8c725739c6a51792cb88a5821e4d60784a89d2"
+      "bytes": 1475,
+      "sha256": "85648b120af9682c66ca913b768cf76517512bc66ac07abdfe9abf2571014a35",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "CURRENT_BENCHMARK.json",
+      "bytes": 816,
+      "sha256": "37e8063a348c85b8361dca9b2ca6b19a21b1f28edd78f9d6cdd9ee35447fd597",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "TEMPORAL_ORDERING_BENCHMARK.json",
+      "bytes": 1311,
+      "sha256": "eca0ca32f5d95f018cedc5074bb4cbfdfebc954edb1b2cb5da0c45613b9ac96e",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "PACKAGE_VALIDATION.json",
+      "bytes": 851,
+      "sha256": "0c688c918ecb0a505ddd50dba457b7325200cf184eb76294365e9f9a3c254733",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "glueplan_sdk-0.1.13.dev10-py3-none-any.whl",
+      "bytes": 986724,
+      "sha256": "5c5d6cfb663387634ea76a597b77ae30d1a83dc46004e5095e0fd4fc55a1868f",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "glueplan_sdk-0.1.13.dev10-source.zip",
+      "bytes": 1104997,
+      "sha256": "da3c1ec7c49e3cf3aa8554bbb8f0536984391aee30f464ff9b0a68a0a474e659",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "SHA256SUMS-0.1.13.dev10.txt",
+      "bytes": 214,
+      "sha256": "18cb2225160c19fec4c0a1c3cabc0f4fa78f544a866bc80d257b4c660952d2c6",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "air_path_feedback.md",
+      "bytes": 7247,
+      "sha256": "dc69caebba0d33c7d77ba551d7e32959bd00a851276b0310a00bc240b0c32626",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "development.md",
+      "bytes": 2522,
+      "sha256": "4350bc597652fe8ec0cf002f6eaab8b6cd5f7cf5e32aef23732d3b3e120178ea",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "execution_option_expansion.md",
+      "bytes": 3838,
+      "sha256": "6e654e022127559e71b0a3626189c7086c56a254c10c28fc811ea282d40543f5",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "input_output.md",
+      "bytes": 7614,
+      "sha256": "d687f99f0f960177f57e1f520538ec502a46a73c9b9200f7a57353185f1d9d20",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "neural_common_clock.md",
+      "bytes": 8866,
+      "sha256": "5d86ffa15c0c3ea838f6714ddd46c0fa8fac9d999bbfb070ce6f5ad72693a4d6",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "reserved_arrival_feedback.md",
+      "bytes": 4020,
+      "sha256": "d1b3da50fef065aaeee93d6d24d1da5cb19e1ac645ea72b76f711f7a37403eed",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "temporal_reservations.md",
+      "bytes": 11825,
+      "sha256": "9a601cb5edef239c71c7ff7f795e908f02801fff5e92f53de18bc3ec16b7c70f",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "timing_optimization.md",
+      "bytes": 5156,
+      "sha256": "5ee401c0b2142a99abfc27a35c1bc00f421065406748238fdbe4d77941d4eb72",
+      "matches_tested_local_artifact": true
     }
   ],
-  "schema": "github_sdk_download_install_validation/v1",
-  "version": "0.1.13.dev9",
-  "repository": "https://github.com/zzRakanzz/robot",
-  "branch": "codex/neural-common-clock",
-  "installed_tests": 150,
+  "installed_test_count": 184,
   "installed_tests_passed": true,
-  "engine_manifest_entries": 140,
+  "engine_manifest_entries": 141,
   "engine_manifest_passed": true,
-  "install_method": "Wheel extracted as an isolated import directory, downloaded-source test suite executed against it.",
-  "private_industrial_assets_included": false,
-  "real_station_qualification": "Separate REAL_STATION_VALIDATION.json, byte-identical algorithm engines; physical batch is not distributed in the SDK."
+  "industrial_assets_included": false,
+  "scope": "Re-downloaded committed SDK files and installed-wheel tests; real-CAD qualification recorded separately."
 }
