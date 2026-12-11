@@ -1,3 +1,11 @@
+# 0.1.13.dev5
+
+- 从真实机间冲突姿态出发，对对方的后续运动查找局部净距释放区间，生成短等待候选；不再只有整段运动结束这一释放时刻。探测记录与完整运动核验分别保存。
+- 允许将目标加工前已有的关胶等待前移到受阻位置，保持初始启动、总等待量、目标加工时刻和后续指令时间不变。新增预约交换候选继续经过时序网络排序、驻留检查和完整共同时间核验。
+- 追加局部释放、未知几何、不足等待额度及实际指令合成的回归测试；没有重新训练网络。实际工站节拍结果单独记录。
+- 修复候选来源编号压过周期目标的排序：先比较各候选组的服务次数，再比较预计完工时间和学习风险，使后生成的短周期局部修复也能及时得到检查。
+
+
 # 0.1.13.dev4：解除执行模式扩展对空程优化成功的依赖
 
 - 在时序优化与执行模式优化交替运行时，每次进入执行模式阶段均服务当前缺失的执行臂候选；无需先获得空程捷径改善。
@@ -146,4 +154,3 @@
 - Add safe ZIP input, scene binding, progress/error handling and disk export.
 - Include current trained priors and generic constraint/recovery-policy helpers.
 - Add synthetic positive/negative controls and package-installation checks.
-
