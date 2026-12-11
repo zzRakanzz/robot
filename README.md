@@ -1,24 +1,24 @@
 # 本分支使用入口
 
-本分支`codex/neural-common-clock`提供 **0.1.13.dev1**，用于研究稿中的学习时序预约与普通共同时间修复。已验工程交付基线保留在[main](https://github.com/zzRakanzz/robot/tree/main)，版本0.1.12rc1。两版不混装；既有工程师0.1.6rc1测试记录对应[原提交](https://github.com/zzRakanzz/robot/tree/213b44de45f59058023d8b557794ddc20e796121)，原压缩包保持可追溯。
+本分支`codex/neural-common-clock`提供 **0.1.13.dev2**，用于研究稿中的学习时序预约与普通共同时间修复。已验工程交付基线保留在[main](https://github.com/zzRakanzz/robot/tree/main)，版本0.1.12rc1。两版不混装；既有工程师0.1.6rc1测试记录对应[原提交](https://github.com/zzRakanzz/robot/tree/213b44de45f59058023d8b557794ddc20e796121)，原压缩包保持可追溯。
 
 | 内容 | 文件 |
 |---|---|
-| 新算法安装包 | [0.1.13.dev1 wheel](glueplan_sdk-0.1.13.dev1-py3-none-any.whl) |
-| 完整源码、训练入口和测试 | [0.1.13.dev1 source](glueplan_sdk-0.1.13.dev1-source.zip) |
+| 新算法安装包 | [0.1.13.dev2 wheel](glueplan_sdk-0.1.13.dev2-py3-none-any.whl) |
+| 完整源码、训练入口和测试 | [0.1.13.dev2 source](glueplan_sdk-0.1.13.dev2-source.zip) |
 | 研究方法与SDK对应 | [共同时间修复接入说明](neural_common_clock.md) |
 | 安装与源码一致性测试 | [PACKAGE_VALIDATION.json](PACKAGE_VALIDATION.json) |
-| 文件摘要 | [SHA256SUMS-0.1.13.dev1.txt](SHA256SUMS-0.1.13.dev1.txt) |
+| 文件摘要 | [SHA256SUMS-0.1.13.dev2.txt](SHA256SUMS-0.1.13.dev2.txt) |
 
 ```bash
-python -m pip install ./glueplan_sdk-0.1.13.dev1-py3-none-any.whl
+python -m pip install ./glueplan_sdk-0.1.13.dev2-py3-none-any.whl
 ```
 
 源码包解压后根目录包含`pyproject.toml`，可执行`python -m pip install -e ".[test]"`和`python -m unittest discover -s tests -v`。安装包106项测试通过，136个引擎文件摘要通过，源码与wheel中的算法文件逐字节一致。真实工站结果另外记录，软件测试不等同于加工节拍改善。继承的`SDK_VALIDATION.json`、`EXE_VALIDATION.json`和`GITHUB_VALIDATION.json`明确对应0.1.12rc1基线；本分支不宣称已替换EXE。
 
 # GluePlan SDK
 
-当前源码为 **0.1.13.dev1 开发版**；已验交付基线为 **0.1.12rc1**。本次将19013参数时序预约网络接入普通共同时间修复，并统一初次核验、续算、节拍优化和空程变更后的候选排序。网络利用8个相隔100毫秒的指令状态预测300毫秒后的干涉风险，对同一预计完工时间的候选排序。调用证据与真实整批结果分别记录，未产生更优整批方案时保留原已验时间表。
+当前源码为 **0.1.13.dev2 开发版**；已验交付基线为 **0.1.12rc1**。本次将19013参数时序预约网络接入普通共同时间修复，并统一初次核验、续算、节拍优化和空程变更后的候选排序。网络利用8个相隔100毫秒的指令状态预测300毫秒后的干涉风险，对同一预计完工时间的候选排序。网络排序前移至驻留几何筛查之前，先检查选中的候选，最后执行完整几何复核。调用证据与真实整批结果分别记录，未产生更优整批方案时保留原已验时间表。
 
 0.1.12rc1交付基准批次为164条、782.918124秒、导轨累计112.997219米，四机共同开胶1.783387秒。该批次已完成整批核验，软件、SDK和事件数据按同一指令摘要集成；这些数值不作为本次新增网络排序的节拍收益。方法见[时序预约学习](temporal_reservations.md)、[执行候选扩展](execution_option_expansion.md)和[空程反馈](air_path_feedback.md)。
 
