@@ -1,30 +1,60 @@
 {
   "schema": "sdk_real_station_qualification/v1",
-  "version": "0.1.13.dev6",
   "entrypoint": "Planner.optimize",
-  "artifact_sha256": "801ccd1ad168f14b752a07fe0ae1aa7617a89e81a601528254ebad770a972b6e",
+  "artifact_sha256": "b58cc337f5565aa94b44933e06ed62a6b9f04e689fd9b05bd5f5d8c220ec0608",
+  "version": "0.1.13.dev7",
   "covered_count": 164,
+  "accepted": true,
+  "joint_verified": true,
   "Cmax_s": 782.918124184499,
-  "all_four_dispensing_s": 1.7833867460932993,
-  "source_batch_unchanged": true,
-  "optimization_wall_s": 536.4538932349533,
-  "ranked_proposals": 110,
-  "model_forward_calls": 2928,
-  "local_handoff": {
-    "seed_file": "/mnt/sda/robot_research/dead_end_strategy_learning_20261204/results/SDK013dev6_LocalHandoff_20261211/runtime_results/paper_closed_loop/8712ad4a3f684ae993dc2287cee257d0/reservation_progress_feedback/attempt_001/seed_source.json",
-    "hint_index": null,
-    "source_candidate": 21,
-    "phase": "local_air_node_coordination",
-    "variant": "exchange_future_wait_before_conflict",
-    "target_robot_count": 4,
-    "Cmax_s": 518.0285264404909,
-    "prior_conflict_s": 8.543002318045321,
-    "choice_id": "ed5d67d4802d1856af4290d0cf05572fe2dd641cfd14498eb4b5af035b381ec6",
-    "end_reason": "optimization_budget_reached",
-    "hold_screen_count": 8,
-    "selected_clock_sha256": null
-  },
+  "T4_s": 1.7833867460932993,
+  "clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
+  "wall_s": 542.3631462920457,
+  "prior_feedback_unchanged": true,
+  "priority_checks": 50,
+  "priority_conflicts": 0,
+  "priority_examples": [
+    {
+      "time_s": 12.039181990468897,
+      "robot_a": "R11",
+      "robot_b": "R21",
+      "status": "clear",
+      "predicted_collision_risk": 0.025597202288857538
+    },
+    {
+      "time_s": 8.472515323802229,
+      "robot_a": "R11",
+      "robot_b": "R21",
+      "status": "clear",
+      "predicted_collision_risk": 0.0065844132447731435
+    },
+    {
+      "time_s": 8.543002318045321,
+      "robot_a": "R11",
+      "robot_b": "R21",
+      "status": "clear",
+      "predicted_collision_risk": 0.0043291354320084486
+    },
+    {
+      "time_s": 11.14751532380223,
+      "robot_a": "R11",
+      "robot_b": "R21",
+      "status": "clear",
+      "predicted_collision_risk": 0.0027185589582041318
+    }
+  ],
   "disposition": "incumbent_retained",
   "Cmax_improvement_s": 0,
-  "real_robot_experiment_completed": false
+  "real_robot_experiment_completed": false,
+  "neural": {
+    "ranker_instances": 1,
+    "ranked_proposals": 138,
+    "cached_proposals": 1011,
+    "model_forward_calls": 3684,
+    "inference_wall_s": 74.33889394253492,
+    "model_sha256s": [
+      "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e"
+    ]
+  },
+  "interpretation": "Forecast-first native hold inspection was exercised (50 clear samples); no accepted batch makespan or four-robot processing-overlap improvement. No matched-runtime speedup experiment is claimed."
 }
