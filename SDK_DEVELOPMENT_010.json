@@ -1,0 +1,161 @@
+{
+  "schema": "neural_temporal_sdk_qualification/v1",
+  "version": "0.1.10.dev1",
+  "development_only": true,
+  "installed_tests": 82,
+  "actual_public_API": {
+    "schema": "installed_sdk_execution_option_expansion/v1",
+    "version": "0.1.10.dev1",
+    "actual_public_API": [
+      "Planner.optimize",
+      "Planner.verify",
+      "Planner.export"
+    ],
+    "accepted": true,
+    "joint_verified": true,
+    "covered_count": 164,
+    "before_Cmax_s": 787.7355448870039,
+    "Cmax_s": 787.7355448870039,
+    "all_four_processing_s": 1.7833867460932993,
+    "total_rail_distance_m": 114.52319490887727,
+    "minimum_interrobot_mm": 7.000102968453612,
+    "clock_sha256": "a3a304daf4d256781e8d6c2b98b071452fa2dd023c1927da02cac627234bb229",
+    "command_clock_sha256": "f099058d214ce43c704f2391c641345ed03d30d480a089cb180af24bf0afdfd4",
+    "baseline_files_unchanged": true,
+    "prior_qualified_commands_reused": true,
+    "new_temporal_network_in_package": true,
+    "wall_s": 1525.664210986346
+  },
+  "actual_temporal_stage": {
+    "schema": "installed_cold_runtime_stage/v1",
+    "version": "0.1.10.dev1",
+    "actual_entry": "_schedule_processing_window_feedback",
+    "independently_installed": true,
+    "input_task_count": 164,
+    "cold_stage_serviced": true,
+    "same_sequence_incumbent_supplied": false,
+    "returned_pair_schedule_verified": false,
+    "returned_selected_execution": false,
+    "geometrically_qualified_candidate": null,
+    "full_public_API_chain_retested": false,
+    "source_baseline_unchanged": true,
+    "new_pair_queries": 25715,
+    "reused_pair_queries": 177941,
+    "end_reason": "wall_budget_reached",
+    "neural_proposal_ranking": {
+      "method": "kinematic_cross_attention_and_causal_reservation_attention",
+      "model_sha256": "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e",
+      "dataset_sha256": "8a08e910deabee6c51e37476061e4aa9e30ba58fd18620a84beaf4b7b7cfc29e",
+      "ranked_proposals": 34,
+      "commanded_pair_windows": 918,
+      "geometry_acceptance_changed": false
+    },
+    "wall_s": 547.5652717854828
+  },
+  "coordinate_regression": {
+    "schema": "temporal_reference_regression/v1",
+    "delta": 0.0,
+    "expected": {
+      "collision_risk_score": 0.000995017607288169,
+      "mean_risk_score": 0.0009937527688998705,
+      "model_sha256": "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e",
+      "sampled_pair_windows": 27,
+      "physical_acceptance_claimed": false
+    },
+    "actual": {
+      "collision_risk_score": 0.000995017607288169,
+      "mean_risk_score": 0.0009937527688998705,
+      "model_sha256": "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e",
+      "sampled_pair_windows": 27,
+      "physical_acceptance_claimed": false
+    },
+    "new_geometry_queries": 0
+  },
+  "CSV_integrity": {
+    "schema": "actual_sdk_export_csv_integrity/v1",
+    "csv_files": {
+      "全部_共同时间表.csv": {
+        "rows": 268616,
+        "columns": 50
+      },
+      "R12_共同时间表.csv": {
+        "rows": 66755,
+        "columns": 50
+      },
+      "R22_共同时间表.csv": {
+        "rows": 66840,
+        "columns": 50
+      },
+      "R12_路径事件_5mm.csv": {
+        "rows": 14146,
+        "columns": 50
+      },
+      "R21_路径事件_5mm.csv": {
+        "rows": 29573,
+        "columns": 50
+      },
+      "R22_路径事件_5mm.csv": {
+        "rows": 20168,
+        "columns": 50
+      },
+      "R11_路径事件_5mm.csv": {
+        "rows": 22395,
+        "columns": 50
+      },
+      "R11_共同时间表.csv": {
+        "rows": 67540,
+        "columns": 50
+      },
+      "全部_路径事件_5mm.csv": {
+        "rows": 86282,
+        "columns": 50
+      },
+      "R21_共同时间表.csv": {
+        "rows": 67481,
+        "columns": 50
+      }
+    },
+    "event_counts": {
+      "EXECUTION_START": 4,
+      "WAIT_START": 6,
+      "AIR_MOVE_START": 168,
+      "MOTION_START": 335,
+      "": 265568,
+      "MOTION_END": 335,
+      "AIR_MOVE_END": 168,
+      "NOZZLE_SELECT": 1202,
+      "DISPENSE_ON": 164,
+      "DISPENSE_START": 164,
+      "DISPENSE_END": 164,
+      "DISPENSE_OFF": 164,
+      "TASK_COMPLETE": 164,
+      "WAIT_END": 6,
+      "EXECUTION_END": 4
+    },
+    "source_clock_sha256": "a3a304daf4d256781e8d6c2b98b071452fa2dd023c1927da02cac627234bb229",
+    "all_CSV_columns_and_time_order_passed": true
+  },
+  "terminal": {
+    "returncode": 0,
+    "peak_process_tree_RSS_bytes": 3703160832,
+    "lease_released": true
+  },
+  "runtime_code_bytes_identical_to_real_test_wheel": true,
+  "documentation_metadata_refreshed": true,
+  "real_test_wheel_sha256": "696982c1d13351f39ddd2920fcc1d90802c8cb3e89045490120fe2708ab01e3d",
+  "source_files": 180,
+  "EXE_replaced": false,
+  "main_replaced": false,
+  "artifacts": [
+    {
+      "file": "glueplan_sdk-0.1.10.dev1-py3-none-any.whl",
+      "bytes": 949772,
+      "sha256": "8e731149f4d7370886d16577c916f52faedf02705461d8e6307a51e4ad18ab01"
+    },
+    {
+      "file": "glueplan_sdk-0.1.10.dev1-source.zip",
+      "bytes": 997724,
+      "sha256": "1cad8d668d63b1f5f59d27c137ba0b4fdfcd985fe21f30d4cd0a0bda6bdf7523"
+    }
+  ]
+}

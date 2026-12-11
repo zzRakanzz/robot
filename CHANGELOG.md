@@ -1,4 +1,37 @@
+# 0.1.10.dev1（时序网络开发版）
+
+- 加入由原生几何反馈训练的轴间交叉注意力＋因果时序注意力网络，预测300毫秒后的干涉风险。
+- 将网络接入正常预约反馈流程，对预计完工时间相同的关胶候选排序。原来的全名册几何接受条件保持。
+- 网络接口支持不同轴数、不同机器人名称，站位与轨道区间取自输入；增加独立数值调用入口与训练脚本。
+- 新模型在1001个分组测试样本中识别47/48个干涉样本；82项独立安装测试通过。
+- 安装版已对真实164条胶路执行公开 optimize、verify、export；10份CSV的50列、时间顺序及164组开关胶与任务完成事件检查通过。整批仍为787.7355448870039秒，四机共同加工仍为1.7833867460932993秒。
+- 真实普通预约阶段实际完成34个候选排序和918个机对时间窗计算。本轮没有合格的新整批时间表，不以局部预测实验代替节拍改善。
+- 本版不以训练指标代替完整加工时间。正式SDK、EXE与既有通过时间表尚未替换。
+
 # Changelog
+
+## 0.1.9.dev1 — development
+
+- Removed the same-sequence feasible-clock prerequisite from processing-window reservation feedback. New task orders may now enter the feedback loop during their first cooperative verification.
+- A cold search receives an explicit completion bound, or the ordinary runtime derives a finite search horizon from actual complete-chain durations. An unfinished cold search returns no selected execution and no accepted pair schedule.
+- Connected the ordinary continuation stage to this cold path while preserving the existing same-input incumbent behavior and saved observations.
+- Task-order rotations and moving reservation detours are being evaluated separately; they are not advertised as installed, verified SDK allocation operators. No improved complete-station cycle or new neural training is claimed here.
+
+## 0.1.8.dev1 — development
+
+- Added processing-window checks before entry repair: own joint motion uses local time and every opposing robot uses the proposed absolute time.
+- Added time-label search over retained gun-off path nodes, allowing extra waits to be split across safe actual nodes while preserving the original directed processing path.
+- Connected the operator to reserved-progress scheduling and its ordinary hold, coarse and complete-roster checks. Completed observations are bound to the exact parent clock and retained across attempts.
+- No new network training or improved real-station makespan is claimed for this revision. The production EXE and released 0.1.6rc1 remain unchanged pending qualification.
+
+## 0.1.7.dev3 — development
+
+- Add event-anchored interaction-priority exchange to ordinary optimization. Robot groups come from input rail regions; task identifiers and vehicle dimensions are not embedded in the proposal rule.
+- Carry the selected processing tasks, tools, directed modes and local start times into reservation repair so that fixing an air-movement conflict does not silently remove the intended common processing interval.
+- Require timing candidates to preserve the incumbent's all-active-robot processing overlap while reducing the completion time.
+- Alternate current-clock optimization with execution-option and assignment work, so an unfinished reassignment does not consume every later optimization call.
+- Fix the continuation action after conflict-feedback reassignment: a newly allocated child enters planning instead of trying to optimize a clock it does not yet have.
+- 56 source and installed-wheel tests passed. Installed 0.1.7.dev3 completed the real 164-task optimize and verify calls, retaining the qualified 787.735545 s clock and 1.783387 s common processing interval. Specialized shorter timing candidates still failed the geometric gate. This development revision has not replaced the released 0.1.6rc1 SDK or the EXE.
 
 ## 0.1.6rc1
 
