@@ -1,30 +1,30 @@
 # 本分支使用入口
 
-本分支`codex/neural-common-clock`提供 **0.1.13.dev7**，用于研究稿中的学习时序预约、局部加工时间对齐和普通共同时间修复。已验工程基线保留在[main](https://github.com/zzRakanzz/robot/tree/main)，版本0.1.12rc1。两版不混装；工程师早期0.1.6rc1交付对应[原提交](https://github.com/zzRakanzz/robot/tree/213b44de45f59058023d8b557794ddc20e796121)。
+本分支`codex/neural-common-clock`提供 **0.1.13.dev8**，用于研究稿中的学习时序预约、局部加工时间对齐和普通共同时间修复。已验工程基线保留在[main](https://github.com/zzRakanzz/robot/tree/main)，版本0.1.12rc1。两版不混装；工程师早期0.1.6rc1交付对应[原提交](https://github.com/zzRakanzz/robot/tree/213b44de45f59058023d8b557794ddc20e796121)。
 
 | 内容 | 文件 |
 |---|---|
-| 当前算法安装包 | [0.1.13.dev7 wheel](glueplan_sdk-0.1.13.dev7-py3-none-any.whl) |
-| 完整源码、训练入口和测试 | [0.1.13.dev7 source](glueplan_sdk-0.1.13.dev7-source.zip) |
+| 当前算法安装包 | [0.1.13.dev8 wheel](glueplan_sdk-0.1.13.dev8-py3-none-any.whl) |
+| 完整源码、训练入口和测试 | [0.1.13.dev8 source](glueplan_sdk-0.1.13.dev8-source.zip) |
 | 研究方法与SDK对应 | [共同时间修复接入说明](neural_common_clock.md) |
 | 安装与源码一致性 | [PACKAGE_VALIDATION.json](PACKAGE_VALIDATION.json) |
 | GitHub下载后安装复测 | [GITHUB_NEURAL_VALIDATION.json](GITHUB_NEURAL_VALIDATION.json) |
 | 实际工站调用 | [REAL_STATION_VALIDATION.json](REAL_STATION_VALIDATION.json) |
-| 文件摘要 | [SHA256SUMS-0.1.13.dev7.txt](SHA256SUMS-0.1.13.dev7.txt) |
+| 文件摘要 | [SHA256SUMS-0.1.13.dev8.txt](SHA256SUMS-0.1.13.dev8.txt) |
 
 ```bash
-python -m pip install ./glueplan_sdk-0.1.13.dev7-py3-none-any.whl
+python -m pip install ./glueplan_sdk-0.1.13.dev8-py3-none-any.whl
 ```
 
-源码ZIP解压后根目录包含`pyproject.toml`；可执行`python -m pip install -e ".[test]"`和`python -m unittest discover -s tests -v`。安装包124项测试通过，137个引擎文件摘要通过，源码与wheel的算法文件逐字节一致。`SDK_VALIDATION.json`、`EXE_VALIDATION.json`和`GITHUB_VALIDATION.json`仍明确对应0.1.12rc1基线，本分支尚未替换EXE。
+源码ZIP解压后根目录包含`pyproject.toml`；可执行`python -m pip install -e ".[test]"`和`python -m unittest discover -s tests -v`。安装包126项测试通过，137个引擎文件摘要通过，源码与wheel的算法文件逐字节一致。`SDK_VALIDATION.json`、`EXE_VALIDATION.json`和`GITHUB_VALIDATION.json`仍明确对应0.1.12rc1基线，本分支尚未替换EXE。
 
 本版新增局部干涉释放时间探测与预约等待交换：沿对方的实际运动查找当前冲突姿态何时观察到净距释放；将目标加工前已有的关胶等待前移到受阻位置，保持总等待量、目标加工时刻和后续指令时间。候选继续经过时序网络排序、驻留检查和全部机器人组合复核。候选组之间先比较服务次数，再比较预计完工时间与学习风险，避免生成编号压过节拍目标。新增算法由当前指令、机器人名册和工站约束驱动，不设置车型或胶路编号分支。
 
-dev7 将时序网络的逐机器人对风险时刻用于真实驻留检查的优先顺序。高风险预测必须由实体净距确认；预测未发现碰撞时保留原有全部驻留采样与完整机器人组合复核。安装包124项测试通过，真实164条工站续算已完成：本轮542.36秒，138个候选排序、3684次网络前向推理、50次预测时刻优先实体检查；仍保留782.918124秒、四机同时开胶1.783387秒的原方案，未取得节拍改善。上一版dev6真实164条调用记录不作为dev7提速成绩。
+dev8 将风险评估扩展到候选中新增或调整的同步等待区间。每个受影响机械臂与全部其他机械臂分别建立预测窗口，预测风险回写候选排序及优先实体检查。126项源码、安装测试通过；工站两轮续算正在进行。原有完整实体复核、胶路顺序和轨道区间保持不变。既有权重未重新训练。
 
 # GluePlan SDK
 
-当前源码为 **0.1.13.dev7 开发版**；已验交付基线为 **0.1.12rc1**。19013参数时序预约网络已接入普通共同时间修复，并统一初次核验、续算、节拍优化和空程变更后的候选排序。网络利用8个相隔100毫秒的指令状态预测300毫秒后的干涉风险，对同一预计完工时间的候选排序。网络排序前移至驻留几何筛查之前，先检查选中的候选，最后执行完整几何复核。共同开胶不足的短周期候选保留较早启动，在实际开胶前关胶节点对齐局部加工窗口，再交给几何检查和学习时序修复。执行模式优化阶段不再依赖空程捷径先取得改善；已有模式持续受阻时仍可计算缺失的执行臂模式，生成新路径后再更新分配。调用证据与真实整批结果分别记录，未产生更优整批方案时保留原已验时间表。
+当前源码为 **0.1.13.dev8 开发版**；已验交付基线为 **0.1.12rc1**。19013参数时序预约网络已接入普通共同时间修复，并统一初次核验、续算、节拍优化和空程变更后的候选排序。网络利用8个相隔100毫秒的指令状态预测300毫秒后的干涉风险，对同一预计完工时间的候选排序。网络排序前移至驻留几何筛查之前，先检查选中的候选，最后执行完整几何复核。共同开胶不足的短周期候选保留较早启动，在实际开胶前关胶节点对齐局部加工窗口，再交给几何检查和学习时序修复。执行模式优化阶段不再依赖空程捷径先取得改善；已有模式持续受阻时仍可计算缺失的执行臂模式，生成新路径后再更新分配。调用证据与真实整批结果分别记录，未产生更优整批方案时保留原已验时间表。
 
 当前局部预约修复能够探测实际冲突位置的释放时间，并把目标加工前已有的关胶等待前移，保留后续加工时刻和总等待量。候选来源之间按已服务次数、预计完工时间和网络风险排序，避免生成编号压过节拍目标。每个新时间表仍需检查驻留、恢复运动和全部机器人组合。
 
