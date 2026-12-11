@@ -1,5 +1,8 @@
 # GluePlan SDK
 
+版本选择见[SDK参考索引](SDK_REFERENCE_INDEX.md)。时序预约网络的普通共同时间修复扩展在[独立开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock)迭代；本主分支保留已验工程基线。
+
+
 当前版本为0.1.12rc1。连续涂胶任务采用可达性优先分配、已验路线扩展、轨迹生成和共同时间反馈；19013参数的时序预约网络按预计完工时间和提前300毫秒的干涉风险选择修复候选。同工站、同任务集合的历史启动时刻和关胶等待位置可投影为新分配的搜索初值；连接图保留实际运动用时，显式预约等待由时间规划器安排。
 
 本版交付目标批次为164条、782.918124秒、导轨累计112.997219米，四机共同开胶1.783387秒。该批次已用当前算法后端完成整批核验，软件、SDK和事件数据按同一指令摘要集成；最终安装与集成记录见发布目录的SDK_VALIDATION.json和EXE_VALIDATION.json。方法见[时序预约学习](temporal_reservations.md)、[执行候选扩展](execution_option_expansion.md)和[空程反馈](air_path_feedback.md)。
@@ -118,6 +121,7 @@ SDK 包含已训练的喷口/相对方向先验、接触动作排序权重、时
 两者都返回优化候选，保持 `accepted=false`、`joint_verified=false`。
 静态捷径通过后仍须重新检查共同时间中的全部机器人组合。不会把单机节省的
 秒数直接当作整批节拍改善，也不会自动替换当前 EXE 的已验时间表。
+
 
 
 
