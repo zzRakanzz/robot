@@ -1,5 +1,21 @@
 # GluePlan SDK
 
+## 工程师初步测试入口
+
+初步测试固定使用本主分支的 **0.1.6rc1**。完整清单和最小调用见 [工程师交接说明](ENGINEER_HANDOFF.md)。
+
+| 内容 | 下载或说明 |
+|---|---|
+| 可调用安装包 | [glueplan_sdk-0.1.6rc1-py3-none-any.whl](glueplan_sdk-0.1.6rc1-py3-none-any.whl) |
+| 对应完整源码 | [glueplan_sdk-0.1.6rc1-source.zip](glueplan_sdk-0.1.6rc1-source.zip) |
+| 工站输入和输出 | [input_output.md](input_output.md) |
+| 文件摘要 | [SHA256SUMS-0.1.6rc1.txt](SHA256SUMS-0.1.6rc1.txt) |
+| 实际测试结果 | [SDK_VALIDATION.json](SDK_VALIDATION.json)、[GitHub 拉取安装记录](GITHUB_VALIDATION.json) |
+
+真实工站输入通过私有渠道另行交付，公共仓库不含现场 CAD、RAPID 和完整客户轨迹。算法输出供接收团队生成实机程序。主分支已移除 0.1.0—0.1.5 的十二个过时安装包和源码包，历史代码仍可从提交记录追溯。开发分支用于新算法联调，不与本正式测试版混装。
+
+## 算法与调用
+
 Python SDK，用于连续涂胶任务的可达性优先分配、路径生成与共同时间核验。
 SDK提供独立算法入口，界面和录屏不是依赖项。当前EXE1.3.8使用0.1.5rc1，SDK按独立版本迭代。
 
