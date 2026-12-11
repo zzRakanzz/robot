@@ -1,0 +1,102 @@
+{
+  "schema": "sdk_real_station_qualification/v1",
+  "version": "0.1.13.dev2",
+  "artifact_sha256": "95bd5c36f96b85ccf9576679c6e5b38f0f4d0e2f9d51f471a7b5e5ca8bda79b5",
+  "entrypoint": "Planner.optimize",
+  "input_scope": "Real closed-door body station, four robots, 164 existing continuous paths; isolated SDK call with unchanged CAD, constraints, weights and qualified incumbent.",
+  "covered_count": 164,
+  "selected_schedule_joint_verified": true,
+  "disposition": "incumbent_retained",
+  "source_clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
+  "selected_clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
+  "Cmax_s": 782.918124184499,
+  "all_four_dispensing_s": 1.7833867460932993,
+  "Cmax_improvement_s": 0.0,
+  "neural_inference": {
+    "configured": true,
+    "ranker_instances": 1,
+    "ranked_proposals": 127,
+    "cached_proposals": 688,
+    "model_forward_calls": 3384,
+    "ranking_and_feature_wall_s": 79.73376867175102,
+    "model_sha256s": [
+      "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e"
+    ],
+    "first_proposal_trace": [
+      {
+        "collision_risk_score": 0.0015810746540582251,
+        "mean_risk_score": 0.0011807887691194607,
+        "model_sha256": "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e",
+        "sampled_pair_windows": 27,
+        "physical_acceptance_claimed": false,
+        "yielding_robot": "R12",
+        "reserved_robot": "R22",
+        "witness_time_s": 24.393021261578475,
+        "parent_clock_sha256": "0da16513dac2d8c4b5c9dd340d404230d47b09d5c145914d6a43e922c0e4d519",
+        "proposal_sha256": "9a821649804cd9d11de2673aea7ae82a10f88444470d14902acd34796d977c8e",
+        "forecast_target_times_s": [
+          22.15102653351788,
+          22.646859866851212,
+          23.142693200184546,
+          23.63852653351788,
+          24.134359866851213,
+          24.393021261578475,
+          24.630193200184546,
+          25.12602653351788,
+          25.22602653351788
+        ],
+        "history_step_s": 0.1,
+        "history_steps": 8,
+        "forecast_horizon_s": 0.3,
+        "ranking_wall_s": 0.6646601241081953
+      },
+      {
+        "collision_risk_score": 0.998986290325514,
+        "mean_risk_score": 0.3336354364415534,
+        "model_sha256": "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e",
+        "sampled_pair_windows": 27,
+        "physical_acceptance_claimed": false,
+        "yielding_robot": "R11",
+        "reserved_robot": "R21",
+        "witness_time_s": 14.065422138120542,
+        "parent_clock_sha256": "50d94eba51e398c0188fff2c83533993345fcd53089e7839e7d6e54870b3cf10",
+        "proposal_sha256": "fed44d145e74c996ef8fa4e4cc07c13ec3337261493d2c3a70346ffa56ce5192",
+        "forecast_target_times_s": [
+          13.468240450208333,
+          13.609907116875,
+          13.751573783541666,
+          13.893240450208332,
+          14.034907116874999,
+          14.065422138120542,
+          14.176573783541667,
+          14.318240450208332,
+          14.418240450208332
+        ],
+        "history_step_s": 0.1,
+        "history_steps": 8,
+        "forecast_horizon_s": 0.3,
+        "ranking_wall_s": 0.5400007162243128
+      }
+    ]
+  },
+  "geometry_queries": {
+    "native_calls": 17070,
+    "exact_reuse": 105092,
+    "derived_certificates": 33481
+  },
+  "optimization_wall_s": 539.9918540939689,
+  "requested_soft_budget_s": 480,
+  "budget_semantics": "Cooperative soft deadline; input load and already running atomic geometry checks may extend wall time.",
+  "prior_validated_geometry_reused": true,
+  "selected_schedule_is_existing_incumbent": true,
+  "source_batch_unchanged": true,
+  "trained_weights_changed": false,
+  "resource_guard": {
+    "returncode": 0,
+    "peak_process_tree_RSS_bytes": 2371612672,
+    "lease_released": true
+  },
+  "real_robot_experiment_completed": false,
+  "controller_certified": false,
+  "conclusion": "Learned ranking is exercised by the ordinary SDK common-clock repair. This run did not improve the existing feasible schedule; it retained that schedule. This is integration evidence, not a controlled performance ablation."
+}

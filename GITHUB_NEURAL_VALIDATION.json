@@ -1,0 +1,27 @@
+{
+  "schema": "github_sdk_roundtrip/v1",
+  "version": "0.1.13.dev2",
+  "repository": "https://github.com/zzRakanzz/robot",
+  "branch": "codex/neural-common-clock",
+  "source_commit": "9af6161e2662a96cd460437f3ea219f1c744882a",
+  "artifacts": [
+    {
+      "name": "glueplan_sdk-0.1.13.dev2-py3-none-any.whl",
+      "bytes": 955495,
+      "sha256": "95bd5c36f96b85ccf9576679c6e5b38f0f4d0e2f9d51f471a7b5e5ca8bda79b5",
+      "matches_tested_local_artifact": true
+    },
+    {
+      "name": "glueplan_sdk-0.1.13.dev2-source.zip",
+      "bytes": 1026230,
+      "sha256": "0e859c9a4b25d90c0bbf4e2f932b1900fc4a0b96554fcda6aa5cc47cfd630cc2",
+      "matches_tested_local_artifact": true
+    }
+  ],
+  "installed_test_count": 106,
+  "installed_tests_passed": true,
+  "engine_manifest_entries": 136,
+  "engine_manifest_passed": true,
+  "industrial_assets_included": false,
+  "scope": "Downloaded GitHub wheel and source; installed-wheel regression tests. Real-station qualification is separately recorded."
+}

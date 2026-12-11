@@ -8,6 +8,8 @@
 | 完整源码、训练入口和测试 | [0.1.13.dev2 source](glueplan_sdk-0.1.13.dev2-source.zip) |
 | 研究方法与SDK对应 | [共同时间修复接入说明](neural_common_clock.md) |
 | 安装与源码一致性测试 | [PACKAGE_VALIDATION.json](PACKAGE_VALIDATION.json) |
+| GitHub下载后安装复测 | [GITHUB_NEURAL_VALIDATION.json](GITHUB_NEURAL_VALIDATION.json) |
+| 真实164条批次调用记录 | [REAL_STATION_VALIDATION.json](REAL_STATION_VALIDATION.json) |
 | 文件摘要 | [SHA256SUMS-0.1.13.dev2.txt](SHA256SUMS-0.1.13.dev2.txt) |
 
 ```bash
@@ -15,6 +17,8 @@ python -m pip install ./glueplan_sdk-0.1.13.dev2-py3-none-any.whl
 ```
 
 源码包解压后根目录包含`pyproject.toml`，可执行`python -m pip install -e ".[test]"`和`python -m unittest discover -s tests -v`。安装包106项测试通过，136个引擎文件摘要通过，源码与wheel中的算法文件逐字节一致。真实工站结果另外记录，软件测试不等同于加工节拍改善。继承的`SDK_VALIDATION.json`、`EXE_VALIDATION.json`和`GITHUB_VALIDATION.json`明确对应0.1.12rc1基线；本分支不宣称已替换EXE。
+
+实际验证：使用GitHub下载的安装包通过106项测试。真实工站的普通`Planner.optimize`请求评分127个候选，执行3384次逐对时间窗前向计算，评分缓存命中688次；计数由当前外层请求直接输出。本轮墙钟539.99秒，其中特征构造与排序79.73秒。保留164条、782.918124秒、四机共同开胶1.783387秒的已有可行时间表，未获得节拍改善。原工站数据与原已验批次未被改写。完整记录见上表。
 
 # GluePlan SDK
 
