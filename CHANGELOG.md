@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.9.dev1 — development
+
+- Removed the same-sequence feasible-clock prerequisite from processing-window reservation feedback. New task orders may now enter the feedback loop during their first cooperative verification.
+- A cold search receives an explicit completion bound, or the ordinary runtime derives a finite search horizon from actual complete-chain durations. An unfinished cold search returns no selected execution and no accepted pair schedule.
+- Connected the ordinary continuation stage to this cold path while preserving the existing same-input incumbent behavior and saved observations.
+- Task-order rotations and moving reservation detours are being evaluated separately; they are not advertised as installed, verified SDK allocation operators. No improved complete-station cycle or new neural training is claimed here.
+
 ## 0.1.8.dev1 — development
 
 - Added processing-window checks before entry repair: own joint motion uses local time and every opposing robot uses the proposed absolute time.

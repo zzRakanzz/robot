@@ -1,0 +1,107 @@
+{
+  "schema": "sdk_development_qualification/v1",
+  "version": "0.1.9.dev1",
+  "development_only": true,
+  "source_and_installed_tests": 77,
+  "engine_manifest_hashes_passed": true,
+  "source_zip_CRC_passed": true,
+  "current_actual_call": "ordinary cold verification runtime stage from the independently installed wheel",
+  "full_public_API_chain_retested": false,
+  "current_station_stage": {
+    "schema": "installed_cold_runtime_stage/v1",
+    "version": "0.1.9.dev1",
+    "actual_entry": "_schedule_processing_window_feedback",
+    "independently_installed": true,
+    "input_task_count": 164,
+    "cold_stage_serviced": true,
+    "same_sequence_incumbent_supplied": false,
+    "returned_pair_schedule_verified": false,
+    "returned_selected_execution": false,
+    "geometrically_qualified_candidate": null,
+    "full_public_API_chain_retested": false,
+    "source_baseline_unchanged": true,
+    "new_pair_queries": 14071,
+    "reused_pair_queries": 47572,
+    "end_reason": "optimization_budget_reached",
+    "wall_s": 190.944571537897
+  },
+  "terminal": {
+    "returncode": 0,
+    "peak_process_tree_RSS_bytes": 3303829504,
+    "lease_released": true
+  },
+  "retained_qualified_baseline": {
+    "covered_count": 164,
+    "Cmax_s": 787.7355448870039,
+    "all_four_processing_s": 1.7833867460932993,
+    "total_rail_distance_m": 114.52319490887727,
+    "updated_by_this_revision": false
+  },
+  "experiments": {
+    "sequence": {
+      "schema": "actual_sequence_feedback_gate/v1",
+      "adopted": false,
+      "geometrically_qualified_candidate": null,
+      "proposed": 5,
+      "checked": 5,
+      "new_pair_queries": 11195,
+      "reused_pair_queries": 43176,
+      "wall_s": 120.16532650403678,
+      "source_baseline_unchanged": true,
+      "full_assignment_commit_pending": false
+    },
+    "joint_sequence": {
+      "schema": "actual_sequence_feedback_gate/v1",
+      "adopted": false,
+      "geometrically_qualified_candidate": null,
+      "proposed": 9,
+      "checked": 9,
+      "new_pair_queries": 18067,
+      "reused_pair_queries": 103388,
+      "wall_s": 208.32392054609954,
+      "source_baseline_unchanged": true,
+      "full_assignment_commit_pending": false
+    },
+    "reservation_detour": {
+      "schema": "retained_reservation_detour_experiment/v1",
+      "adopted": false,
+      "summary": null,
+      "local_entry_count": 48,
+      "clear_entry_count": 0,
+      "whole_trial_count": 0,
+      "before_Cmax_s": 787.7355448870039,
+      "before_T4_s": 1.7833867460932993,
+      "new_pair_queries": 3255,
+      "reused_pair_queries": 38827,
+      "wall_s": 55.56612503901124
+    },
+    "cold_repair": {
+      "schema": "actual_cold_processing_feedback/v1",
+      "adopted": false,
+      "geometrically_qualified_candidate": null,
+      "new_pair_queries": 43820,
+      "reused_pair_queries": 234162,
+      "wall_s": 506.93542854487896,
+      "source_clear_prefix_s": 367.34357071109673,
+      "source_baseline_unchanged": true,
+      "end_reason": "wall_budget_reached",
+      "full_assignment_commit_pending": false
+    }
+  },
+  "new_neural_training_performed": false,
+  "existing_trained_weights_retained": true,
+  "EXE_replaced": false,
+  "main_replaced": false,
+  "artifacts": [
+    {
+      "file": "glueplan_sdk-0.1.9.dev1-py3-none-any.whl",
+      "bytes": 866522,
+      "sha256": "259b0c60f20f654d5fc47c3fcc1aae5c1ffbefb39d3a01f39308f2c9c41f3a53"
+    },
+    {
+      "file": "glueplan_sdk-0.1.9.dev1-source.zip",
+      "bytes": 904336,
+      "sha256": "f6f69c341212b392068095d4339e70818736897d58ca13f06761522025fd2479"
+    }
+  ]
+}
