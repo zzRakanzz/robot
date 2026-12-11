@@ -1,139 +1,52 @@
 {
   "schema": "sdk_real_station_qualification/v1",
-  "version": "0.1.13.dev3",
-  "artifact_sha256": "c3c7407e74139c8e0569f18dfaa7d1d76090c867b33b3bd559cc02f9f7e412a5",
+  "version": "0.1.13.dev4",
+  "artifact_sha256": "b8a737c40422741b0652ff9747cd5dc4352136cc77ffa42eca7a833ca1740b87",
   "entrypoint": "Planner.optimize",
+  "incoming_optimization_stage": "joint_timing",
+  "stage_controls_modified": false,
   "covered_count": 164,
   "selected_schedule_joint_verified": true,
   "disposition": "incumbent_retained",
-  "source_clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
-  "selected_clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
   "Cmax_s": 782.918124184499,
   "all_four_dispensing_s": 1.7833867460932993,
-  "Cmax_improvement_s": 0.0,
-  "local_processing_alignment": [
-    {
-      "candidate_index": 19,
-      "predicted_Cmax_s": 518.0285264404909,
-      "actual_Cmax_s": 518.0285264404909,
-      "predicted_all_robot_processing_s": 5.566259492764118,
-      "actual_all_robot_processing_s": 5.566259492764118,
-      "geometry_status": "conflict",
-      "conflict_time_s": 7.379935140812222,
-      "robot_pair": [
-        "R12",
-        "R22"
-      ],
-      "limiting_parts": [
-        "NOZZLE_F2",
-        "LINK04"
-      ],
-      "accepted": false,
-      "local_wait_boundaries": {
-        "R12": {
-          "task_id": "G_R12_005",
-          "air_owner_id": "air:R12:G_R12_005",
-          "air_source_node_index": 9,
-          "added_wait_s": 166.10000000000002,
-          "process_start_s": 286.865085334521
-        },
-        "R22": {
-          "task_id": "G_R22_024",
-          "air_owner_id": "air:R22:G_R22_024",
-          "air_source_node_index": 1,
-          "added_wait_s": 74.525,
-          "process_start_s": 286.8431536367204
-        },
-        "R21": {
-          "task_id": "G_R21_002",
-          "air_owner_id": "air:R21:G_R21_002",
-          "air_source_node_index": 80,
-          "added_wait_s": 0.0,
-          "process_start_s": 286.8404094251711
-        },
-        "R11": {
-          "task_id": "G_R21_001",
-          "air_owner_id": "air:R11:G_R21_001",
-          "air_source_node_index": 864,
-          "added_wait_s": 18.425,
-          "process_start_s": 286.8464671499759
-        }
-      }
-    },
-    {
-      "candidate_index": 20,
-      "predicted_Cmax_s": 518.0285264404909,
-      "actual_Cmax_s": 518.0285264404909,
-      "predicted_all_robot_processing_s": 5.202821373147572,
-      "actual_all_robot_processing_s": 5.202821373147572,
-      "geometry_status": "conflict",
-      "conflict_time_s": 7.379935140812222,
-      "robot_pair": [
-        "R12",
-        "R22"
-      ],
-      "limiting_parts": [
-        "NOZZLE_F2",
-        "LINK04"
-      ],
-      "accepted": false,
-      "local_wait_boundaries": {
-        "R12": {
-          "task_id": "G_R12_012",
-          "air_owner_id": "air:R12:G_R12_012",
-          "air_source_node_index": 27,
-          "added_wait_s": 16.95,
-          "process_start_s": 288.61452398398933
-        },
-        "R22": {
-          "task_id": "G_R22_024",
-          "air_owner_id": "air:R22:G_R22_024",
-          "air_source_node_index": 1,
-          "added_wait_s": 76.3,
-          "process_start_s": 288.61815363672036
-        },
-        "R21": {
-          "task_id": "G_R21_002",
-          "air_owner_id": "air:R21:G_R21_002",
-          "air_source_node_index": 80,
-          "added_wait_s": 0.0,
-          "process_start_s": 286.8404094251711
-        },
-        "R11": {
-          "task_id": "G_R21_001",
-          "air_owner_id": "air:R11:G_R21_001",
-          "air_source_node_index": 864,
-          "added_wait_s": 20.200000000000003,
-          "process_start_s": 288.6214671499759
-        }
-      }
-    }
-  ],
+  "clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9",
+  "Cmax_improvement_s": 0,
+  "execution_expansion": {
+    "status": "candidate_search_pending",
+    "candidate_set_changed": false,
+    "new_allocation_adopted": false,
+    "mode_geometry_queries": 34,
+    "generated_mode_count": 0,
+    "connected_mode_count": 0,
+    "qualified_gun_off_entry_prefix_count": 8,
+    "retryable_task_count": 1,
+    "budget_exhaustion_is_not_unreachable": true
+  },
   "neural_inference": {
-    "configured": true,
-    "ranker_instances": 1,
-    "ranked_proposals": 119,
-    "cached_proposals": 840,
-    "model_forward_calls": 3213,
-    "model_sha256s": [
-      "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e"
-    ]
+    "mode_shared_forwards": 1,
+    "temporal_ranked_proposals": 0,
+    "temporal_model_forward_calls": 0,
+    "temporal_stage_not_run_in_this_request": true
   },
-  "feature_and_ranking_wall_s": 73.62302196584642,
-  "optimization_wall_s": 539.6105121895671,
-  "geometry_queries": {
-    "native_calls": 16744,
-    "exact_reuse": 96933,
-    "derived_certificates": 31300
+  "air_refinement": {
+    "attempt": "cycle_optimization/air_refinement/attempt_000",
+    "geometry_queries": 323,
+    "static_pose_queries": 323,
+    "pair_queries": 0,
+    "changed": false,
+    "accepted": false,
+    "candidate_operation_count": 0,
+    "source_clock_sha256": "48468089774786aa1cbb14c6eb79616df9940538a2bab3ac529906aa567fa6f9"
   },
-  "prior_qualified_geometry_reused": true,
+  "optimization_wall_s": 536.4016620367765,
   "source_batch_unchanged": true,
   "trained_weights_changed": false,
   "resource_guard": {
     "returncode": 0,
-    "peak_process_tree_RSS_bytes": 2378346496,
+    "peak_process_tree_RSS_bytes": 4336455680,
     "lease_released": true
   },
   "real_robot_experiment_completed": false,
-  "scope": "Ordinary installed SDK optimization of an isolated real 164-path batch. Numeric alignment predictions and actual geometry outcomes are recorded separately. This run is not a controlled performance ablation."
+  "scope": "Installed SDK continuation on a real 164-path input. Existing joint geometry proof is retained unchanged; no new complete execution option or schedule was accepted. This is a functional qualification, not a performance ablation."
 }
