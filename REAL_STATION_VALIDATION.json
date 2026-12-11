@@ -1,95 +1,38 @@
 {
-  "schema": "sdk_real_station_qualification/v1",
-  "version": "0.1.13.dev8",
-  "entrypoint": "two ordinary Planner.optimize calls in one persistent worker",
-  "artifact_sha256": "ca9701fe0ca807850d6c43fe68cec0b23f9094ebb69fb0317bc1e5d0c117fd6c",
-  "covered_count": 164,
+  "entrypoint": "Planner.plan and Planner.export",
   "accepted": true,
   "joint_verified": true,
-  "Cmax_s": 782.918124184499,
+  "covered_count": 164,
+  "run_id": "8712ad4a3f684ae993dc2287cee257d0",
+  "Cmax_s": 572.0040454685563,
   "T4_s": 1.7833867460932993,
-  "clock_sha256": "cd965e08fcd34394c515f185db893df985d6be564d1472fc770817e0de4f2d7b",
-  "total_rail_distance_m": 112.2098851307822,
-  "wall_s": 1842.7503798417747,
-  "prior_feedback_unchanged": true,
-  "air_change": {
-    "robot_id": "R12",
-    "task_id": "G_R12_012",
-    "role": "final_exit",
-    "before": {
-      "duration_s": 61.3676756196062,
-      "rail_travel_m": 6.433413514989038,
-      "axis_total_variation": [
-        6.433413514989038,
-        6.050701844788443,
-        1.8849252083985646,
-        1.8598815557798365,
-        6.3821208213732294,
-        3.9646723915664475,
-        4.552911648732532
-      ],
-      "node_count": 27
+  "clock_sha256": "144d1652aecd44161974d47918996f9937d6e53c52cd8cb6a32dfcaf702e3f98",
+  "same_qualified_clock": true,
+  "wall_s": 801.5017213635147,
+  "geometry_pair_checks": 367872,
+  "result_matches_current_publication": true,
+  "export_generated": true,
+  "canonical_best_modified": false,
+  "engineer_delivery_replaced": false,
+  "sdk_package_published": false,
+  "schema": "public_sdk_real_station_qualification/v1",
+  "sdk_version": "0.1.13.dev9",
+  "qualification_engine_byte_identity": true,
+  "qualified_engine_file_count": 140,
+  "package_version_metadata_only_change": true,
+  "original_qualified_version_metadata": "0.1.13.dev8",
+  "export_review": {
+    "passed": true,
+    "combined_rows": 84413,
+    "per_robot_rows": {
+      "R11": 22395,
+      "R12": 12478,
+      "R21": 29573,
+      "R22": 19967
     },
-    "after": {
-      "duration_s": 51.68886460807437,
-      "rail_travel_m": 5.646079563269808,
-      "axis_total_variation": [
-        5.646079563269808,
-        5.890574855853675,
-        1.8447095373171165,
-        1.8437497398399407,
-        5.280608251647864,
-        3.729194056086971,
-        2.9729820594976717
-      ],
-      "node_count": 15
-    }
+    "processed_tasks": 164
   },
-  "cycle_makespan_improvement_s": 0,
-  "all_four_overlap_improvement_s": 0,
-  "neural": {
-    "ranker_instances": 2,
-    "ranked_proposals": 95,
-    "cached_proposals": 217,
-    "model_forward_calls": 4185,
-    "inference_wall_s": 78.82411598786712,
-    "model_sha256s": [
-      "53cdbbda8c5fe4c8ad34ce2425ecc27e1cd5b0a66f6757915d2c64aa54cdc44e"
-    ]
-  },
-  "priority_checks": 23,
-  "priority_conflicts": 6,
-  "priority_examples": [
-    {
-      "time_s": 111.71779423108902,
-      "robot_a": "R12",
-      "robot_b": "R22",
-      "status": "clear",
-      "predicted_collision_risk": 0.9985614777703709
-    },
-    {
-      "time_s": 113.01779423108901,
-      "robot_a": "R12",
-      "robot_b": "R22",
-      "status": "clear",
-      "predicted_collision_risk": 0.5542320848364082
-    },
-    {
-      "time_s": 118.21779423108903,
-      "robot_a": "R12",
-      "robot_b": "R22",
-      "status": "clear",
-      "predicted_collision_risk": 0.48206601205766675
-    },
-    {
-      "time_s": 114.31779423108902,
-      "robot_a": "R12",
-      "robot_b": "R22",
-      "status": "clear",
-      "predicted_collision_risk": 0.4629033898443911
-    }
-  ],
-  "real_robot_experiment_completed": false,
-  "controller_certified": false,
-  "conclusion": "R12 final exit shortened by 9.678811 s and 0.787334 m of rail travel. Full clock accepted for all164 tasks. The later temporal/reassignment pass did not improve makespan or simultaneous processing. Neural integration is exercised; no matched-budget neural performance improvement is claimed."
+  "whole_clock_proof": "All six robot pairs, 367872 samples; unchanged final clock reused under the current physical and command bindings.",
+  "minimum_pair_lower_bound_m": 0.0070000579967841045,
+  "private_assets_uploaded": false
 }

@@ -1,0 +1,36 @@
+{
+  "schema": "paired_temporal_ordering_benchmark/v1",
+  "version": "0.1.13.dev9",
+  "same_frozen_input": true,
+  "cases": {
+    "neural": {
+      "Cmax_s": 572.0040454685563,
+      "T4_s": 1.7833867460932993,
+      "covered_count": 164,
+      "clock_sha256": "144d1652aecd44161974d47918996f9937d6e53c52cd8cb6a32dfcaf702e3f98",
+      "wall_s": 558.2980230990797
+    },
+    "numeric": {
+      "Cmax_s": 572.0040454685563,
+      "T4_s": 1.7833867460932993,
+      "covered_count": 164,
+      "clock_sha256": "144d1652aecd44161974d47918996f9937d6e53c52cd8cb6a32dfcaf702e3f98",
+      "wall_s": 695.3269617930055
+    }
+  },
+  "new_pair_queries": {
+    "neural": 57835,
+    "numeric": 60736
+  },
+  "query_reduction_percent": 4.77640937829294,
+  "wall_reduction_percent": 19.707122867862903,
+  "neural_forward_calls": 240,
+  "initial_hint_count": 5,
+  "ranking_wall_s": 2.761042110621929,
+  "avoided_unsafe_initial_evaluations": 4,
+  "weights_retrained": false,
+  "source_proposal_sha256": "ea5dabf53c18945853f26fb6d254f4d533c1932d08e56bdb62751fbefca7eb8d",
+  "repeated_trials": 1,
+  "hardware_measurements": false,
+  "conclusion": "Same admitted 164-route schedule; neural initial ordering avoided four unsafe hint evaluations. Timing-compression gains are shared by both cases."
+}

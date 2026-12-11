@@ -78,6 +78,21 @@ workspace/
 可以传 `progress=callable` 接收真实阶段信息。请将完整返回 JSON 持久化，
 不要只保存“通过数量”。一个会话内部顺序执行请求；每个工站独占结果目录。
 
+### 已验批次续算所需的文件
+
+续算与播放的资料范围不同。单个`paper_closed_loop/<run_id>`保存该批分配、指令和共同时间证据，但后续新求得的可达候选可能位于同一`results_dir`的`paper_mode_feedback/provider.json`。只复制批次子目录，会缺少这些候选；SDK会报告已分配模式证据不匹配，要求重新分配。
+
+交接续算数据时，至少保留下列相互关联的资料：
+
+| 位置 | 内容 |
+|---|---|
+| 导入工站`workspace` | 当前CAD、坐标、工具、胶路与约束；可选历史库在`backend/paper_algorithm_inputs` |
+| `results_dir/paper_mode_feedback` | 当前用户求得的沿胶候选、入口恢复状态、相关生成记录与证据 |
+| `results_dir/paper_closed_loop/<run_id>` | 分配、主计划、转场、完整指令、静态记录、共同时间与公开结果 |
+| 批次内优化记录 | 实际时序反例、几何查询、已尝试分支及待继续的精确候选 |
+
+当前车型的隔离复测曾因遗漏`provider.json`而缺少4个实际生成模式。补齐原文件并保留其输入绑定后继续，不修改胶路、关节指令或核验阈值。工程师应保留整个工站对应的结果目录；SDK代码包本身不携带私有车型候选库。
+
 ## 3. 实际 ABB 输出
 
 真实 `paper_export` 输出保留产品的每机 CSV、合并 CSV、原始 JSONL/Parquet、
