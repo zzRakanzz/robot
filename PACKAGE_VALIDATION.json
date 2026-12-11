@@ -1,28 +1,24 @@
 {
-  "schema": "installed_sdk_package_validation/v1",
-  "version": "0.1.13.dev9",
+  "schema": "sdk_neural_common_clock_package_validation/v1",
+  "version": "0.1.13.dev10",
+  "installed_tests_passed": true,
+  "installed_test_count": 184,
+  "source_and_wheel_package_bytes_equal": true,
+  "engine_manifest_entries": 141,
+  "engine_manifest_passed": true,
   "artifacts": [
     {
-      "name": "glueplan_sdk-0.1.13.dev9-py3-none-any.whl",
-      "bytes": 976018,
-      "sha256": "f3893dbdff8ddb197b5861862200fd297ccb0337c17a32bc8253a528bebd443c"
+      "name": "glueplan_sdk-0.1.13.dev10-py3-none-any.whl",
+      "bytes": 986724,
+      "sha256": "5c5d6cfb663387634ea76a597b77ae30d1a83dc46004e5095e0fd4fc55a1868f"
     },
     {
-      "name": "glueplan_sdk-0.1.13.dev9-source.zip",
-      "bytes": 1074256,
-      "sha256": "47afc9fce73ec05eb9298a8dba6bac63cb6986f49e5157ae3be941868820bfb1"
+      "name": "glueplan_sdk-0.1.13.dev10-source.zip",
+      "bytes": 1104997,
+      "sha256": "da3c1ec7c49e3cf3aa8554bbb8f0536984391aee30f464ff9b0a68a0a474e659"
     }
   ],
-  "source_tests": 150,
-  "installed_tests": 150,
-  "passed": true,
-  "engine_manifest_entries": 140,
-  "wheel_source_engine_byte_identity": true,
-  "private_industrial_assets_included": false,
-  "qualification_engine_identity": true,
-  "metadata_only_change": "Package version changes dev8 to dev9; engine and API behavior files match the qualified 150-test snapshot.",
-  "real_station_qualification_file": "REAL_STATION_VALIDATION.json",
-  "exe_replaced": false,
-  "qualified_source_delta_sha256": "ece9c2820d6b04df2672845750253507014dfe73a89e4f7b461bfde269cbd2e0",
-  "qualified_consumer_manifest_sha256": "3406e3b7275a1ef8bad6c23035a849ed17b723ab02a82d8357123beae3c0e253"
+  "industrial_assets_included": false,
+  "trained_weights_changed": false,
+  "real_station_qualification": "separate receipt; do not infer makespan improvement from package tests"
 }

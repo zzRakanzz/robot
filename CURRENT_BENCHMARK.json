@@ -1,11 +1,11 @@
 {
   "schema": "development_and_engineer_benchmark/v1",
   "current_development": {
-    "sdk": "0.1.13.dev9",
+    "sdk": "0.1.13.dev10",
     "covered_count": 164,
-    "Cmax_s": 572.0040454685563,
+    "Cmax_s": 500.31199695659535,
     "all_robot_processing_s": 1.7833867460932993,
-    "clock_sha256": "144d1652aecd44161974d47918996f9937d6e53c52cd8cb6a32dfcaf702e3f98",
+    "clock_sha256": "a25f32380f5899599f0aab3066ae464e268f5d5b0f9e79ddbaa0065a39ee6157",
     "public_api_export_passed": true
   },
   "engineer_baseline": {
@@ -13,6 +13,11 @@
     "exe": "1.3.9",
     "Cmax_s": 782.918124184499,
     "not_replaced": true
+  },
+  "desktop_candidate": {
+    "exe": "1.3.10",
+    "Cmax_s": 516.3386657988681,
+    "not_updated_to_current_sdk": true
   },
   "timing_type": "Planned simulation time, not hardware measurement",
   "source_qualification": "REAL_STATION_VALIDATION.json",
