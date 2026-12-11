@@ -154,3 +154,9 @@
 - Add safe ZIP input, scene binding, progress/error handling and disk export.
 - Include current trained priors and generic constraint/recovery-policy helpers.
 - Add synthetic positive/negative controls and package-installation checks.
+# 0.1.13.dev6（待真实工站续算）
+
+- 专用共同加工窗口修复现在能够接收局部预约目标及其后续修复候选，不再仅接受原启动相位提示。
+- 目标喷口、执行模式、加工时刻和任务名册仍按实际候选检查；同一候选目标的重试标识同时绑定目标加工时刻。
+- 追加局部预约接续、改善后候选选择，以及执行模式变化和目标对齐丢失时的拒绝测试。当前为未发布候选版本。
+
