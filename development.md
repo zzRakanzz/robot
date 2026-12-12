@@ -45,4 +45,3 @@ ABB 后端使用独立 Python 进程运行同一 `worker.execute_request` 协议
 原有的冲突反馈流程。可选 `timing_reference=旧 selected_execution 的 JSON 对象`
 只提供历史时序初值；匹配依据是完整共享参数和实际定向运动，不是胶路编号。
 详见 `timing_optimization.md`。
-

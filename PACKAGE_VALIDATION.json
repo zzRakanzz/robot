@@ -1,24 +1,22 @@
 {
-  "schema": "sdk_neural_common_clock_package_validation/v1",
-  "version": "0.1.13.dev10",
-  "installed_tests_passed": true,
-  "installed_test_count": 184,
-  "source_and_wheel_package_bytes_equal": true,
-  "engine_manifest_entries": 141,
-  "engine_manifest_passed": true,
-  "artifacts": [
-    {
-      "name": "glueplan_sdk-0.1.13.dev10-py3-none-any.whl",
-      "bytes": 986724,
-      "sha256": "5c5d6cfb663387634ea76a597b77ae30d1a83dc46004e5095e0fd4fc55a1868f"
-    },
-    {
-      "name": "glueplan_sdk-0.1.13.dev10-source.zip",
-      "bytes": 1104997,
-      "sha256": "da3c1ec7c49e3cf3aa8554bbb8f0536984391aee30f464ff9b0a68a0a474e659"
-    }
-  ],
-  "industrial_assets_included": false,
-  "trained_weights_changed": false,
-  "real_station_qualification": "separate receipt; do not infer makespan improvement from package tests"
+  "version": "0.1.13.dev11",
+  "wheel_sha256": "ce0dd0cee2566b7289d0f5e4275f8e63fe3d64982eebbc64abf428413c2ba88e",
+  "source_zip_sha256": "8ea83d3fcd8de998c9208a4e3261321b650b5fb9728969168725e48f9916b6c0",
+  "engine_manifest_sha256": "3f2ff6325421cf26009fbb7181424d2aa8df50d4c143bf8ca2b0c0791ee7667d",
+  "python": "3.12.14",
+  "tests_passed": 399,
+  "synthetic_allocated": 8,
+  "synthetic_unresolved": 0,
+  "source_wheel_module_files_identical": true,
+  "wheel_replay": {
+    "version": "0.1.13.dev11",
+    "wheel": "ce0dd0cee2566b7289d0f5e4275f8e63fe3d64982eebbc64abf428413c2ba88e",
+    "clock_sha256": "0628ddbd0ef0664657a449bff555f48c57b76a6afe4f09d5b3daa5da1aa7ac74",
+    "verified": true
+  },
+  "compare_schedules": {
+    "changed_tasks": 57,
+    "seconds_saved": 3.953552057424133,
+    "reference": "previous research stage, 398.588 s"
+  }
 }

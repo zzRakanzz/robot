@@ -1,25 +1,40 @@
 {
-  "schema": "development_and_engineer_benchmark/v1",
-  "current_development": {
-    "sdk": "0.1.13.dev10",
-    "covered_count": 164,
-    "Cmax_s": 500.31199695659535,
-    "all_robot_processing_s": 1.7833867460932993,
-    "clock_sha256": "a25f32380f5899599f0aab3066ae464e268f5d5b0f9e79ddbaa0065a39ee6157",
-    "public_api_export_passed": true
+  "version": "0.1.13.dev11",
+  "scope": "Combined scheduling, transfer speed and waiting changes. No isolated neural cycle-time gain measured.",
+  "cold_start": false,
+  "covered_count": 164,
+  "by_arm": {
+    "R11": 57,
+    "R12": 24,
+    "R21": 52,
+    "R22": 31
   },
-  "engineer_baseline": {
-    "sdk": "0.1.12rc1",
-    "exe": "1.3.9",
-    "Cmax_s": 782.918124184499,
-    "not_replaced": true
+  "Cmax_s": 394.63443271664335,
+  "T4_s": 9.773210056389303,
+  "T3_plus_s": 15.975517998137775,
+  "T2_plus_s": 77.60322862179422,
+  "total_rail_distance_m": 109.74034707248082,
+  "baseline": "0.1.13.dev10",
+  "before_Cmax_s": 500.31199695659535,
+  "improvement_s": 105.677564239952,
+  "improvement_percent": 21.122332640990038,
+  "minimum_pair_lower_bound_m": 0.007001922841244063,
+  "clock_rows": 154049,
+  "full_pair_checks": 924294,
+  "inherited_pairs": 475254,
+  "fresh_pair_checks": 449040,
+  "joint_verified": true,
+  "simulation_only": true,
+  "physical_execution_authorized": false,
+  "clock_sha256": "0628ddbd0ef0664657a449bff555f48c57b76a6afe4f09d5b3daa5da1aa7ac74",
+  "local_shift_direction_test": {
+    "feasible": 64,
+    "learned_best": 52,
+    "geometry_best": 41
   },
-  "desktop_candidate": {
-    "exe": "1.3.10",
-    "Cmax_s": 516.3386657988681,
-    "not_updated_to_current_sdk": true
-  },
-  "timing_type": "Planned simulation time, not hardware measurement",
-  "source_qualification": "REAL_STATION_VALIDATION.json",
-  "ordering_comparison": "TEMPORAL_ORDERING_BENCHMARK.json"
+  "regional_nozzle_holdout": {
+    "total": 164,
+    "retrained_correct": 116,
+    "frequency_prior_correct": 118
+  }
 }

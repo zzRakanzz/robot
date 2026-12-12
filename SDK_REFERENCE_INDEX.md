@@ -1,9 +1,11 @@
-# SDK版本入口
+# SDK 版本与验证范围
 
-| 版本 | 定位 |
-|---|---|
-| 0.1.13.dev10 | 当前开发版；184项安装测试；164条500.311997秒完整批次及逐行导出核对 |
-| 0.1.13.dev9 | 上一开发版回退；150项测试；164条572.004045秒批次 |
-| 0.1.12rc1 | 工程师现用基线，保留在main；对应EXE 1.3.9 |
+| 版本 | 使用场景 | 已核验的整批仿真时间 |
+|---|---|---:|
+| [dev11](glueplan_sdk-0.1.13.dev11-py3-none-any.whl) | 本分支，399 项测试，独立加载安装包复核共同时间表 | 394.634 s |
+| [dev10](glueplan_sdk-0.1.13.dev10-py3-none-any.whl) | 上一开发版，可回退 | 500.312 s |
+| [0.1.12rc1](https://github.com/zzRakanzz/robot/tree/main) | 工程师现用版本，对应 EXE 1.3.9 | 见主分支 |
 
-同一Python环境只安装一版。下载与依赖见[README](README.md)，调用说明见[ENGINEER_HANDOFF](ENGINEER_HANDOFF.md)，字段见[input_output.md](input_output.md)，真实工站结果见[REAL_STATION_VALIDATION.json](REAL_STATION_VALIDATION.json)。桌面候选EXE 1.3.10仍为516.338666秒结果，不属于本版500秒SDK结果。
+[源码与训练](glueplan_sdk-0.1.13.dev11-source.zip) · [校验值](SHA256SUMS-0.1.13.dev11.txt) · [交接说明](ENGINEER_HANDOFF.md) · [安装测试](PACKAGE_VALIDATION.json) · [整车仿真](REAL_STATION_VALIDATION.json) · [对照数据](CURRENT_BENCHMARK.json)
+
+独立环境一次安装一个版本。dev11 在同一工站的已有轨迹上续算。现场输入、整车计划与设备控制软件由使用方管理。以往版本的 GitHub 回读记录、EXE 验证文件与 dev9 包为历史资料。

@@ -1,59 +1,74 @@
-# SDK 0.1.13.dev10 技术交接
+# 多机器人连续涂胶研究版交接指南
 
-## 1. 交付边界与安装
+## 1　选择程序和工站
 
-本开发版用于算法初步测试，不替换工程师现用0.1.12rc1及EXE 1.3.9。同一Python环境只安装一版。下载wheel后运行 `python -m pip install ./glueplan_sdk-0.1.13.dev10-py3-none-any.whl`；源码压缩包包含测试和训练入口。依赖与配置见[README](README.md)。
+| 入口 | 对应验证范围 |
+|---|---|
+| [工程师主分支](https://github.com/zzRakanzz/robot/tree/main) | 已交接的 0.1.12rc1，保留已有工程师联调基准 |
+| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev11 开发版。回退版本 dev10 对应 500.312 秒 |
+| 当前 SDK 源码 0.1.13.dev11 | 开发版，增加整段连接搜索、联合调速和等待调整。394.634 秒来自有历史计划的仿真续算 |
 
-真实CAD计算使用NumPy、SciPy和python-fcl及其原生依赖，Parquet导出使用PyArrow。算法包不携带第三方二进制库。已部署的合格依赖目录可显式通过 `Planner(..., dependency_paths=[...])` 提供。
+请在测试报告中注明所用代码版本和工站。dev11 源码和同版安装包使用相同的算法实现。主分支仍为工程师联调基线。研究结果未写入已交接的 EXE。原始 CAD、位姿、工艺程序、内部实验结果和控制器资料应留在团队的受控目录。
 
-## 2. 工站输入与注册
+## 2　换车型、机器人或导轨
 
-工站ZIP以 `station.json` 为入口，附规范化workspace、机器人与车身模型、场景站位、初始各轴值、导轨方向和端点、工具喷口、连续胶路及约束。统一使用米、弧度、秒；胶路和工具的坐标系必须与场景注册一致。注册在工站输入准备阶段完成，不由物理引擎猜测。具体字段、目录和准备脚本见[input_output.md](input_output.md)及源码examples/prepare_station_inputs.py。
+工站按[工站输入与生命周期](input_output.md)准备。先完成坐标系、单位、关节方向与零点、工具喷口、车身和胶路的登记，再使用 `examples/prepare_station_inputs.py` 封装。桌面入口与 SDK 入口共享同一套工站文件。现场原始 CAD 压缩包需要完成登记后才能参与几何计算。
 
-`import_station("station.zip", extract_to="workcells/car_A")` 将工站解压至调用方指定的新目录；`Planner(station, results_dir="results/car_A")` 使用独立、固定的结果目录。导入只检查结构与声明摘要，不代表胶路几何已经通过。不要把Temp目录当作必须使用的路径。
+- 工站输入以实际机器人名册确定数量。逐台登记基座、初始轴位、外轴方向、有效行程、轴限速和工具信息。车身两端的独立轨道各自给出固定端点。不得为单条胶路平移轨道或跨过断口。
+- 变更车型时更新车身几何、胶路坐标及方向、开关胶边界、工艺侧别和先后关系。以空间位置判定执行侧，保留原始胶路顺序。不同车型使用独立的解包和结果目录。
+- 已有可执行候选的团队可以按[候选输入](candidate_axis_limits.md)提交不同轴数的运动数据与检查依据。更换机械臂类型并从 CAD 直接生成路径还需提供对应的运动学和实体几何计算。真实工站验证范围为一款车型、四台 ABB IRB4400 和各自的 E1。
+- 注册与几何求解分开。导入完成后核对名册、胶路数、坐标及导轨范围。仅调用工站信息查询时，结果目录可以为空。
 
-每台机器人输入其对应轨段、实际零点、行程端点和初始轴值。同侧断开的轨段分别登记，不能跨越断口。更改车型、站位、轨道、喷口或胶路后重新导入并生成对应结果，不复用旧场景的通过标签。
+## 3　调用与续算
 
-## 3. 调用与恢复
+使用已安装算法依赖的 Python 环境。在当前源码根目录将 `src` 放在 Python 的导入路径首位。保留完整的运行结果目录，单独拷贝导出表只适合分析。
 
-调用顺序为 `catalog → allocate → plan/verify → optimize → export`。分配依据已验可达模式及连接代价；缺失模式进入路线生成，整段进场、加工、退出和共同时间核验通过后才计入执行覆盖。一个Planner绑定一个工站，切换车型创建新会话及独立results_dir。
+```python
+from pathlib import Path
+from glueplan import Planner, import_station
 
-长计算保存返回的run_id、assignment_id、settings及整个结果目录。恢复时以同一输入和结果目录创建Planner，继续传入真实返回结果调用，不手改内部搜索阶段。保留paper_mode_feedback/provider.json、paper_closed_loop及其相关子分配、静态依赖和时间映射；只复制一个批次文件夹可能遗漏后续模式或关联证据。
+base = Path("workcells") / "vehicle_A"
+base.mkdir(parents=True, exist_ok=True)
+station = import_station("station.zip", extract_to=base / "input")
+with Planner(station, results_dir=base / "runs") as planner:
+    catalog = planner.catalog()
+    job = planner.allocate()
+    if not job.get("joint_verified"):
+        job = planner.plan(job)
+    if job.get("accepted") and job.get("joint_verified"):
+        planner.export(job, destination=base / "exports" / job["run_id"])
+        improved = planner.optimize(job)
+        if (improved.get("joint_verified") and improved.get("accepted")
+                and improved["run_id"] != job["run_id"]):
+            planner.export(improved, destination=base / "exports" / improved["run_id"])
+    else:
+        print(job["run_id"], job.get("pending_reasons"))
+```
 
-`plan` 与 `verify` 共用分层生成和核验，verify是实际续算。`optimize` 在共同时间修复、关胶路线改善与替代执行臂候选扩展间推进。预算用尽可保存待续状态；只有accepted=true且joint_verified=true的完整方案进入执行导出。失败候选保留原因，不覆盖原已验方案。
+示例展示首次解包与一次续算。再次打开时使用已解包的输入目录。尚未完成时保存本次返回值和运行目录，在同一工站与结果目录中用 `planner.plan(job)` 继续。ABB 模式的 `verify` 也会推进计算。使用新的空目录导出每个批次。
 
-## 4. 学习模型与通用性
+## 4　识别受阻原因
 
-三组离线训练网络分别学习人工喷口/相对方向选择、接触约束下的恢复动作排序、基于既有机器人运动历史的时序预约风险。运行时冻结权重，实际几何检查决定方案是否通过。源码training目录提供训练入口；数据按归一化局部几何和运动状态表示，不以胶路编号指定绝对关节或外轴答案。
+| 观测 | 处理 | 复查重点 |
+|---|---|---|
+| 沿胶中途受阻 | 用局部接触和人工动作偏好排序其他喷口、腕姿及外轴候选 | 逐点跟踪、关节连续性和整枪净距 |
+| 沿胶已通，单端被阻 | 换入口、过渡姿态、执行臂，保留可复用的沿胶段 | 完整进场和退出、返回路径 |
+| 单臂通过，联合受阻 | 沿受阻机对的运动进度移动关胶等待，调整进入先后 | 包含停留和回位的共同时间表 |
+| 可用候选已穷尽 | 列明失败动作、关节或接触零件及剩余限制，提交人工审查 | 区分限定候选内无解、预算耗尽和物理不可达 |
 
-当前真实CAD适配器已在ABB IRB4400＋E1和Hercules车型上计算；通用reachable_modes接口允许不同机器人数量和轴数，但调用方必须提供实际路线、连接及static_checker/pair_checker。另一机器人类型需要相应运动学与几何适配器；跨车型实证由后续数据补充。
+接触动作与时序模型分别负责候选选择和调整优先级。输出通过资格取决于几何计算。当前转场调速采用[等待与运动余量](shared_gap.md)，没有把网络得分计入机间净距。训练与研究记录见[几何学习](training_geometry_policies.md)和[时序预约](neural_common_clock.md)。
 
-## 5. 死解、恢复与人工介入
+## 5　比较两个结果目录
 
-默认喷口或局部路径无法继续的任务作为受阻问题，记录受阻阶段、接触对象、已搜索执行臂、喷口、方向及窗口等。算法可改变喷口和相对接近方向、沿胶姿态、导轨位置、执行臂或进退场连接；仅时序冲突则修复释放和等待。学习排序指导这些动作，不能直接写入通过结论。
+```text
+python examples/compare_schedules.py exports/A exports/B comparison.json
+```
 
-有限候选或本次计算预算用尽不等于数学上绝对不可达。未形成完整通路时输出待续/暂缓及失败记录，由工程师据现场信息补充约束或调整输入。本次164条在当前登记约束下已有完整已验路线；这不免除新工站的求解。
+该工具只依赖 Python 标准库，从两个 `result.json` 读取通过共同核验的实际开关胶时刻。它比较场景、约束、实体信息、执行名册与胶路集合。使用不同的输出文件名保留原始比较记录。
 
-## 6. 输出、时间表与实机接口
+- `seconds_by_dispensing_count[k]` 表示恰好 k 台开胶的累计秒数。第 0 项包含转场、进退场和等待。仅凭该项无法判断所有机械臂均静止。
+- `simultaneous_windows` 对应全体同时开胶的起止时刻与各臂任务。相邻胶路端点重合时不重复计时。
+- `changes` 记录执行臂、次序、运动模式及开始和结束时间的差异。负值表示提前。
+- `seconds_saved` 和 `rail_saved_m` 用旧值减新值，正值表示节约。`simultaneous_gain_s` 用新值减旧值，正值表示共同加工时间增加。
 
-export输出各机和合并路径事件CSV、共同时间表、原始事件、JSONL/Parquet、机器人与工具信息。记录任务顺序、关节与外轴、TCP/喷口位置、空程/加工/等待阶段、开胶关胶事件、计划与分配标识。空间5毫米采样之外保留事件与阶段端点，零位移事件不删除。完整字段与单位见[input_output.md](input_output.md)。
-
-所有输出绑定当前输入及共同时间表。数据为计划指令，real_gun_io_observed=false；本SDK不生成或下发控制器程序。工程师实现控制器侧适配并完成现场测试，后续反馈用于迭代算法。
-
-## 7. 当前效果与局限
-
-普通Planner.optimize和Planner.export在真实工站完成164条完整路线，整批计划时间500.31199695659535秒，比上一轮516.3386657988681秒缩短3.103906390097013%。615060次规定采样机对检查通过，最小机间净距下界7.000194907895011毫米；109414行合并路径事件逐行与共同时间表一致。
-
-四台共同开胶仍为1.7833867460932993秒，导轨累计112.2098851307822米。本次节拍改善来自共同时间压缩，未重新训练神经网络；增加并行加工和减少导轨位移仍是后续优化目标。计划时间与优化加导出墙钟976.6739494428039秒分别记录。实机和第二车型实验尚待补充。
-
-安装后的184项软件测试通过，算法文件与实际500秒计算源码一致。软件测试与真实工站结果分别见PACKAGE_VALIDATION.json和REAL_STATION_VALIDATION.json，不能互相替代。
-
-## 8. 仓库、下载与反馈
-
-- 仓库：https://github.com/zzRakanzz/robot
-- 开发分支：https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock
-- 本版源码：https://github.com/zzRakanzz/robot/blob/codex/neural-common-clock/glueplan_sdk-0.1.13.dev10-source.zip
-- 本版wheel：https://github.com/zzRakanzz/robot/blob/codex/neural-common-clock/glueplan_sdk-0.1.13.dev10-py3-none-any.whl
-- 安装后测试：解压源码，运行 `python -m unittest discover -s tests -v`。
-
-反馈附SDK版本、输入摘要、运行编号、调用步骤、失败阶段和最小复现。现场CAD、人工程序和完整轨迹通过私有渠道传递。版本发布集中进行，保留工程师基线及一个开发回退版，避免混装旧代码。
+进一步核对每臂共同时间表中的 `E1_m`、`J1_rad` 至 `J6_rad`、`tcp_world_*`、`nozzle_world_*`、`event_code` 和 `time_s`。按 `sequence` 排列同一时刻的事件。保留 `run_id`、`assignment_id`、`clock_sha256` 和原始输出。仿真导出用于工程师离线复核，实机跟踪精度与加工节拍待测。
