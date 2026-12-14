@@ -5,10 +5,23 @@
 | 入口 | 对应验证范围 |
 |---|---|
 | [工程师主分支](https://github.com/zzRakanzz/robot/tree/main) | 已交接的 0.1.12rc1，保留已有工程师联调基准 |
-| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev11 开发版。回退版本 dev10 对应 500.312 秒 |
-| 当前 SDK 源码 0.1.13.dev11 | 开发版，增加整段连接搜索、联合调速和等待调整。394.634 秒来自有历史计划的仿真续算 |
+| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev12。用于新工站独立求解、断点续算和联合核验 |
+| [历史整车对照](https://github.com/zzRakanzz/robot/tree/56c090a58188ad3f544066b384331781be08f51e) | dev11 的 394.634 秒来自 164 条已有路线的仿真续算 |
 
-请在测试报告中注明所用代码版本和工站。dev11 源码和同版安装包使用相同的算法实现。主分支仍为工程师联调基线。研究结果未写入已交接的 EXE。原始 CAD、位姿、工艺程序、内部实验结果和控制器资料应留在团队的受控目录。
+请在测试报告中注明代码版本、工站、胶路范围及是否复用了已有结果。主分支仍为工程师联调基线。开发分支更新不改变已交接的 EXE 或内嵌 Python 环境。请把原始 CAD、位姿、工艺程序与控制器资料留在团队的受控目录。
+
+### 首次求解与恢复
+
+解压同版源码包，在宿主软件实际使用的 Python 环境安装 wheel 和几何、导出、求解依赖。用 `python -c "import glueplan;print(glueplan.__version__,glueplan.__file__)"` 确认使用 0.1.13.dev12。以下命令在源码根目录执行。示例假设车身纵向中面为世界坐标 Y=0 m。
+
+```powershell
+python examples/solve_station.py station.zip results/run01 --extract-to inputs/car01 --fleet --calls 550 --plane-y 0 --export exports/run01
+python examples/solve_station.py inputs/car01 results/run01 --fleet --resume --calls 550 --plane-y 0 --export exports/run01
+```
+
+第二行仅在原进程退出并且需要恢复时执行。保留整个结果目录和原始工站目录。550 为累计调用预算，预算耗尽后可增加。每轮成功保存时，宿主软件从标准输出读取 fleet_coverage 消息，使用 completed 和 total 展示连通进度。只有 fleet_result 消息中 complete 为真才接收整批导出。进程退出码 0、目录导入成功或本轮尚无完整连接均不表示全批通过。
+
+每个任务只允许一个进程写入。工站、导轨或胶路变化时使用新的输入目录与空结果目录。若需要验证无历史路线的求解能力，请保留输入包摘要、冷启动日志与所用版本，并关闭运动模板。上面的 --fleet 命令已关闭运动模板。
 
 ## 2　换车型、机器人或导轨
 

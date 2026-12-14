@@ -1,22 +1,9 @@
 {
-  "version": "0.1.13.dev11",
-  "wheel_sha256": "ce0dd0cee2566b7289d0f5e4275f8e63fe3d64982eebbc64abf428413c2ba88e",
-  "source_zip_sha256": "8ea83d3fcd8de998c9208a4e3261321b650b5fb9728969168725e48f9916b6c0",
-  "engine_manifest_sha256": "3f2ff6325421cf26009fbb7181424d2aa8df50d4c143bf8ca2b0c0791ee7667d",
-  "python": "3.12.14",
-  "tests_passed": 399,
-  "synthetic_allocated": 8,
-  "synthetic_unresolved": 0,
-  "source_wheel_module_files_identical": true,
-  "wheel_replay": {
-    "version": "0.1.13.dev11",
-    "wheel": "ce0dd0cee2566b7289d0f5e4275f8e63fe3d64982eebbc64abf428413c2ba88e",
-    "clock_sha256": "0628ddbd0ef0664657a449bff555f48c57b76a6afe4f09d5b3daa5da1aa7ac74",
-    "verified": true
-  },
-  "compare_schedules": {
-    "changed_tasks": 57,
-    "seconds_saved": 3.953552057424133,
-    "reference": "previous research stage, 398.588 s"
+  "version": "0.1.13.dev12",
+  "installed_tests_passed": 974,
+  "package_sources_equal": true,
+  "sha256": {
+    "glueplan_sdk-0.1.13.dev12-py3-none-any.whl": "50a9f008a548ec104f7e4e3a5bd1bff9435c70c6b55eda344645128c6bb87466",
+    "glueplan_sdk-0.1.13.dev12-source.zip": "2fe7bc0ad8de0c5b30d2bdd442fbe75268f183b84557b49285afdd2683ab3134"
   }
 }

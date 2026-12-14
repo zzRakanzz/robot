@@ -1,40 +1,8 @@
 {
-  "version": "0.1.13.dev11",
-  "scope": "Combined scheduling, transfer speed and waiting changes. No isolated neural cycle-time gain measured.",
-  "cold_start": false,
-  "covered_count": 164,
-  "by_arm": {
-    "R11": 57,
-    "R12": 24,
-    "R21": 52,
-    "R22": 31
-  },
-  "Cmax_s": 394.63443271664335,
-  "T4_s": 9.773210056389303,
-  "T3_plus_s": 15.975517998137775,
-  "T2_plus_s": 77.60322862179422,
-  "total_rail_distance_m": 109.74034707248082,
-  "baseline": "0.1.13.dev10",
-  "before_Cmax_s": 500.31199695659535,
-  "improvement_s": 105.677564239952,
-  "improvement_percent": 21.122332640990038,
-  "minimum_pair_lower_bound_m": 0.007001922841244063,
-  "clock_rows": 154049,
-  "full_pair_checks": 924294,
-  "inherited_pairs": 475254,
-  "fresh_pair_checks": 449040,
-  "joint_verified": true,
-  "simulation_only": true,
-  "physical_execution_authorized": false,
-  "clock_sha256": "0628ddbd0ef0664657a449bff555f48c57b76a6afe4f09d5b3daa5da1aa7ac74",
-  "local_shift_direction_test": {
-    "feasible": 64,
-    "learned_best": 52,
-    "geometry_best": 41
-  },
-  "regional_nozzle_holdout": {
-    "total": 164,
-    "retrained_correct": 116,
-    "frequency_prior_correct": 118
-  }
+  "version": "0.1.13.dev12",
+  "scope": "same 132 tasks, same task order, fixed paths",
+  "initial_launch_s": 511.33032263117553,
+  "before_tail_release_s": 389.6013833614648,
+  "after_tail_release_s": 373.21582780590927,
+  "full_cold_164": "in progress; no full cold result claimed"
 }

@@ -1,0 +1,2 @@
+50a9f008a548ec104f7e4e3a5bd1bff9435c70c6b55eda344645128c6bb87466  glueplan_sdk-0.1.13.dev12-py3-none-any.whl
+2fe7bc0ad8de0c5b30d2bdd442fbe75268f183b84557b49285afdd2683ab3134  glueplan_sdk-0.1.13.dev12-source.zip
