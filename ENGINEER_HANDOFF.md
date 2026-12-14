@@ -5,18 +5,18 @@
 | 入口 | 对应验证范围 |
 |---|---|
 | [工程师主分支](https://github.com/zzRakanzz/robot/tree/main) | 已交接的 0.1.12rc1，保留已有工程师联调基准 |
-| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev16。用于新工站独立求解、断点续算和联合核验 |
+| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev17。用于新工站独立求解、断点续算和联合核验 |
 | [历史整车对照](https://github.com/zzRakanzz/robot/tree/56c090a58188ad3f544066b384331781be08f51e) | dev11 的 394.634 秒来自 164 条已有路线的仿真续算 |
 
 请在测试报告中注明代码版本、工站、胶路范围及是否复用了已有结果。主分支仍为工程师联调基线。开发分支更新不改变已交接的 EXE 或内嵌 Python 环境。请把原始 CAD、位姿、工艺程序与控制器资料留在团队的受控目录。
 
 ### 首次求解与恢复
 
-解压同版源码包，在宿主软件实际使用的 Python 环境安装 wheel 和几何、导出、求解依赖。用 `python -c "import glueplan;print(glueplan.__version__,glueplan.__file__)"` 确认使用 0.1.13.dev16。以下命令在源码根目录执行。示例假设车身纵向中面为世界坐标 Y=0 m。
+解压同版源码包，在宿主软件实际使用的 Python 环境安装 wheel 和几何、导出、求解依赖。用 `python -c "import glueplan;print(glueplan.__version__,glueplan.__file__)"` 确认使用 0.1.13.dev17。以下命令在源码根目录执行。示例假设车身纵向中面为世界坐标 Y=0 m。
 
 ```powershell
-python examples/solve_station.py station.zip results/run01 --extract-to inputs/car01 --fleet --calls 550 --plane-y 0 --export exports/run01
-python examples/solve_station.py inputs/car01 results/run01 --fleet --resume --calls 550 --plane-y 0 --export exports/run01
+python examples/solve_station.py station.zip results/run01 --extract-to inputs/car01 --fleet --continue-on-plateau --entry-budget 12000 --calls 550 --plane-y 0 --export exports/run01
+python examples/solve_station.py inputs/car01 results/run01 --fleet --continue-on-plateau --entry-budget 12000 --resume --calls 550 --plane-y 0 --export exports/run01
 ```
 
 第二行仅在原进程退出并且需要恢复时执行。保留整个结果目录和原始工站目录。550 为累计调用预算，预算耗尽后可增加。每轮成功保存时，宿主软件从标准输出读取 fleet_coverage 消息，使用 completed 和 total 展示连通进度。只有 fleet_result 消息中 all_active_complete 为真才接收全工站导出。指定 --tasks 时，complete 只对应所选范围，恢复时需重复原任务列表。进程退出码 0、目录导入成功或本轮尚无完整连接均不表示全批通过。
@@ -105,4 +105,19 @@ python examples/compare_schedules.py exports/A exports/B comparison.json
 
 使用 --fleet --continue-on-plateau 可在覆盖停滞并尝试联合修复后继续搜索，直到求解完成或达到累计调用预算。续算保持配置一致。时间预算耗尽时先确认上一进程已退出，再增加 --calls 并使用 --resume。每个工站、版本、任务集合使用独立结果目录。
 
-研究分支下载见 [SDK 与源码](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock)。使用有权限的 GitHub 账号下载。三条指定胶路的独立仿真结果不包含整车或实机验证。
+研究分支下载见 [SDK 与源码](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock)。使用有权限的 GitHub 账号下载。全量仿真结果见下表。
+
+## 整车空目录实验
+
+冻结源码从未使用的结果目录启动，首次连通 153 条，恢复阶段增加 11 条。最终 164 条任务各执行一次，四台机械臂全部回到起始轴位姿。共同时间表中六对机械臂通过离散干涉复核。
+
+| 指标 | 记录 |
+|---|---:|
+| 仿真完工时间 | 484.198 s |
+| 四机同时开胶 | 4.473 s |
+| 规划调用 | 356 / 550 |
+| 时序网络前向计算 | 4725 |
+| 本次求解及导出墙钟时间 | 8.14 h |
+
+实验使用独立源码进程。安装后核对了全部 251 个运行文件的摘要，并执行了 1059 项回归测试。整车实验只覆盖一个已登记车型。计算时间随硬件和工站变化，结果尚未经过实机测试。现场模型、程序、胶路与执行记录由工站提供方单独交接。
+

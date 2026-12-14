@@ -1,17 +1,22 @@
 {
-  "version": "0.1.13.dev16",
-  "scope": "installed wheel, three selected curves only",
-  "requested": 3,
-  "verified": 3,
-  "initially_connected": 1,
-  "active_robots": 1,
+  "version": "0.1.13.dev17",
+  "scope": "one registered station, frozen SDK source, full active set",
   "empty_results": true,
   "use_motion_shapes": false,
-  "planning_calls": 24,
-  "makespan_s": 27.755698059690282,
-  "wall_s": 1264.851735400036,
-  "clock_samples": 648,
+  "verified": 164,
+  "requested": 164,
+  "initially_connected": 153,
+  "all_active_complete": true,
   "peer_pairs": 6,
-  "max_sample_error_mm": 0.0276487992554397,
-  "controller_certified": false
+  "controller_certified": false,
+  "makespan_s": 484.19784602074685,
+  "simultaneous_all_s": 4.472530622360864,
+  "wall_s": 29305.146567000076,
+  "forward_calls": 4725,
+  "task_counts": [
+    75,
+    6,
+    66,
+    17
+  ]
 }

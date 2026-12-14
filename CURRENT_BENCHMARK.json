@@ -1,91 +1,22 @@
 {
-  "scope": "Earlier development snapshots, first 60 calls, connected routes before joint verification",
-  "common_repair_queries": 40654,
-  "groups": {
-    "baseline": {
-      "final": {
-        "group": "baseline",
-        "step": 60,
-        "queries": 42432,
-        "connected": 20,
-        "targets": 28,
-        "along": 34,
-        "entry_exit": 26
-      },
-      "at_budget": 20,
-      "mean_connected": 9.996605500073793,
-      "changed_from_baseline": []
-    },
-    "adaptive": {
-      "final": {
-        "group": "adaptive",
-        "step": 60,
-        "queries": 41733,
-        "connected": 22,
-        "targets": 33,
-        "along": 38,
-        "entry_exit": 22
-      },
-      "at_budget": 22,
-      "mean_connected": 10.391302208884735,
-      "changed_from_baseline": [
-        "source_manifest.json",
-        "paper_cooperative_runtime.py"
-      ]
-    },
-    "probe": {
-      "final": {
-        "group": "probe",
-        "step": 60,
-        "queries": 41019,
-        "connected": 22,
-        "targets": 33,
-        "along": 37,
-        "entry_exit": 23
-      },
-      "at_budget": 21,
-      "mean_connected": 10.364416785556157,
-      "changed_from_baseline": [
-        "source_manifest.json",
-        "paper_cooperative_runtime.py",
-        "aperture_pivot.py"
-      ]
-    },
-    "distance": {
-      "final": {
-        "group": "distance",
-        "step": 60,
-        "queries": 40654,
-        "connected": 21,
-        "targets": 28,
-        "along": 34,
-        "entry_exit": 26
-      },
-      "at_budget": 21,
-      "mean_connected": 9.354897427067447,
-      "changed_from_baseline": [
-        "source_manifest.json",
-        "generate_remaining_process_modes.py"
-      ]
-    },
-    "local": {
-      "final": {
-        "group": "local",
-        "step": 60,
-        "queries": 41781,
-        "connected": 22,
-        "targets": 33,
-        "along": 38,
-        "entry_exit": 22
-      },
-      "at_budget": 22,
-      "mean_connected": 10.383701480789098,
-      "changed_from_baseline": [
-        "source_manifest.json",
-        "paper_cold_modes.py",
-        "paper_cooperative_runtime.py"
-      ]
-    }
-  },
-  "full_cold_164": "in progress"
+  "version": "0.1.13.dev17",
+  "scope": "one registered station, frozen SDK source, full active set",
+  "empty_results": true,
+  "use_motion_shapes": false,
+  "verified": 164,
+  "requested": 164,
+  "initially_connected": 153,
+  "all_active_complete": true,
+  "peer_pairs": 6,
+  "controller_certified": false,
+  "makespan_s": 484.19784602074685,
+  "simultaneous_all_s": 4.472530622360864,
+  "wall_s": 29305.146567000076,
+  "forward_calls": 4725,
+  "task_counts": [
+    75,
+    6,
+    66,
+    17
+  ]
 }
