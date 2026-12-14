@@ -1,17 +1,17 @@
 {
-  "version": "0.1.13.dev14",
+  "version": "0.1.13.dev16",
   "scope": "installed wheel, three selected curves only",
   "requested": 3,
   "verified": 3,
   "initially_connected": 1,
-  "active_robots": 2,
+  "active_robots": 1,
   "empty_results": true,
   "use_motion_shapes": false,
   "planning_calls": 24,
-  "makespan_s": 50.93379812380014,
-  "wall_s": 1552.9853651999729,
-  "clock_samples": 1135,
+  "makespan_s": 27.755698059690282,
+  "wall_s": 1264.851735400036,
+  "clock_samples": 648,
   "peer_pairs": 6,
-  "max_sample_error_mm": 0.0036066684321640246,
+  "max_sample_error_mm": 0.0276487992554397,
   "controller_certified": false
 }

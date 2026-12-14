@@ -5,14 +5,14 @@
 | 入口 | 对应验证范围 |
 |---|---|
 | [工程师主分支](https://github.com/zzRakanzz/robot/tree/main) | 已交接的 0.1.12rc1，保留已有工程师联调基准 |
-| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev14。用于新工站独立求解、断点续算和联合核验 |
+| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev16。用于新工站独立求解、断点续算和联合核验 |
 | [历史整车对照](https://github.com/zzRakanzz/robot/tree/56c090a58188ad3f544066b384331781be08f51e) | dev11 的 394.634 秒来自 164 条已有路线的仿真续算 |
 
 请在测试报告中注明代码版本、工站、胶路范围及是否复用了已有结果。主分支仍为工程师联调基线。开发分支更新不改变已交接的 EXE 或内嵌 Python 环境。请把原始 CAD、位姿、工艺程序与控制器资料留在团队的受控目录。
 
 ### 首次求解与恢复
 
-解压同版源码包，在宿主软件实际使用的 Python 环境安装 wheel 和几何、导出、求解依赖。用 `python -c "import glueplan;print(glueplan.__version__,glueplan.__file__)"` 确认使用 0.1.13.dev14。以下命令在源码根目录执行。示例假设车身纵向中面为世界坐标 Y=0 m。
+解压同版源码包，在宿主软件实际使用的 Python 环境安装 wheel 和几何、导出、求解依赖。用 `python -c "import glueplan;print(glueplan.__version__,glueplan.__file__)"` 确认使用 0.1.13.dev16。以下命令在源码根目录执行。示例假设车身纵向中面为世界坐标 Y=0 m。
 
 ```powershell
 python examples/solve_station.py station.zip results/run01 --extract-to inputs/car01 --fleet --calls 550 --plane-y 0 --export exports/run01
@@ -98,3 +98,11 @@ python examples/compare_schedules.py exports/A exports/B comparison.json
 - `seconds_saved` 和 `rail_saved_m` 用旧值减新值，正值表示节约。`simultaneous_gain_s` 用新值减旧值，正值表示共同加工时间增加。
 
 进一步核对每臂共同时间表中的 `E1_m`、`J1_rad` 至 `J6_rad`、`tcp_world_*`、`nozzle_world_*`、`event_code` 和 `time_s`。按 `sequence` 排列同一时刻的事件。保留 `run_id`、`assignment_id`、`clock_sha256` 和原始输出。仿真导出用于工程师离线复核，实机跟踪精度与加工节拍待测。
+
+### 实际执行顺序与并行时间
+
+从最终消息 fleet_result 读取 scheduled_assignments 和 execution_metrics。前者按机器人分别给出顺序、胶路、喷口和开关胶时刻，与导出的 task_allocation.csv 对应。后者的 seconds_by_dispensing_count 按同时开胶数量从零开始排列，最后一项为所有机器人同时开胶的时长。部分通过时仅统计已排入的胶路。未形成共同时间表时这两项为空。
+
+使用 --fleet --continue-on-plateau 可在覆盖停滞并尝试联合修复后继续搜索，直到求解完成或达到累计调用预算。续算保持配置一致。时间预算耗尽时先确认上一进程已退出，再增加 --calls 并使用 --resume。每个工站、版本、任务集合使用独立结果目录。
+
+研究分支下载见 [SDK 与源码](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock)。使用有权限的 GitHub 账号下载。三条指定胶路的独立仿真结果不包含整车或实机验证。

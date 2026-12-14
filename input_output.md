@@ -1,11 +1,32 @@
 # 输入、生命周期和输出
 
+### 四机时间表与执行顺序
+
+在 `solve_fleet` 返回值或命令行的 `fleet_result` 中，读取 `scheduled_assignments` 展示联合核验后的实际执行顺序。每个机器人从 1 开始编号，字段与 `task_allocation.csv` 一致。开始与结束时刻对应开胶和关胶。Python 返回值中的 `allocation` 保留联合修复前的分配，修复可能改变执行臂、顺序和覆盖范围。
+
+`execution_metrics.seconds_by_dispensing_count[k]` 是恰好 k 台同时开胶的累计秒数，含零台。数组各项之和等于整批时长。`simultaneous_all_s` 表示所有注册机器人同时开胶的时长。`robots` 按机器人编号列出累计导轨行程（米）、首末七轴位置（外轴米，关节弧度）、开胶、空程、等待和结束后停放时间（秒）。`finish_s` 为该臂末条指令时刻。
+
+未形成时间表时这两项可能缺失或为空。部分通过时指标只覆盖已排入的胶路，剩余编号见 Python 的 `pending` 或命令行的 `pending_task_ids`。整车验收请检查 `all_active_complete`。
+
 ## 1. 工站包
 
 交接范本同时包含桌面入口 `station_manifest.json` 和SDK入口 `station.json`，
 两者共享同一workspace。`examples/prepare_station_inputs.py`为数据封装工具，
 输入须先完成坐标、关节、工具注册并生成匹配的显示GLB；不自动从原始CAD标定。
 PVC参考模型可选，工具语义完整的原始RAPID路径可单独作为工艺来源。
+
+### 车身中面与跨侧搜索
+
+在封装工站之前，将可选数值字段 `reflection_plane_y_m` 写入
+`workspace/realistic_station_20261104/station_config.json`，再生成文件摘要。
+该值是车身纵向中面在工站世界坐标系中的 Y 坐标，单位为米。只有中面平行于 XZ 平面时才可直接使用。
+例如中面位于 Y = −146 mm 时，在已有 JSON 对象中加入 `"reflection_plane_y_m": -0.146`。
+当前 Hercules 范本的中面为 0 m。不能用两侧基座的平均位置推定车身中面。
+
+本地开发版的 `solve_fleet` 与 `refine_fleet` 自动读取该值。Python 显式参数
+`reflection_plane_y_m` 或示例命令的 `--plane-y` 优先。未登记且未显式给定时，SDK 跳过镜像候选。
+镜像仅提供搜索初值，目标胶路始终保留原始坐标与方向。修改中面、工站文件或算法版本后需要使用新的结果目录。
+已发布的 dev14 请直接传入 `--plane-y`。
 
 ZIP 根目录固定包含 `station.json`，所有引用为相对路径；禁止路径越界、重复
 大小写文件名与符号链接。不会覆盖已有工站目录。RAR/7z 应先提取和规范化。
