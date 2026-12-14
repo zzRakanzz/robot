@@ -1,6 +1,6 @@
 {
   "scope": "Earlier development snapshots, first 60 calls, connected routes before joint verification",
-  "common_repair_queries": 41019,
+  "common_repair_queries": 40654,
   "groups": {
     "baseline": {
       "final": {
@@ -13,7 +13,7 @@
         "entry_exit": 26
       },
       "at_budget": 20,
-      "mean_connected": 10.08561885955289,
+      "mean_connected": 9.996605500073793,
       "changed_from_baseline": []
     },
     "adaptive": {
@@ -27,10 +27,10 @@
         "entry_exit": 22
       },
       "at_budget": 22,
-      "mean_connected": 10.49460006338526,
+      "mean_connected": 10.391302208884735,
       "changed_from_baseline": [
-        "paper_cooperative_runtime.py",
-        "source_manifest.json"
+        "source_manifest.json",
+        "paper_cooperative_runtime.py"
       ]
     },
     "probe": {
@@ -43,12 +43,47 @@
         "along": 37,
         "entry_exit": 23
       },
-      "at_budget": 22,
-      "mean_connected": 10.459055559618713,
+      "at_budget": 21,
+      "mean_connected": 10.364416785556157,
       "changed_from_baseline": [
+        "source_manifest.json",
         "paper_cooperative_runtime.py",
-        "aperture_pivot.py",
-        "source_manifest.json"
+        "aperture_pivot.py"
+      ]
+    },
+    "distance": {
+      "final": {
+        "group": "distance",
+        "step": 60,
+        "queries": 40654,
+        "connected": 21,
+        "targets": 28,
+        "along": 34,
+        "entry_exit": 26
+      },
+      "at_budget": 21,
+      "mean_connected": 9.354897427067447,
+      "changed_from_baseline": [
+        "source_manifest.json",
+        "generate_remaining_process_modes.py"
+      ]
+    },
+    "local": {
+      "final": {
+        "group": "local",
+        "step": 60,
+        "queries": 41781,
+        "connected": 22,
+        "targets": 33,
+        "along": 38,
+        "entry_exit": 22
+      },
+      "at_budget": 22,
+      "mean_connected": 10.383701480789098,
+      "changed_from_baseline": [
+        "source_manifest.json",
+        "paper_cold_modes.py",
+        "paper_cooperative_runtime.py"
       ]
     }
   },

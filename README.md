@@ -1,26 +1,34 @@
-# GluePlan SDK 0.1.13.dev13
+# GluePlan SDK 0.1.13.dev14
 
-[安装包](glueplan_sdk-0.1.13.dev13-py3-none-any.whl) · [源码、训练与示例](glueplan_sdk-0.1.13.dev13-source.zip) · [校验值](SHA256SUMS-0.1.13.dev13.txt) · [工程师交接](ENGINEER_HANDOFF.md)
+[安装包](glueplan_sdk-0.1.13.dev14-py3-none-any.whl) · [源码、训练与示例](glueplan_sdk-0.1.13.dev14-source.zip) · [校验值](SHA256SUMS-0.1.13.dev14.txt) · [工程师交接](ENGINEER_HANDOFF.md)
 
-面向已登记 ABB 工站的研究版。下载同版源码 ZIP 和 wheel，解压源码后将 wheel 放到源码根目录。以下命令在该目录运行。[主分支](https://github.com/zzRakanzz/robot/tree/main)保留工程师联调基线。[上一版](https://github.com/zzRakanzz/robot/tree/59bfb15447feab19c4bc8b1c5aecd013fb0f5489)可用于接续原有计算，旧检查点请保留原安装环境。
+面向已登记 ABB 工站的研究版。下载同版源码 ZIP 和 wheel，解压源码后将 wheel 放到源码根目录。以下命令在该目录运行。[主分支](https://github.com/zzRakanzz/robot/tree/main)保留工程师联调基线。[上一版](https://github.com/zzRakanzz/robot/tree/650146ee32f3210fa463dd5c5cee89c41c9af919)可用于接续原有计算，旧检查点请保留原安装环境。
 
-独立目录安装测试通过 1007 项。打包前的同算法源码在已登记工站上以 6 轮预算从空目录完成 G_R22_019 的进场、开胶、关胶与回位。单台工作，三台待机，仿真周期为 36.951 秒。整车冷启动仍在计算，未进行实机认证。原始车身和生产程序由工程师在本地提供。
+独立安装通过 1015 项测试。从空目录启动同版安装包，三条指定胶路中，初始连通 1 条，联合复核通过 3 条，实际加工机械臂 2 台，仿真周期 50.934 秒。该结果只覆盖三条指定胶路，整车冷启动另计。实机试验待补充。
 
-[安装核对](PACKAGE_VALIDATION.json) · [单条仿真](REAL_STATION_VALIDATION.json) · [早期覆盖对照](CURRENT_BENCHMARK.json) · [更新记录](CHANGELOG.md)
+[安装核对](PACKAGE_VALIDATION.json) · [三条胶路联合复核](REAL_STATION_VALIDATION.json) · [早期覆盖对照](CURRENT_BENCHMARK.json) · [更新记录](CHANGELOG.md)
 
-## 0.1.13.dev13 · 闭门车身入口恢复
+## 0.1.13.dev14 · 从待机位恢复未贯通路线
 
 使用 Python 3.11 及以上版本。下载同版安装包和源码，进入解压后的源码根目录，将安装包放在该目录后运行以下命令。工站需先按[输入说明](input_output.md)登记。不要在旧版结果目录中启动新版求解。
 
 ```powershell
-python -m pip install "./glueplan_sdk-0.1.13.dev13-py3-none-any.whl[geometry,solver,export]"
+python -m pip install "./glueplan_sdk-0.1.13.dev14-py3-none-any.whl[geometry,solver,export]"
 python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 python examples/solve_station.py station.zip results/single --extract-to inputs/single --fleet --calls 6 --plane-y 0 --tasks G_R22_019 --export exports/single
 ```
 
 单条示例使用已登记的 Hercules 工站，不载入早期路线。其他车型请替换胶路编号和车身中面参数。指定 `--tasks` 时，`complete` 仅指所选集合，`scope=selected`，`all_active_complete=false`。整批验收使用不带 `--tasks` 的命令并检查 `all_active_complete`。恢复时保持原任务列表、顺序及工站输入不变。
 
-独立仿真中，单条示例由 R12 选择 0° 喷口，三台邻机保持待机。单条结果不用于估计整车节拍。本版保留已有网络权重，改变入口初值、连杆间隙反馈和重试顺序。见[交接指南](ENGINEER_HANDOFF.md)。
+### 三条困难胶路复测
+
+在另一个空目录测试换喷口、关胶接入和任务穿插。使用相同工站时可以复用已解压的原始输入。结果目录必须独立。
+
+```powershell
+python examples/solve_station.py inputs/single results/trio --fleet --calls 24 --plane-y 0 --tasks G_R12_007 G_R12_008 G_R22_019 --export exports/trio
+```
+
+进程输出逐行 JSON。用 `fleet_coverage` 查看初始规划进度，用 `fleet_recovered` 查看补路后当前时间表的覆盖量。最终 `fleet_result.connected` 仅统计初始贯通数，`verified` 包含补路后的核验结果。若仍有缺口，查看 `pending_task_ids`。该字段为 null 时表示尚无逐条结论。只有整批复核通过后才导出指定范围的数据。见[交接指南](ENGINEER_HANDOFF.md)。
 
 ### 工程软件调用四机规划
 

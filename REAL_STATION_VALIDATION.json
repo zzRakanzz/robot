@@ -1,138 +1,17 @@
 {
-  "version": "0.1.13.dev13",
-  "scope": "source snapshot, identical algorithm files, version string changed for build",
-  "requested": 1,
-  "verified": 1,
-  "active_robots": 1,
-  "waiting_robots": 3,
+  "version": "0.1.13.dev14",
+  "scope": "installed wheel, three selected curves only",
+  "requested": 3,
+  "verified": 3,
+  "initially_connected": 1,
+  "active_robots": 2,
   "empty_results": true,
   "use_motion_shapes": false,
-  "planning_calls": 6,
-  "changed": [
-    "generate_remaining_process_modes.py",
-    "source_manifest.json"
-  ],
-  "events": {
-    "R12": {
-      "events": {
-        "EXECUTION_START": 1,
-        "MOTION_START": 3,
-        "AIR_MOVE_START": 2,
-        "PATH_SAMPLE": 73,
-        "AIR_MOVE_END": 2,
-        "MOTION_END": 3,
-        "DISPENSE_ON": 1,
-        "DISPENSE_START": 1,
-        "DISPENSE_END": 1,
-        "DISPENSE_OFF": 1,
-        "TASK_COMPLETE": 1,
-        "EXECUTION_END": 1
-      },
-      "transitions": [
-        [
-          "DISPENSE_ON",
-          17.807414192816932
-        ],
-        [
-          "DISPENSE_START",
-          17.807414192816932
-        ],
-        [
-          "DISPENSE_END",
-          18.475291269322064
-        ],
-        [
-          "DISPENSE_OFF",
-          18.475291269322064
-        ]
-      ],
-      "home": true
-    },
-    "R11": {
-      "events": {
-        "EXECUTION_START": 1,
-        "WAIT_START": 1,
-        "WAIT_END": 1,
-        "EXECUTION_END": 1
-      },
-      "transitions": [],
-      "home": true
-    },
-    "R21": {
-      "events": {
-        "EXECUTION_START": 1,
-        "WAIT_START": 1,
-        "WAIT_END": 1,
-        "EXECUTION_END": 1
-      },
-      "transitions": [],
-      "home": true
-    },
-    "R22": {
-      "events": {
-        "EXECUTION_START": 1,
-        "WAIT_START": 1,
-        "WAIT_END": 1,
-        "EXECUTION_END": 1
-      },
-      "transitions": [],
-      "home": true
-    }
-  },
-  "report": {
-    "passed": true,
-    "checks": [
-      {
-        "pair": [
-          "R12",
-          "R11"
-        ],
-        "count": 761,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R12",
-          "R21"
-        ],
-        "count": 761,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R12",
-          "R22"
-        ],
-        "count": 761,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R11",
-          "R21"
-        ],
-        "count": 761,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R11",
-          "R22"
-        ],
-        "count": 761,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R21",
-          "R22"
-        ],
-        "count": 761,
-        "minimum_m": 0.05
-      }
-    ],
-    "makespan_s": 36.95058253864413
-  },
-  "controller_certified": false,
-  "process_qualified": false
+  "planning_calls": 24,
+  "makespan_s": 50.93379812380014,
+  "wall_s": 1552.9853651999729,
+  "clock_samples": 1135,
+  "peer_pairs": 6,
+  "max_sample_error_mm": 0.0036066684321640246,
+  "controller_certified": false
 }

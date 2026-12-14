@@ -5,14 +5,14 @@
 | 入口 | 对应验证范围 |
 |---|---|
 | [工程师主分支](https://github.com/zzRakanzz/robot/tree/main) | 已交接的 0.1.12rc1，保留已有工程师联调基准 |
-| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev13。用于新工站独立求解、断点续算和联合核验 |
+| [开发分支](https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock) | 0.1.13.dev14。用于新工站独立求解、断点续算和联合核验 |
 | [历史整车对照](https://github.com/zzRakanzz/robot/tree/56c090a58188ad3f544066b384331781be08f51e) | dev11 的 394.634 秒来自 164 条已有路线的仿真续算 |
 
 请在测试报告中注明代码版本、工站、胶路范围及是否复用了已有结果。主分支仍为工程师联调基线。开发分支更新不改变已交接的 EXE 或内嵌 Python 环境。请把原始 CAD、位姿、工艺程序与控制器资料留在团队的受控目录。
 
 ### 首次求解与恢复
 
-解压同版源码包，在宿主软件实际使用的 Python 环境安装 wheel 和几何、导出、求解依赖。用 `python -c "import glueplan;print(glueplan.__version__,glueplan.__file__)"` 确认使用 0.1.13.dev13。以下命令在源码根目录执行。示例假设车身纵向中面为世界坐标 Y=0 m。
+解压同版源码包，在宿主软件实际使用的 Python 环境安装 wheel 和几何、导出、求解依赖。用 `python -c "import glueplan;print(glueplan.__version__,glueplan.__file__)"` 确认使用 0.1.13.dev14。以下命令在源码根目录执行。示例假设车身纵向中面为世界坐标 Y=0 m。
 
 ```powershell
 python examples/solve_station.py station.zip results/run01 --extract-to inputs/car01 --fleet --calls 550 --plane-y 0 --export exports/run01
@@ -22,6 +22,19 @@ python examples/solve_station.py inputs/car01 results/run01 --fleet --resume --c
 第二行仅在原进程退出并且需要恢复时执行。保留整个结果目录和原始工站目录。550 为累计调用预算，预算耗尽后可增加。每轮成功保存时，宿主软件从标准输出读取 fleet_coverage 消息，使用 completed 和 total 展示连通进度。只有 fleet_result 消息中 all_active_complete 为真才接收全工站导出。指定 --tasks 时，complete 只对应所选范围，恢复时需重复原任务列表。进程退出码 0、目录导入成功或本轮尚无完整连接均不表示全批通过。
 
 每个任务只允许一个进程写入。工站、导轨或胶路变化时使用新的输入目录与空结果目录。若需要验证无历史路线的求解能力，请保留输入包摘要、冷启动日志与所用版本，并关闭运动模板。上面的 --fleet 命令已关闭运动模板。
+
+### 进度、终态与导出
+
+当初始路线为零且已产生沿胶候选时，保留非零的 entry_budget 和 max_trials 才能从待机位置恢复。若直接调用 Python，请显式传入 entry_budget=12000，按工站登记值传入 reflection_plane_y_m，并使用 use_motion_shapes=False 关闭历史模板。该预算用于搜索入口，消耗量受几何难度影响。
+
+| 消息或字段 | 宿主软件应显示的内容 |
+|---|---|
+| fleet_coverage | 本轮初始候选数 completed / total |
+| fleet_recovered | 当前已插入的合计数 completed / total、本次执行臂 robot_id、新增胶路 recovered_task_ids、剩余胶路 pending_task_ids |
+| fleet_result | connected 为补路前贯通数，verified 为最后通过核验的数量。pending_task_ids 为 null 时不能推断已全部覆盖 |
+| no_connected_chain | 尚无可导出路线。保留检查点，增加累计调用预算后续算 |
+
+按 seam_id 区分胶路。穿插加工时，A 关胶后可能先加工 B，再完成 A 的退出。DISPENSE_OFF 记录关胶，TASK_COMPLETE 记录所属任务最终退出或完成的时刻。NOZZLE_SELECT 均发生在关胶状态。不要按完成顺序还原开胶顺序。
 
 ## 2　换车型、机器人或导轨
 
