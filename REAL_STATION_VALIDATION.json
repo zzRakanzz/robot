@@ -1,51 +1,101 @@
 {
-  "version": "0.1.13.dev12",
-  "scope": "Fixed 132-task simulation, last scheduling stages on retained geometry",
-  "cold_start": false,
-  "controller_certified": false,
-  "requested": 132,
-  "verified": 132,
+  "version": "0.1.13.dev13",
+  "scope": "source snapshot, identical algorithm files, version string changed for build",
+  "requested": 1,
+  "verified": 1,
+  "active_robots": 1,
+  "waiting_robots": 3,
+  "empty_results": true,
+  "use_motion_shapes": false,
+  "planning_calls": 6,
+  "changed": [
+    "generate_remaining_process_modes.py",
+    "source_manifest.json"
+  ],
+  "events": {
+    "R12": {
+      "events": {
+        "EXECUTION_START": 1,
+        "MOTION_START": 3,
+        "AIR_MOVE_START": 2,
+        "PATH_SAMPLE": 73,
+        "AIR_MOVE_END": 2,
+        "MOTION_END": 3,
+        "DISPENSE_ON": 1,
+        "DISPENSE_START": 1,
+        "DISPENSE_END": 1,
+        "DISPENSE_OFF": 1,
+        "TASK_COMPLETE": 1,
+        "EXECUTION_END": 1
+      },
+      "transitions": [
+        [
+          "DISPENSE_ON",
+          17.807414192816932
+        ],
+        [
+          "DISPENSE_START",
+          17.807414192816932
+        ],
+        [
+          "DISPENSE_END",
+          18.475291269322064
+        ],
+        [
+          "DISPENSE_OFF",
+          18.475291269322064
+        ]
+      ],
+      "home": true
+    },
+    "R11": {
+      "events": {
+        "EXECUTION_START": 1,
+        "WAIT_START": 1,
+        "WAIT_END": 1,
+        "EXECUTION_END": 1
+      },
+      "transitions": [],
+      "home": true
+    },
+    "R21": {
+      "events": {
+        "EXECUTION_START": 1,
+        "WAIT_START": 1,
+        "WAIT_END": 1,
+        "EXECUTION_END": 1
+      },
+      "transitions": [],
+      "home": true
+    },
+    "R22": {
+      "events": {
+        "EXECUTION_START": 1,
+        "WAIT_START": 1,
+        "WAIT_END": 1,
+        "EXECUTION_END": 1
+      },
+      "transitions": [],
+      "home": true
+    }
+  },
   "report": {
     "passed": true,
     "checks": [
       {
         "pair": [
-          "R11",
+          "R12",
+          "R11"
+        ],
+        "count": 761,
+        "minimum_m": 0.05
+      },
+      {
+        "pair": [
+          "R12",
           "R21"
         ],
-        "count": 13687,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R11",
-          "R12"
-        ],
-        "count": 12311,
-        "minimum_m": 0.042818872279825615
-      },
-      {
-        "pair": [
-          "R11",
-          "R22"
-        ],
-        "count": 14441,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R21",
-          "R12"
-        ],
-        "count": 13687,
-        "minimum_m": 0.05
-      },
-      {
-        "pair": [
-          "R21",
-          "R22"
-        ],
-        "count": 14441,
+        "count": 761,
         "minimum_m": 0.05
       },
       {
@@ -53,13 +103,36 @@
           "R12",
           "R22"
         ],
-        "count": 14441,
+        "count": 761,
+        "minimum_m": 0.05
+      },
+      {
+        "pair": [
+          "R11",
+          "R21"
+        ],
+        "count": 761,
+        "minimum_m": 0.05
+      },
+      {
+        "pair": [
+          "R11",
+          "R22"
+        ],
+        "count": 761,
+        "minimum_m": 0.05
+      },
+      {
+        "pair": [
+          "R21",
+          "R22"
+        ],
+        "count": 761,
         "minimum_m": 0.05
       }
     ],
-    "makespan_s": 373.21582780590927
+    "makespan_s": 36.95058253864413
   },
-  "together_s": 0.429255625,
-  "network_calls": 97,
-  "matches_source": true
+  "controller_certified": false,
+  "process_qualified": false
 }

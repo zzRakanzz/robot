@@ -1,9 +1,10 @@
 {
-  "version": "0.1.13.dev12",
-  "installed_tests_passed": 974,
-  "package_sources_equal": true,
-  "sha256": {
-    "glueplan_sdk-0.1.13.dev12-py3-none-any.whl": "50a9f008a548ec104f7e4e3a5bd1bff9435c70c6b55eda344645128c6bb87466",
-    "glueplan_sdk-0.1.13.dev12-source.zip": "2fe7bc0ad8de0c5b30d2bdd442fbe75268f183b84557b49285afdd2683ab3134"
+  "version": "0.1.13.dev13",
+  "installed_unit_tests": 1007,
+  "package_files_compared": 247,
+  "wheel_source_match": true,
+  "hashes": {
+    "glueplan_sdk-0.1.13.dev13-py3-none-any.whl": "9c1a32e366a3e8051b82cb61d186ed2e04aaf061c687a0dba70e6ba99137fd31",
+    "glueplan_sdk-0.1.13.dev13-source.zip": "61fa2637ce0b77b727f5c1e5dc74156a17260846911347a5ddc909ee63991193"
   }
 }

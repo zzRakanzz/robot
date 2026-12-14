@@ -1,8 +1,56 @@
 {
-  "version": "0.1.13.dev12",
-  "scope": "same 132 tasks, same task order, fixed paths",
-  "initial_launch_s": 511.33032263117553,
-  "before_tail_release_s": 389.6013833614648,
-  "after_tail_release_s": 373.21582780590927,
-  "full_cold_164": "in progress; no full cold result claimed"
+  "scope": "Earlier development snapshots, first 60 calls, connected routes before joint verification",
+  "common_repair_queries": 41019,
+  "groups": {
+    "baseline": {
+      "final": {
+        "group": "baseline",
+        "step": 60,
+        "queries": 42432,
+        "connected": 20,
+        "targets": 28,
+        "along": 34,
+        "entry_exit": 26
+      },
+      "at_budget": 20,
+      "mean_connected": 10.08561885955289,
+      "changed_from_baseline": []
+    },
+    "adaptive": {
+      "final": {
+        "group": "adaptive",
+        "step": 60,
+        "queries": 41733,
+        "connected": 22,
+        "targets": 33,
+        "along": 38,
+        "entry_exit": 22
+      },
+      "at_budget": 22,
+      "mean_connected": 10.49460006338526,
+      "changed_from_baseline": [
+        "paper_cooperative_runtime.py",
+        "source_manifest.json"
+      ]
+    },
+    "probe": {
+      "final": {
+        "group": "probe",
+        "step": 60,
+        "queries": 41019,
+        "connected": 22,
+        "targets": 33,
+        "along": 37,
+        "entry_exit": 23
+      },
+      "at_budget": 22,
+      "mean_connected": 10.459055559618713,
+      "changed_from_baseline": [
+        "paper_cooperative_runtime.py",
+        "aperture_pivot.py",
+        "source_manifest.json"
+      ]
+    }
+  },
+  "full_cold_164": "in progress"
 }
