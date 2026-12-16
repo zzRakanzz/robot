@@ -1,14 +1,14 @@
-# 从本轮可行轨迹恢复受阻入口
+# 自动选择关胶入口、腕姿与多机出发时刻
 
 本目录用于开发测试。工程接入请按[交接说明](../ENGINEER_HANDOFF.md)选择版本。根目录的安装包保持不变。
 
-## 安装 0.1.13.dev48
+## 安装 0.1.13.dev49
 
-将 [dev45 源码](../glueplan_sdk-0.1.13.dev45-source.zip) 解压至空目录，把[合并补丁](dev48-recovery.patch)放在上一级。在新的 Python 环境中进入包含 pyproject.toml 的目录。无须安装历史补丁。
+将 [dev45 源码](../glueplan_sdk-0.1.13.dev45-source.zip) 解压至空目录，把[合并补丁](dev49-recovery.patch)放在上一级。在新的 Python 环境中进入包含 pyproject.toml 的目录。无须安装历史补丁。
 
 ```powershell
-git -c core.autocrlf=false apply --check ../dev48-recovery.patch
-git -c core.autocrlf=false apply ../dev48-recovery.patch
+git -c core.autocrlf=false apply --check ../dev49-recovery.patch
+git -c core.autocrlf=false apply ../dev49-recovery.patch
 python -m pip install ".[geometry,solver,export]"
 python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 ```
@@ -16,40 +16,39 @@ python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 | 文件 | SHA-256 |
 |---|---|
 | 基础源码包 | `86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84` |
-| 合并补丁 | `62818beda5cfd8b617d3a92df2e459890ab59cb48ef58f5a8be4c9b55ec63ef7` |
+| 合并补丁 | `9972283f29f10fa16414e6aefe19204c833f8128daf9b0cde820e416a70e43d0` |
 
-本次在原始压缩包上应用补丁后，528 个文件与安装测试所用源码逐一一致。安装环境通过 1,433 项运行测试和 43 项训练相关测试。
+本次在原始压缩包上应用补丁后，531 个文件与安装测试所用源码逐一一致。安装环境通过 1,445 项运行测试和 43 项训练相关测试。
 
-## 求解与续算
+## 空目录启动
 
-沿用工站的 `--fleet` 入口。车身中面按实际坐标传入 `--plane-y`，单位为米。一次独立实验从空结果目录开始。续算仅沿用同一输入和求解器创建的检查点，保留尚未尝试的队列和已用预算。
+以车身中面为 Y=0 的工站为例，长度单位为米。将 station.zip 换成实际的工站文件路径。独立求解需要新的解包目录和空结果目录。中断恢复使用同一输入、同一版本、同一求解参数和该次运行的目录。
 
-1. 常规入口搜索受阻后，从当前批次关胶运动中提取邻近姿态。对符合分配约束的机械臂和喷口，沿原始工艺点顺序重新求取连续轨迹。每当一条胶路接入，新的关胶运动也可为下一轮提供入口。
-2. 若已有沿胶解而连接仍受阻，且有剩余搜索预算，分开调整导轨、肩肘和腕部在连接段上的运动进度。该步骤改变进退场的关节运动，保留沿胶段。
-3. 只有通过静态检查和机间时序检查的结果才能加入共同时间表。未解决项继续列在待处理清单。算法对每条胶路使用相同规则，未指定某一胶路的喷口或姿态。
+```powershell
+python examples/solve_station.py station.zip results --extract-to station --fleet --online-connection-rank --continue-on-plateau --plane-y 0 --export delivery
+```
 
-## 组件复测边界
+## 新增的处理步骤
 
-在一份固定的 122 条短行程时间表上，选取此前脚本已找到可行解的 3 条作为回归样本，仅给出目标胶路及原工站条件。直接从补充搜索阶段开始，11 次尝试后接入 3 条。四机七轴序列与研究脚本相同。125 条的末机完工时间为 213.806 秒，六组机对按所有指令节点和不超过 25 ms 的步长复核。此次接入均来自局部延续，未触发分组进度搜索。
+1. 从本轮未分配的沿胶轨迹中筛选满足执行臂、导轨和工艺限制的候选。以喷口空间距离和七轴运动时间下界寻找邻近的关胶姿态，重复的连接只检查一次。对符合轴线条件的腕部，还会比较整段等效转角。每个沿胶节点都要保持喷口位姿。
+2. 对每条任务优先保留第一条通过单机检查的完整进退场方案。按接入位置从后向前插入，避免改变前面记录的接入点。相邻路线的加工顺序保持不变。
+3. 以末机完工时间最短为目标，在 0.5 s 的出发间隔上调整待机等待。发现冲突后，从候选中排除对应运动对的相对启动时刻。最终按至多 25 ms 的间隔检查所有机器人对，机间阈值 7 mm。
+4. 共同时间表通过后，整组任务写入续算点。摘要中的 `wrist_recovered_tasks` 包括改变入口而沿用原腕姿的任务。未排入批次的任务继续按原流程搜索。预算耗尽只表示本轮没有找到合格解。
 
-这组实验检验了代码移植的一致性。整车从空目录重算、不同车型和真机上的效果需分别报告。历史脚本和分组进度的对照结果见[原研究记录](https://github.com/zzRakanzz/robot/tree/5f9c5daa044905b335f8c77fefdc43de5e826092/research)。本目录不包含工站模型、胶路或结果文件。
+入口位于 `src/glueplan/station_fleet.py`。关节等效、入口排序和时序调整见 `src/glueplan/wrist_reservation.py`，进度保存和续算见 `src/glueplan/fleet_repair.py`。
 
-## 等效腕姿、空间入口与多机时间修复
+```powershell
+python -m unittest discover -s tests -p test_wrist_reservation.py
+python -m unittest discover -s tests -p test_stroke_batch.py
+```
 
-研究模块 [wrist_reservation.py](wrist_reservation.py) 在上述 SDK 环境内显式调用，保留同一工站实例中的位姿、净距与时间回调。根目录 wheel 和默认命令均保持原行为。模块依赖已登记的单轨六轴机器人、三维工站和本轮求解产生的关胶运动，函数不读历史路线文件。
-
-把模块与 [测试](test_wrist_reservation.py) 放在同一目录，在该目录执行 `python -B -m unittest test_wrist_reservation`。七项测试覆盖姿态等价、非共点腕、整段转角范围、执行臂限制、两次粗采样之间的冲突、求解预算耗尽和无干涉并行。
-
-### 函数与调用条件
-
-- `branches(line, arm)` 的 line 是 N×7 数组，依次为导轨米数、六关节弧度。枚举末三轴整段一致的周期角和球腕等效表示，逐节点比对工具变换矩阵。仍需使用当前车身和完整臂体重新核验。
-- `candidates(fleet, sources, arms, allowed, speeds)` 在七轴运动时间下界最小的入口中筛选。用同一组参数调用 `spatial_candidates`，根据虚拟末端空间距离、关节插值中途相对直线的偏移和转移时间寻找替代入口。空间排序按米计，采用距离加三倍偏移及 0.08 m/s 乘以时间下界，分数只确定尝试顺序。该组系数用于本次试验。
-- `fleet` 是按机器人编号映射的路径，包含 `time_s`、`q7`、`events`。`sources` 为任务记录列表，包含 `task`、`robot`、`tool` 和 `process`。process 含 `q7` 以及进度从 0 至 1 的 `source_u`。`arms` 以 (机器人, 喷口) 为键，`allowed` 将任务映射到允许的执行臂，`speeds` 依次给出 E1 与六关节的正速度上限。
-- 每项候选中的 `anchor` 是关胶姿态，`index` 是沿胶序列中的接入节点。先在当前路径中重新定位关胶姿态，调用 SDK 的 `recover_trip`，传入目标曲线、选中喷口及真实净距与速度检查函数。只对静态合格的完整进退场进行试排。调时只能在速度约束内调整空程，沿胶段保持完整。
-- `reschedule(paths, pose, distance, horizon_s=300, max_rounds=950)` 接收插入后的候选路径，所有机器人均须回到各自待机位，原点无任务标签的等待必须允许调整。pose(robot, q7) 返回完整装配姿态，distance(pose1, pose2) 返回机间净距下界（米）。同臂出发顺序保持不变。0.5 秒起步格点以末机完工时间为第一目标，遇到冲突只排除涉及运动段的相对时差。全部指令节点和间隔不超过 25 ms 的共同时间复核通过后返回 `paths`、`report`、`starts`（格点编号）、`step`（秒）、`rounds` 和 `offset_cuts`。若未找到通过方案则返回 None，保留上一份已验时间表。
-
-### 局部对照
+## 实验依据
 
 同一车身每臂 2.8 m 行程，从已有 126 条时间表和 28 条沿胶候选出发。按轴时间和空间入口两种方法分别生成 267、112 个连接候选，前者复核 267 个，后者在每条首次静态通过后停止，首轮复核 106 个。两组各有两条静态通过，共同一条。固定相同 128 条任务，等效腕姿两种顺序均为 219.806 s，改换入口并重新安排顺序后为 217.306 s。合并两组可行任务后，129 条计划为 217.806 s。数据来自同一工站的分支实验。独立求解请按上述流程使用新的结果目录。
 
-仓库仅保留通用研究代码与测试，工站资产和轨迹在本地管理。
+以上数据来自[此前分别测试入口与时序的研究](https://github.com/zzRakanzz/robot/tree/a03edc478d67ae3a3fc0adeb5df70fb52087c614/research)。开发版的整车独立启动、局部恢复及真机结果分别统计。仓库中只维护通用算法和测试，工站资产和加工轨迹在本地保存。
+## 自动接入复测
+
+在相同 126 条起始路线与 28 条沿胶候选上，dev49 的多机恢复函数完成 106 次空间入口、242 次关节时间入口尝试。程序自主接入 3 条，在 337 轮排程中排除 1,351 个相对出发时刻。与分步求解相比，最终任务集合相同，129 条的仿真节拍从 217.806 s 降至 216.806 s。六对机器人最小采样净距 12.648 mm。三个通过方案均沿用了原沿胶腕姿，新增覆盖来自入口选择与联合调时。
+
+该测试在首次批量接入后结束，剩余 35 条待处理。两台同时开胶 37.995 s，三台和四台同时开胶均为 0 s。此处计算的是开胶区间重叠。该实验未从空目录开始。

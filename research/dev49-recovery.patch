@@ -1,12 +1,18 @@
-GluePlan 0.1.13.dev48 research candidate | current-run entry and grouped motion search
+GluePlan 0.1.13.dev49 research candidate | automatic wrist recovery and joint clock repair
 Base archive: glueplan_sdk-0.1.13.dev45-source.zip
 Base SHA-256: 86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84
 
 diff --git a/CHANGELOG.md b/CHANGELOG.md
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,4 +1,20 @@
+@@ -1,4 +1,26 @@
  # GluePlan SDK 变更记录
++
++## 0.1.13.dev49（研究候选）
++
++- 在多机恢复阶段自动比较沿胶段的不同入口和等效腕姿。保留关节限制、最小间隙和执行臂限制，按接入点逆序插入。
++- 重新安排待机等待，并在所有机器人对完成复核后写入同一个续算点。
++- 新增 12 项测试，包含限制条件、冲突、任务归属和断点续算。测试环境加入 OR-Tools。
 +
 +## 0.1.13.dev48（研究候选）
 +
@@ -29,9 +35,23 @@ diff --git a/CHANGELOG.md b/CHANGELOG.md
 diff --git a/README.md b/README.md
 --- a/README.md
 +++ b/README.md
-@@ -1,4 +1,19 @@
+@@ -1,4 +1,33 @@
 -# GluePlan SDK 0.1.13.dev45
-+# GluePlan SDK 0.1.13.dev48
++# GluePlan SDK 0.1.13.dev49
++
++## 已有沿胶轨迹时的自动接入
++
++安装研究版时使用 `python -m pip install ".[geometry,solver,export]"`。解压工站后，以下命令在新的结果目录中启动独立求解（示例车身中面为 Y=0，长度单位为米）。
++
++```sh
++python examples/solve_station.py station.zip results --extract-to station --fleet --online-connection-rank --continue-on-plateau --plane-y 0 --export delivery
++```
++
++在多机恢复阶段，程序从本轮沿胶候选中挑选未分配任务，依次按喷口空间位置和各轴运动时间选择关胶接入点。若机械臂腕部结构允许，程序还会比较保持同一喷口位姿的其他关节角组合。机械臂归属、导轨行程和关节范围沿用输入工站的定义。程序对候选的进场、涂胶和退场重新计算间隙和运动时间。
++
++候选接入后，CP-SAT 只调整待机位置的非工艺等待。发生冲突时，排除该对运动的相对启动时间，再检查所有机械臂组合。通过后，整批接入结果写入同一个续算点，摘要中的 `wrist_recovered_tasks` 列出新增任务。共同时间表未通过时，这些任务继续参与后续求解。该字段包含沿用原腕姿、更换入口的任务。
++
++## 其余接入方法
 +
 +常规恢复结束后，若还有未接入的胶路，`--fleet` 会在原有的执行臂和导轨限制内继续尝试两类连接。
 +
@@ -58,10 +78,19 @@ diff --git a/pyproject.toml b/pyproject.toml
  [project]
  name = "glueplan-sdk"
 -version = "0.1.13.dev45"
-+version = "0.1.13.dev48"
++version = "0.1.13.dev49"
  description = "Input-driven reachability-first allocation and cooperative trajectory planning SDK"
  readme = "README.md"
  requires-python = ">=3.11"
+@@ -14,7 +14,7 @@
+ geometry = ["numpy>=1.26,<3", "scipy>=1.11,<2", "python-fcl>=0.7,<0.8"]
+ export = ["pyarrow>=15"]
+ solver = ["ortools>=9.10,<10"]
+-test = ["pytest>=8", "build>=1", "numpy>=1.26,<3", "scipy>=1.11,<2"]
++test = ["pytest>=8", "build>=1", "ortools>=9.10,<10", "numpy>=1.26,<3", "scipy>=1.11,<2"]
+ training = ["torch>=2.2,<3", "numpy>=1.26,<3"]
+ 
+ [project.scripts]
 diff --git a/src/glueplan/__init__.py b/src/glueplan/__init__.py
 --- a/src/glueplan/__init__.py
 +++ b/src/glueplan/__init__.py
@@ -70,7 +99,7 @@ diff --git a/src/glueplan/__init__.py b/src/glueplan/__init__.py
  from .slack_overlap import propose_slack_overlap_seeds,propose_joint_phase_seeds,propose_shared_wait_seeds
  
 -__version__ = "0.1.13.dev45"
-+__version__ = "0.1.13.dev48"
++__version__ = "0.1.13.dev49"
  __all__ = ["Planner", "StationInput", "InputError", "BackendError", "BackendTimeout",
             "import_station", "validate", "allocate", "plan", "verify", "export",
             "optimize_air_path", "verification_sample_indices", "remap_air_wait_nodes", "shortest_retained_air_path", "GeometryCallbackError",
@@ -109,11 +138,11 @@ diff --git a/src/glueplan/_engine/source_manifest.json b/src/glueplan/_engine/so
    "actual_station_assets_included": false,
    "cached_execution_results_included": false,
 -  "sdk_algorithm_version": "0.1.13.dev45",
-+  "sdk_algorithm_version": "0.1.13.dev48",
++  "sdk_algorithm_version": "0.1.13.dev49",
    "sdk_changed_modules": [
      "current_verified_playback.py",
      "paper_closed_loop_shared.py",
-@@ -730,7 +730,11 @@
+@@ -730,7 +730,12 @@
      "temporal_reservation_policy.py",
      "curve_mode_planner.py",
      "worker.py",
@@ -122,22 +151,24 @@ diff --git a/src/glueplan/_engine/source_manifest.json b/src/glueplan/_engine/so
 +    "aperture_pivot.py",
 +    "entry_recovery.py",
 +    "fleet_repair.py",
-+    "station_fleet.py"
++    "station_fleet.py",
++    "wrist_reservation.py"
    ],
    "sdk_new_modules": [
      "sdk_timing_seed.py",
-@@ -765,8 +769,9 @@
+@@ -765,8 +770,10 @@
      "sdk_split_windows.py",
      "aperture_pivot.py",
      "sdk_reservation_windows.py",
 -    "surface_guided_entry.py"
 +    "surface_guided_entry.py",
-+    "entry_recovery.py"
++    "entry_recovery.py",
++    "wrist_reservation.py"
    ],
 -  "sdk_version": "0.1.13.dev45",
 -  "revision": "joint_wait_retiming_from_native_export"
-+  "sdk_version": "0.1.13.dev48",
-+  "revision": "residual_entry_recovery"
++  "sdk_version": "0.1.13.dev49",
++  "revision": "wrist_entry_reservation"
  }
 diff --git a/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py b/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
 --- a/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
@@ -644,16 +675,27 @@ diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
          if tested>=limit:break
          r=proposal['robot']
          trip=proposal['trip']
-@@ -819,6 +923,8 @@
+@@ -772,7 +876,8 @@
+                     on_accept=None, max_connections=4, process_modes=(), entry_budget=0,
+                     reflection_plane_y_m=None, opening_search=None, geometry=None, search_state=None,
+                     trace_history=None, on_trace_finish=None, projection_paths=None, axis_speeds=None,
+-                    qualified_air_duration=None, entry_solver=None, deferred=None, allowed_owners=None):
++                    qualified_air_duration=None, entry_solver=None, deferred=None, allowed_owners=None,
++                    stroke_repair=None):
+     """Repair uncovered tasks in a current-run fleet, reranking after each success.
+ 
+     The initial fleet must already be qualified. Callbacks for clearance and
+@@ -819,6 +924,9 @@
          return (*key,'local') if v.get('local_turn') else key
      projected=[]
      longer_links={}
 +    from copy import deepcopy
++    stroke_done=bool((search_state or {}).get('stroke_done'))
 +    residual=deepcopy((search_state or {}).get('residual'))
      cursor=(search_state or {}).get('projection_cursor',0)
      if search_state is not None and not cursor:
          if deferred is not None:
-@@ -868,7 +974,7 @@
+@@ -868,7 +976,7 @@
                             duration=duration_for,limit=max_trials,progress=on_attempt,
                             completed=trace_history,on_finish=on_trace_finish,allowed_owners=allowed_owners,
                             connect_to=lambda k,r:current[r] if original_tasks and k in pending else None)
@@ -662,7 +704,7 @@ diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
          missing={k:v for k,v in curves.items() if k not in original_tasks}
          # Finish inexpensive probes first. Keep the failed endpoint indices
          # tied to the original launch, even if another option later succeeds.
-@@ -917,6 +1023,8 @@
+@@ -917,6 +1025,8 @@
                      remote_traces.append(dict(hints[0],mode_id=item['mode_id']))
                  if 'anchor_q' in item and not item.get('endpoint_retry') and trial['stage']=='endpoint':
                      frontier['queue'].append(dict(item,endpoint_retry=True))
@@ -671,7 +713,7 @@ diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
                  if 'probe_index' in item:
                      if trial['stage']=='endpoint':retries.append(item['probe_index'])
                      if trial['stage']=='blocked':blocked.append(item['probe_index'])
-@@ -947,7 +1055,8 @@
+@@ -947,7 +1057,8 @@
              if item.get('endpoint_retry'):method='endpoint_continuation'
              if item.get('blocked_retry'):method='approach_continuation'
              if 'anchor_q' in item:
@@ -681,25 +723,54 @@ diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
              row=dict(stage='accepted',method=method,task=task,robot=r,tool=t,
                       mode_id=item['mode_id'],anchor=trial['anchor'],samples=trial['samples'],
                       advance_s=review['advance_s'])
-@@ -972,7 +1081,7 @@
+@@ -972,7 +1083,8 @@
          if not on_accept:
              return
          from copy import deepcopy
 -        state=dict(entry_left=entry_left,searched=sorted(searched),
 +        state=dict(entry_left=entry_left,searched=sorted(searched),residual=residual,
++                   stroke_done=stroke_done,
                     deferred=list(deferred.values()) if deferred else [],
                     entries=[(k,v) for k,v in entries.items() if k[0] in pending],
                     branched=sorted(k for k in branched if k[0] in pending),
-@@ -984,7 +1093,7 @@
+@@ -984,7 +1096,35 @@
                     opening_available=opening_search is not None)
          on_accept(deepcopy(dict(paths=current,pending=sorted(pending),
                                  accepted=row,attempts=log,report=report,search_state=state)))
 -    while pending:
++    # The initial projection just produced reference strokes. Try changing
++    # their entry and clock before starting the per-robot connection loops.
++    if (stroke_repair is not None and not stroke_done and pending and max_trials
++            and allowed_owners is not None and axis_speeds is not None):
++        hints = [dict(task=m['task_id'], robot=m['robot_id'], tool=m['tool_symbol'],
++                      process=m['process']) for m in process_modes
++                 if m['task_id'] in pending and m['body_self_verified'] and m['current_numeric_pass']]
++        batch = stroke_repair(current, pending, [*projected, *hints])
++        stroke_done = True
++        if batch:
++            outcome, selected = batch['schedule'], batch['selected']
++            if outcome is None:
++                for k, (item, trip) in selected.items():
++                    if deferred is not None:
++                        remember_conflict(item['robot'], trip)
++                    if on_attempt:
++                        on_attempt(dict(item, stage='clock_unresolved'))
++            else:
++                current, report = outcome['paths'], outcome['report']
++                for k, (item, trip) in selected.items():
++                    del pending[k]
++                    row = dict(item, stage='accepted', method='wrist_reservation',
++                               group_tasks=list(selected), rounds=outcome['rounds'],
++                               offset_cuts=outcome['offset_cuts'])
++                    log.append(row)
++                    if on_attempt:
++                        on_attempt(row.copy())
++                checkpoint(row)
 +    while pending and residual is None:
          pools = local_entry_pools(current,pending,arms,axis_speeds,max_trials,allowed_owners=allowed_owners)
          for item in projected:
              if item['task'] in pools and allowed(item['task'],item['robot']):
-@@ -1536,6 +1645,32 @@
+@@ -1536,6 +1676,32 @@
                  break
              projected.extend(extra)
              searched.difference_update(m['robot'] for m in extra)
@@ -740,7 +811,7 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
      from .base_windows import base_windows
      initial_pairs=base_windows(launch['paths'],physical,geo.geometry)
 -    mode_digest=_digest([hints,partials,'air_anchor_v7',rail,joints.tolist(),request['max_trials']])
-+    mode_digest=_digest([hints,partials,'air_anchor_v10',rail,joints.tolist(),request['max_trials']])
++    mode_digest=_digest([hints,partials,'air_anchor_v11',rail,joints.tolist(),request['max_trials']])
      search_state=start.get('search_state') if start.get('mode_digest')==mode_digest else None
      if start is not launch:
          progress(dict(stage='fleet_restored',pending_task_ids=start['pending'],
@@ -753,7 +824,7 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
          trace_key=_digest([key,mode_digest,request['max_trials'],plane])
          trace_history,on_trace_finish=_trace_history(out/'trace_history.json',trace_key)
          if trace_history:
-@@ -495,6 +495,31 @@
+@@ -495,9 +495,40 @@
                            [sha256(Path(__file__).with_name(name+'.py').read_bytes()).hexdigest()
                             for name in ('joint_entry','opposite_entry','frontiers','opening_sweep')]])
          entry_solver=_resume_entries(out/'entry_groups.json',entry_key,joint_entry,event)
@@ -782,10 +853,29 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
 +                              attempts=rows,accepted=rows[-1])
 +                accepted(snapshot)
 +                start=snapshot
++    from .wrist_reservation import recover_strokes
++    def stroke_repair(paths, pending, sources):
++        return recover_strokes(paths, pending, sources, arms, allowed, np.r_[rail,joints],
++            clearance, duration, air_speed=air, speed_ok=speed_ok, limit=request['max_trials'],
++            pose=lambda r,q:geo.geometry.pose(physical[r],q),
++            distance=lambda a,b:geo.geometry.pair_clearance(a,b).distance_m, notify=event)
      deferred={}
      fleet=recover_missing(start['paths'],curves,arms,clearance,duration,pose,distance,
-         entry_solver=entry_solver,deferred=deferred,allowed_owners=allowed,
-@@ -616,7 +641,7 @@
+-        entry_solver=entry_solver,deferred=deferred,allowed_owners=allowed,
++        entry_solver=entry_solver,deferred=deferred,allowed_owners=allowed,stroke_repair=stroke_repair,
+         qualified_air_duration=air_duration(arms,rail,joints,air,speed_ok),
+         opening_search=search_openings if plane is not None and request.get('entry_budget',0) else None,
+         process_modes=hints,entry_budget=request.get('entry_budget',0),geometry=geo,
+@@ -509,6 +540,8 @@
+         trace_history=trace_history,on_trace_finish=on_trace_finish,projection_paths=launch['paths'])
+     finish_phase('recovery')
+     fleet['attempts']=start.get('attempts',[])+fleet['attempts']
++    summary['wrist_recovered_tasks']=[v['task'] for v in fleet['attempts']
++        if v.get('stage')=='accepted' and v.get('method')=='wrist_reservation']
+     fleet['launch_owners']={e['task']:r for r,p in launch['paths'].items()
+                             for e in p['events'] if e['phase']=='glue'}
+     summary['human_turn_forwards']=fleet.get('human_turn_forwards',0)
+@@ -616,7 +649,7 @@
          progress(dict(stage='fleet_recovery',message='按调整后的共同时间表复核进退场连接'))
          fleet=retry_peer_conflicts(fleet,deferred.values(),pose,distance,
              qualified_air_duration=air_duration(arms,rail,joints,air,speed_ok),
@@ -1011,6 +1101,365 @@ new file mode 100644
 +    if not trips:return fleet
 +    return retry_peer_conflicts(fleet,trips,pose,distance,forecast=forecast,limit=limit,
 +                                qualified_air_duration=air_duration,arms=arms)
+diff --git a/src/glueplan/wrist_reservation.py b/src/glueplan/wrist_reservation.py
+new file mode 100644
+--- /dev/null
++++ b/src/glueplan/wrist_reservation.py
+@@ -0,0 +1,354 @@
++"""Wrist branches and clock repair for a registered 6R arm on one prismatic rail.
++
++A branch or connecting hypothesis never implies acceptance. Reuse only
++in-job traces. The solver runs recover_trip with full static and speed checks
++before inserting an excursion. The scheduler only changes idle time at park.
++"""
++import itertools
++import math
++from .window_schedule import _slice, _join
++from .fleet_launch import delayed
++from .fleet_repair import check_peers
++from .insertions import _check_clock
++import numpy as np
++from itertools import product
++from scipy.spatial import cKDTree
++from .opening_modes import dry_indices
++from math import pi,ceil,floor
++from scipy.spatial.transform import Rotation
++
++def branches(line,arm):
++    q=np.asarray(line,float)
++    yield (0,0,0),q
++    if q.shape[1]!=7:return
++    bounds=arm.axis_bounds
++    # Only a spherical wrist with orthogonal consecutive axes has the half-turn symmetry.
++    a,b,c=np.asarray(arm.axes[-3:])
++    p,m,s=np.asarray(arm.pivots[-3:])
++    flip=(abs(a@b)<1e-9 and abs(c@b)<1e-9 and
++          np.linalg.norm(np.cross(m-p,a))+np.linalg.norm(np.cross(m-s,c))<1e-8)
++    for sign in range(2 if flip else 1):
++        v=q.copy()
++        if sign:v[:,5]*=-1
++        if v[:,5].min()<bounds[5,0] or v[:,5].max()>bounds[5,1]:continue
++        def offsets(j):
++            first=ceil(((bounds[j,0]-q[:,j].min())/pi-sign)/2)
++            last=floor(((bounds[j,1]-q[:,j].max())/pi-sign)/2)
++            return [sign+2*k for k in range(first,last+1)]
++        for i,j in product(offsets(4),offsets(6)):
++            if i==j==0:continue
++            x=v.copy()
++            x[:,4]+=pi*i
++            x[:,6]+=pi*j
++            if (x<bounds[:,0]).any() or (x>bounds[:,1]).any():continue
++            if not all(np.allclose(arm.tool(y),arm.tool(z),atol=1e-9,rtol=0) for y,z in zip(q,x)):continue
++            yield (i,sign,j),x
++
++
++def candidates(fleet,sources,arms,allowed,speeds):
++    """Rank whole-stroke wrist alternatives by a lower bound on connection time."""
++    anchors={}
++    for r in fleet:
++        ids=dry_indices(fleet[r])
++        if len(ids):
++            states=np.asarray(fleet[r]['q7'])[ids]
++            anchors[r]=(states,cKDTree(states/speeds))
++    allrows=[]
++    for rec in sources:
++        k,r,t=rec['task'],rec['robot'],rec['tool']
++        if r not in allowed[k] or r not in anchors:continue
++        a=arms[r,t]
++        pr=rec['process']
++        states,tree=anchors[r]
++        for ident,line in branches(pr['q7'],a):
++            D,H=tree.query(line/speeds,p=np.inf,k=list(range(1,min(24,len(states))+1)))
++            picked=[]
++            for u in np.argsort(D,axis=None):
++                j,m=np.unravel_index(u,D.shape)
++                x,y=states[H[j,m]],line[j]
++                if any(np.linalg.norm((x-p)/speeds)<.065 and np.linalg.norm((y-q)/speeds)<.035 for p,q in picked):continue
++                allrows.append(dict(task=k,robot=r,tool=t,index=int(j),offset=ident,dist=float(D[j,m]),anchor=x.tolist(),
++                        process=dict(pr,q7=line.tolist()),rank=len(picked)))
++                picked.append((x,y))
++                if len(picked)>=2:break
++    return sorted(allrows,key=lambda x:x['dist']+.17*x['rank'])
++
++
++def _split(p):
++    first=0.
++    time=p['time_s']
++    for e in p['events']:
++        if e['phase']!='wait' or e.get('task'):continue
++        i,j=time.index(e['start']),time.index(e['end'])
++        if any(tuple(q)!=tuple(p['q7'][0]) for q in p['q7'][i:j+1]):continue
++        if e['start']>first:yield _slice(p,first,e['start'])
++        first=e['end']
++    if first<time[-1]:yield _slice(p,first,time[-1])
++
++
++def reschedule(paths, pose, distance, *, horizon_s, max_rounds, step_s=.5, margin_m=.007):
++    """Minimize last finish over candidate launch offsets for fixed routes.
++
++    The input must have completed each static route check. Untagged waits
++    at the initial park must be discretionary. An exhausted budget returns
++    None. Only return after the final all-pairs check. Times are in seconds.
++    """
++    from ortools.sat.python import cp_model
++    if not (horizon_s>0 and max_rounds>0 and step_s>=.0001 and margin_m>=.007):
++        raise ValueError('Expected positive limits and at least 7 mm clearance')
++    items=[]
++    for key,p in sorted(paths.items()):
++        _check_clock(p)
++        if tuple(p['q7'][0])!=tuple(p['q7'][-1]):
++            raise ValueError('Paths must return to their own park')
++        parts=list(_split(p))
++        if not parts:parts=[p]
++        items.extend((key,part)for part in parts)
++    tick=step_s
++    if not math.isclose(tick*10000, round(tick*10000),abs_tol=1e-9,rel_tol=0.):
++        raise ValueError("Use multiples of 0.1 milliseconds")
++    cap=horizon_s
++    lengths=[p['time_s'][-1] for _,p in items]
++    if max(lengths)>cap:return None
++    # A simultaneous conflict excludes that pair of relative starts only.
++    n=len(items)
++    byrobot={a:[i for i in range(n) if items[i][0]==a]for a in sorted(paths)}
++    cache={}
++    def reconstruct(starts):
++        out={}
++        for rb,indices in byrobot.items():
++            parts=[]; t=0.
++            for i in indices:
++                _,p=items[i]
++                parts.append(delayed(p,starts[i]*tick-t))
++                t=starts[i]*tick+lengths[i]
++            out[rb]=_join(parts)
++        return out
++    from functools import lru_cache
++    @lru_cache(maxsize=None)
++    def test_pair(i,j,delta):
++        a,p=items[i];b,h=items[j]
++        shift=tick*delta
++        lo,hi=max(0.,shift),min(lengths[i],lengths[j]+shift)
++        if hi<lo:return True
++        def group(key,p):
++            if key not in cache:
++                t=p['time_s']
++                q=np.asarray(p['q7'])
++                times=np.arange(0,t[-1],tick/4)
++                cache[key]=[pose(items[key][0],x)for x in np.column_stack([np.interp(times,t,c)for c in q.T])]
++            return cache[key]
++        A=group(i,p);B=group(j,h);gap=4*delta
++        for h in range(max(gap,0),min(len(A),len(B)+gap)):
++            if distance(A[h],B[h-gap])<margin_m:return False
++        return True
++    m=cp_model.CpModel()
++    S=[m.new_int_var(0,int((cap-d)/tick),str(i))for i,d in enumerate(lengths)]
++    end=m.new_int_var(0,math.ceil(cap*10000),'end')
++    for i,d in enumerate(lengths):m.add(S[i]*round(tick*10000)+round(10000*d)<=end)
++    for indices in byrobot.values():
++        for i,j in zip(indices,indices[1:]):m.add(S[j]>=S[i]+math.ceil(lengths[i]/tick))
++    m.minimize(end*(1+n*math.ceil(cap/tick))+sum(S))
++    solver=cp_model.CpSolver()
++    solver.parameters.num_search_workers=1
++    banned=set()
++    for it in range(max_rounds):
++        if solver.solve(m)!=cp_model.OPTIMAL:break
++        starts=[solver.value(v)for v in S]
++        conflicts=[]
++        for i,j in itertools.combinations(range(n),2):
++            if items[i][0]==items[j][0]:continue
++            d=starts[j]-starts[i]
++            if (i,j,d)in banned:raise RuntimeError('cut')
++            if not test_pair(i,j,d):conflicts.append((i,j,d))
++        if not conflicts:
++            paths=reconstruct(starts)
++            report=check_peers(paths,pose,distance,step=.025,margin=margin_m)
++            if report['passed']:
++                return dict(paths=paths,report=report,starts=starts,step=tick,rounds=it+1,offset_cuts=len(banned))
++            at=report['time_s']
++            ix=[next((i for i in byrobot[rb]if starts[i]*tick<=at<=starts[i]*tick+lengths[i]),None) for rb in report['pair']]
++            if None in ix:
++                m.add_forbidden_assignments(S,[starts])
++                continue
++            i,j=sorted(ix)
++            conflicts.append((i,j,starts[j]-starts[i]))
++        for i,j,d in conflicts:
++            m.add(S[j]-S[i]!=d)
++            banned.add((i,j,d))
++    return None
++
++
++def tips(arm,q):
++    # Rotate the mounted point backwards around the six CAD pivots.
++    point=(arm.mount[:3,:3]@(arm.physical_tip+arm.virtual_extension_m*arm.spray_axis)+arm.mount[:3,3])
++    for j in range(5,-1,-1):
++        rot=Rotation.from_rotvec(q[:,j+1,None]*arm.axes[j])
++        point=rot.apply(point-arm.pivots[j])+arm.pivots[j]
++    out=point@arm.base_zero[:3,:3].T+arm.base_zero[:3,3]
++    out[:,0]+=arm.rail_sign*q[:,0]
++    return out
++
++def spatial_candidates(fleet,sources,arms,allowed,speeds):
++    """Prefer nearby virtual outlets and low mid-edge Cartesian deviation."""
++    cache={}
++    allrows=[]
++    for rec in sources:
++        k,r,t=rec['task'],rec['robot'],rec['tool']
++        if r not in allowed[k] or r not in fleet:continue
++        arm=arms[r,t]
++        if (r,t)not in cache:
++            ids=dry_indices(fleet[r])
++            if not len(ids):continue
++            states=np.unique(np.asarray(fleet[r]['q7'])[ids],axis=0)
++            xyz=tips(arm,states)
++            cache[r,t]=(states,xyz,cKDTree(xyz))
++        states,xyz,tree=cache[r,t]
++        pr=rec['process']
++        P=np.array(pr['q7'])
++        goal=tips(arm,P)
++        # Keep different portions of a stroke even when nodes are very dense.
++        J=np.unique(np.linspace(0,len(P)-1,min(9,len(P)),dtype=int))
++        D,H=tree.query(goal[J],k=list(range(1,min(160,len(states))+1)))
++        ids=H.ravel()
++        ix=np.repeat(J,H.shape[1])
++        X=states[ids]
++        shortlist=[]
++        for ident,line in branches(P,arm):
++            Y=line[ix]
++            lower=np.max(np.abs(Y-X)/speeds,axis=1)
++            drift=np.linalg.norm(tips(arm,(X+Y)/2)-(xyz[ids]+goal[ix])/2,axis=1)
++            side=np.linalg.norm(tips(arm,.25*X+.75*Y)-(.25*xyz[ids]+.75*goal[ix]),axis=1)
++            score=D.ravel()+3*np.maximum(drift,side)+.08*lower
++            chosen=[]
++            for j in np.argsort(score):
++                if any(np.linalg.norm((X[j]-X[m])/speeds)<.11 and np.linalg.norm((Y[j]-Y[m])/speeds)<.05 for m in chosen):continue
++                shortlist.append((float(score[j]),ident,int(ix[j]),line,X[j],Y[j],float(lower[j]),float(D.ravel()[j]),float(drift[j])))
++                chosen.append(j)
++                if len(chosen)>=5:break
++        kept=[]
++        for score,ident,j,line,x,y,dist,d,mid in sorted(shortlist,key=lambda item:item[0]):
++            if any(np.linalg.norm((x-p)/speeds)<.11 and np.linalg.norm((y-q)/speeds)<.05 for p,q in kept):continue
++            allrows.append(dict(task=k,robot=r,tool=t,index=j,offset=ident,dist=dist,anchor=x.tolist(),score=score,
++                   tip_m=d,mid_m=mid,process=dict(pr,q7=line.tolist()),rank=len(kept)))
++            kept.append((x,y))
++            if len(kept)>=4:break
++    return sorted(allrows,key=lambda v:(v['rank'],v['score'],v['task']))
++
++
++def _retime_trip(trip, robot, arms, speeds, air_speed, speed_ok, dry):
++    """Keep valve-on timing and the exact geometric locus of every air edge."""
++    from .air_profile import _changes, _rebuild
++    times = trip['time_s']
++    q = np.asarray(trip['q7'])
++    node = {t:i for i,t in enumerate(times)}
++    changed = {}
++    for event in trip['events']:
++        if event['phase'] == 'glue':
++            continue
++        for i in range(node[event['start']], node[event['end']]):
++            dt = times[i+1] - times[i]
++            new = dry(robot, event['tool'], q[i], q[i+1], dt)
++            if new < dt:
++                changed[i] = ([q[i+1].tolist()], np.array([new]))
++    fresh = _rebuild(trip, changed, 0., times[-1])
++    split = _changes({robot:fresh}, arms, speeds, air_speed, speed_ok)[robot]
++    return _rebuild(fresh, split, 0., fresh['time_s'][-1])
++
++
++def _approaches(paths, sources, arms, allowed, speeds, limit):
++    """Bound work per pending task. Try two rankings without testing duplicate edges."""
++    from collections import Counter
++    attempts = Counter()
++    seen = set()
++    for method, propose in [('spatial', spatial_candidates), ('joint_time', candidates)]:
++        for item in propose(paths, sources, arms, allowed, speeds):
++            k = item['task']
++            if attempts[k] >= limit:
++                continue
++            key = (k, item['robot'], item['tool'], tuple(item['anchor']), item['index'],
++                   np.asarray(item['process']['q7'], dtype='<f8').tobytes(),
++                   np.asarray(item['process']['source_u'], dtype='<f8').tobytes())
++            if key in seen:
++                continue
++            seen.add(key)
++            attempts[k] += 1
++            yield method, item
++
++
++def recover_strokes(paths, pending, traces, arms, allowed, speeds, clearance, duration,
++                    *, air_speed, speed_ok, pose, distance, limit, notify=None):
++    """Reconnect complete, unassigned strokes from this run before wider entry search.
++
++    Every trip is checked on the reference curve and in the full static scene.
++    The common schedule is a proposal until its all-pairs check passes.
++    """
++    from .insertions import insert_trip, unassigned_park
++    from .route_recovery import recover_trip
++    from .solo_timing import air_duration
++
++    if not pending or not limit:
++        return None
++    sources = []
++    seen = set()
++    for trace in traces:
++        k, r, t = trace['task'], trace['robot'], trace['tool']
++        if (k not in pending or r not in allowed[k] or (r,t) not in arms or r not in paths
++                or unassigned_park(paths[r]) or not trace.get('process')):
++            continue
++        pr = trace['process']
++        key = (k,r,t,np.asarray(pr['q7'],dtype='<f8').tobytes(),
++               np.asarray(pr['source_u'],dtype='<f8').tobytes())
++        if key not in seen:
++            sources.append(trace)
++            seen.add(key)
++    if not sources:
++        return None
++    indices = {}
++    for r, p in paths.items():
++        by_pose = {}
++        for i in dry_indices(p):
++            by_pose.setdefault(tuple(p['q7'][i]), int(i))
++        indices[r] = by_pose
++    selected = {}
++    dry = air_duration(arms, speeds[0], speeds[1:], air_speed, speed_ok, min_edge_s=.03)
++    for method, v in _approaches(paths, sources, arms, allowed, speeds, limit):
++        k, r, t = v['task'], v['robot'], v['tool']
++        if k in selected:
++            continue
++        pr, j = v['process'], v['index']
++        start = np.asarray(v['anchor'])
++        i = indices[r][tuple(start)]
++        end = np.asarray(pr['q7'][j])
++        info = dict(task=k, robot=r, tool=t, approach=method, anchor=i,
++                    wrist_offset=list(v['offset']), stroke_knot=int(j))
++        if notify:
++            notify(dict(info, stage='wrist_probe'))
++        if any(not clearance(r,t,start+u*(end-start)) >= .001
++               for u in (1.,.5,.25,.75,.1,.9,.375,.625,.125,.875)):
++            continue
++        seed = dict(robot=r, tool=t, bridges=[dict(index=i, u=pr['source_u'][j], via=[])])
++        trial = recover_trip(k, pending[k], paths[r], arms[r,t], seed,
++                             lambda q: clearance(r,t,q), lambda a,b,on: duration(r,t,a,b,on),
++                             anchors=0, process_hint=pr,
++                             clearance_cap=getattr(clearance,'upper_bound_m',np.inf))
++        if trial['stage'] != 'static_pass':
++            if notify:
++                notify(dict(info,stage='stroke_rejected',reason=trial['stage']))
++            continue
++        trip = _retime_trip(trial['trip'], r, arms, speeds, air_speed, speed_ok, dry)
++        selected[k] = (dict(info, samples=trial['samples']), trip)
++        if notify:
++            notify(dict(info,stage='stroke_static_pass'))
++    if not selected:
++        return None
++
++    # All anchors were identified on the same clock. Insert from the tail so
++    # each still refers to exactly the same dry node when reached.
++    proposal = dict(paths)
++    for row, trip in sorted(selected.values(), key=lambda pair: -pair[0]['anchor']):
++        r = row['robot']
++        proposal[r] = insert_trip(proposal[r], trip, row['anchor'])
++    horizon = sum(p['time_s'][-1] for p in proposal.values()) + len(selected)
++    result = reschedule(proposal, pose, distance, horizon_s=horizon, max_rounds=32*limit)
++    return dict(schedule=result, selected=selected)
 diff --git a/tests/test_aperture_pivot.py b/tests/test_aperture_pivot.py
 --- a/tests/test_aperture_pivot.py
 +++ b/tests/test_aperture_pivot.py
@@ -1370,6 +1819,129 @@ diff --git a/tests/test_route_recovery.py b/tests/test_route_recovery.py
  
      def test_accepted_air_motions_expose_distant_tasks_and_resume_in_order(self):
          from glueplan.fleet_repair import recover_missing
+diff --git a/tests/test_stroke_batch.py b/tests/test_stroke_batch.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_stroke_batch.py
+@@ -0,0 +1,118 @@
++import json
++import tempfile
++import unittest
++from pathlib import Path
++import numpy as np
++from glueplan.fleet_repair import recover_missing
++from glueplan.fleet_export import transitions
++from glueplan.station_fleet import _resume_recovery, _save_recovery
++from glueplan.wrist_reservation import recover_strokes
++
++
++class RailArm:
++    """Station fixture: slider gives X, zero-pivot wrist carries a point."""
++    pivots = np.zeros((6, 3))
++    axes = np.array([[0,0,1],[0,1,0],[0,1,0],[1,0,0],[0,1,0],[1,0,0]])
++    axis_bounds = np.array([[-.1, .1]] + [[-.2,.2]] * 6)
++    physical_tip = np.array([0.,0.,-.05])
++    spray_axis = np.array([0.,0.,1.])
++    virtual_extension_m = .05
++    mount = base_zero = np.eye(4)
++    rail_sign = 1.
++
++    def process_point(self, q):
++        p = np.array([q[0],0.,0.])
++        return p, self.spray_axis, p + self.physical_tip
++
++    def point_and_jacobian(self, q):
++        p, d, _ = self.process_point(q)
++        J = np.zeros((3,7))
++        J[0,0] = 1.
++        return p, d, J, np.zeros_like(J)
++
++
++def q(x):
++    return [x] + [0.] * 6
++
++
++def route(k):
++    return dict(time_s=[0., .1, .2, .3], q7=list(map(q, [0.,.01,.02,0.])),
++                events=[dict(task=k, tool='tip', phase=p, start=a, end=b)
++                        for p,a,b in [('air',0.,.1),('glue',.1,.2),('exit',.2,.3)]])
++
++
++class StrokeBatch(unittest.TestCase):
++    def setUp(self):
++        self.paths = {'left':route('L'), 'right':route('R')}
++        self.curves = {k:[[.01,0.,0.],[.02,0.,0.]] for k in ['L','R']}
++        self.allow = {'L':['left'],'R':['right']}
++        self.arms = {(r,'tip'):RailArm() for r in self.paths}
++        self.traces = []
++        for k,r,x in [('new-a','left',.03),('new-b','left',.05),('new-c','right',.04)]:
++            self.curves[k] = [[x,0.,0.],[x+.005,0.,0.]]
++            self.allow[k] = [r]
++            self.traces.append(dict(task=k,robot=r,tool='tip',
++                process=dict(q7=[q(x),q(x+.005)],source_u=[0.,1.])))
++        self.pose = lambda r,x:float(x[0])
++        self.distance = lambda a,b:1.
++        self.clearance = lambda r,t,x:1.
++        self.duration = lambda r,t,x,y,on:.1
++        self.saved = []
++
++    def recover(self, paths, pending, traces):
++        return recover_strokes(paths,pending,traces,self.arms,self.allow,np.ones(7),
++            self.clearance,self.duration,air_speed=1.,speed_ok=lambda *args:True,
++            pose=self.pose,distance=self.distance,limit=4)
++
++    def test_batch_checkpoint_and_resume(self):
++        modes = [dict(task_id=x['task'], robot_id=x['robot'],tool_symbol=x['tool'],
++                      current_numeric_pass=True,body_self_verified=True,mode_id=x['task'],
++                      process=x['process']) for x in self.traces]
++        def solve(paths,state=None):
++            return recover_missing(paths,self.curves,self.arms,self.clearance,self.duration,
++                self.pose,self.distance,allowed_waits=lambda r,p:[],allowed_owners=self.allow,
++                axis_speeds=np.ones(7),max_trials=4,process_modes=modes,on_accept=self.saved.append,
++                stroke_repair=self.recover if not state else lambda *a:self.fail('replayed'),
++                search_state=state)
++        result=solve(self.paths)
++        self.assertEqual(result['pending'],[])
++        self.assertEqual(len(self.saved),1)
++        self.assertTrue(self.saved[0]['search_state']['stroke_done'])
++        self.assertEqual(len(result['attempts']),3)
++        for r,p in result['paths'].items():
++            ev=transitions(r,p,'tip')
++            for code in ('DISPENSE_ON','DISPENSE_OFF','TASK_COMPLETE'):
++                self.assertCountEqual([e['seam_id'] for e in ev if e['event_code']==code],
++                    [k for k,owners in self.allow.items() if r in owners])
++        with tempfile.TemporaryDirectory() as d:
++            f=Path(d)/'progress.json'
++            _save_recovery(f,'K',self.saved[0])
++            state=_resume_recovery(f,'K',dict(paths=self.paths),self.curves,self.pose,self.distance)
++            resumed=solve(state['paths'],state['search_state'])
++        self.assertEqual(resumed['paths'],result['paths'])
++
++    def test_skip_forbidden_owner_and_repeated_trace(self):
++        self.allow['new-a']=['right']
++        result=self.recover(self.paths,self.curves,self.traces*2)
++        self.assertEqual(set(result['selected']),{'new-b','new-c'})
++        self.assertTrue(result['schedule']['report']['passed'])
++
++    def test_static_rejection(self):
++        self.clearance=lambda r,t,x:0. if x[0]>.022 else 1.
++        self.assertIsNone(self.recover(self.paths,self.curves,self.traces))
++
++    def test_peer_rejection(self):
++        self.distance=lambda a,b:0.
++        before=json.dumps(self.paths)
++        result=self.recover(self.paths,self.curves,self.traces)
++        self.assertIsNone(result['schedule'])
++        self.assertEqual(before,json.dumps(self.paths))
++
++    def test_reject_outside_rail_or_wrong_reference(self):
++        self.traces[0]['process']['q7'][1][0]=.2
++        self.curves['new-b'][0][0]=.08
++        result=self.recover(self.paths,self.curves,self.traces)
++        self.assertEqual(set(result['selected']),{'new-c'})
++
++if __name__=='__main__':
++    unittest.main()
 diff --git a/tests/test_transfer_corridor.py b/tests/test_transfer_corridor.py
 new file mode 100644
 --- /dev/null
@@ -1414,3 +1986,82 @@ new file mode 100644
 +        for y,b in [(None,4),(0.,0)]:
 +            self.assertEqual(list(corridor_trials({}, {}, ['x'], {}, None, None,
 +                                                 plane=y,allowed=None,limit=b)),[])
+diff --git a/tests/test_wrist_reservation.py b/tests/test_wrist_reservation.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_wrist_reservation.py
+@@ -0,0 +1,74 @@
++"""Run after installing GluePlan SDK with solver and geometry extras."""
++import unittest
++from math import pi
++import numpy as np
++from scipy.spatial.transform import Rotation
++from glueplan.wrist_reservation import branches, candidates, reschedule
++
++
++class Wrist:
++    axes = np.array([[0,0,1],[0,1,0],[0,1,0],[1,0,0],[0,1,0],[1,0,0]])
++    pivots = np.zeros((6,3))
++    axis_bounds = np.array([[-1,1]]+[[-pi,pi]]*4+[[-2,2],[-2*pi,2*pi]])
++
++    def tool(self, q):
++        return Rotation.from_euler('XYX', q[4:7]).as_matrix()
++
++
++def path():
++    return dict(time_s=[0., .5, 1.], q7=[[0.]*7,[1.]+[0.]*6,[0.]*7],
++                events=[dict(phase='air',start=0.,end=1.,tool='tip',task='t')])
++
++
++class Recovery(unittest.TestCase):
++    def setUp(self):
++        self.line=np.zeros((3,7))
++        self.line[:,4:7]=[[.1,-.5,.2],[.2,-.4,.1],[.3,-.2,.2]]
++
++    def test_identical_mount_along_edges(self):
++        a=Wrist()
++        options=dict(branches(self.line,a))
++        self.assertTrue(any(k[1] for k in options))
++        for q in options.values():
++            np.testing.assert_array_equal(q[:,:4],self.line[:,:4])
++            for j in [0,1]:
++                x=.2*q[j]+.8*q[j+1]
++                ref=.2*self.line[j]+.8*self.line[j+1]
++                np.testing.assert_allclose(a.tool(x),a.tool(ref),atol=1e-10)
++
++    def test_offset_axes_keep_only_full_turns(self):
++        a=Wrist()
++        a.pivots=a.pivots.copy()
++        a.pivots[5,1]=.01
++        self.assertFalse(any(k[1] for k,_ in branches(self.line,a)))
++
++    def test_do_not_wrap_points_individually(self):
++        self.line[:,6]=[-6.,0.,6.]
++        self.assertEqual(len(list(branches(self.line,Wrist()))),1)
++
++    def test_wrong_owner_is_skipped(self):
++        src=[dict(task='t',robot='a',tool='tip',process=dict(q7=self.line.tolist()))]
++        self.assertEqual(candidates({'a':path()},src,{},dict(t=['b']),np.ones(7)),[])
++
++    def plan(self,n,conflict):
++        return reschedule({'a':path(),'b':path()},lambda r,q:q[0],conflict,
++                          horizon_s=3.,max_rounds=n)
++
++    def test_late_contact_adds_offset_cut(self):
++        def gap(a,b):
++            return 0. if .19<a<.21 and .19<b<.21 else 1.
++        out=self.plan(10,gap)
++        self.assertTrue(out['report']['passed'])
++        self.assertGreater(out['offset_cuts'],0)
++        self.assertGreater(out['report']['makespan_s'],1.)
++
++    def test_conflicts_do_not_pass_on_budget_exhaustion(self):
++        self.assertIsNone(self.plan(2,lambda a,b:0.))
++
++    def test_parallel_without_interference(self):
++        out=self.plan(2,lambda a,b:1.)
++        self.assertEqual(out['report']['makespan_s'],1.)
++
++
++if __name__=='__main__':
++    unittest.main()
