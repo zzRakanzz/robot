@@ -52,15 +52,17 @@ python examples/solve_station.py work/input work/results --fleet --online-connec
 
 ## 研究补丁的使用
 
-dev49 仅供隔离研究环境使用。解压本页 dev45 源码包到空目录，将 [补丁](research/dev49-recovery.patch) 放在该目录的上一级。在包含 pyproject.toml 的目录中执行以下命令。补丁已经包含转向复用、对侧入口迁移和余下胶路的恢复改动，只应用一次。
+dev50 仅供隔离研究环境使用。解压本页 dev45 源码包到空目录，将 [补丁](research/dev50-recovery.patch) 放在该目录的上一级。在包含 pyproject.toml 的目录中执行以下命令。补丁已经包含转向复用、对侧入口迁移和余下胶路的恢复改动，只应用一次。
 
 ```powershell
-git -c core.autocrlf=false apply --check ../dev49-recovery.patch
-git -c core.autocrlf=false apply ../dev49-recovery.patch
+git -c core.autocrlf=false apply --check ../dev50-recovery.patch
+git -c core.autocrlf=false apply ../dev50-recovery.patch
 python -m pip install ".[geometry,solver,export]"
 python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 ```
 
-确认版本为 0.1.13.dev49 后，按[开发版复测方法](research/README.md)在新的结果目录中启动求解。应用本补丁的版本已将空间入口、等效腕姿和多机调时接入 `--fleet`。无需再导入单独的研究脚本。工程师手中已有的安装包仍按各自版本运行。
+确认版本为 0.1.13.dev50 后，按[开发版复测方法](research/README.md)在新的结果目录中启动求解。应用本补丁的版本已将空间入口、等效腕姿和多机调时接入 `--fleet`。无需再导入单独的研究脚本。工程师手中已有的安装包仍按各自版本运行。
 
 直接接入 Python 时，在进度回调的 `attempt.stage` 字段收到 `wrist_probe` 时可提示“尝试关胶入口”。收到 `stroke_static_pass` 表示机器人单独运动时通过了检查。若出现 `clock_unresolved`，该任务尚未排入共同时间表。命令行示例只显示部分进度字段，批次完成情况读取最终的 `fleet_result`。使用新的结果目录前先保留旧版本的输出，便于比较相同任务集合下的周期和净距。
+
+开发版在 `Planner.solve_fleet` 和 `Planner.retime_fleet` 内增加了干涉区让行次序的求解。调用方式不变。若已有共同开胶区间，保留它。若没有，且末机在待机位有可调整的等待，程序将尝试把等待放到关胶节点。采用新时间表后，用最新导出中的时间和事件更新界面，勿沿用旧的开关胶时刻。离线设计的额外退让路径只做对照，不随本次算法自动执行。

@@ -1,14 +1,14 @@
-# 自动选择关胶入口、腕姿与多机出发时刻
+# 依据干涉区先后关系重新分配关胶等待
 
 本目录用于开发测试。工程接入请按[交接说明](../ENGINEER_HANDOFF.md)选择版本。根目录的安装包保持不变。
 
-## 安装 0.1.13.dev49
+## 安装 0.1.13.dev50
 
-将 [dev45 源码](../glueplan_sdk-0.1.13.dev45-source.zip) 解压至空目录，把[合并补丁](dev49-recovery.patch)放在上一级。在新的 Python 环境中进入包含 pyproject.toml 的目录。无须安装历史补丁。
+将 [dev45 源码](../glueplan_sdk-0.1.13.dev45-source.zip) 解压至空目录，把[合并补丁](dev50-recovery.patch)放在上一级。在新的 Python 环境中进入包含 pyproject.toml 的目录。无须安装历史补丁。
 
 ```powershell
-git -c core.autocrlf=false apply --check ../dev49-recovery.patch
-git -c core.autocrlf=false apply ../dev49-recovery.patch
+git -c core.autocrlf=false apply --check ../dev50-recovery.patch
+git -c core.autocrlf=false apply ../dev50-recovery.patch
 python -m pip install ".[geometry,solver,export]"
 python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 ```
@@ -16,9 +16,9 @@ python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 | 文件 | SHA-256 |
 |---|---|
 | 基础源码包 | `86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84` |
-| 合并补丁 | `9972283f29f10fa16414e6aefe19204c833f8128daf9b0cde820e416a70e43d0` |
+| 合并补丁 | `ab2d5bf7779647ef63c7aa8ef42a7ccd2eb3a2d0b7bf373a4c9c43ef7be8fe52` |
 
-本次在原始压缩包上应用补丁后，531 个文件与安装测试所用源码逐一一致。安装环境通过 1,445 项运行测试和 43 项训练相关测试。
+本次在原始压缩包上应用补丁后，533 个文件与安装测试所用源码逐一一致。安装环境通过 1,452 项运行测试和 43 项训练相关测试。
 
 ## 空目录启动
 
@@ -28,7 +28,18 @@ python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 python examples/solve_station.py station.zip results --extract-to station --fleet --online-connection-rank --continue-on-plateau --plane-y 0 --export delivery
 ```
 
-## 新增的处理步骤
+## 按运动进度协调让行
+
+`src/glueplan/progress_retiming.py` 在 `station_fleet.py` 的首次排程和独立调时流程中共用。调用 `Planner.retime_fleet` 时将已复核的原生导出目录作为 source，另指定空目录 destination。若从原始工站求解，直接沿用上面的命令。
+
+- 每台机器人按自身运动进度建立一条时间轴。两轴交点表示两个不同机械臂各自到达一个位置。用完整机械臂装配计算这些组合的净距，在接近的组合中提取连通区域。8 mm 只是初筛值。
+- 对每个区域比较两种先后通过次序。保留决定时间约束的边界点，CP-SAT 以末机完工时间为目标，按 50 ms 步长分配累积等待。初筛留出 200 ms 的时间余量。待机位置以外的既有停留和带任务标签的等待保持不变。
+- 在共同时间表上检查全部指令节点和至多 25 ms 的插值采样。出现小于 7 mm 的机间净距时，将冲突时刻对应到两台机械臂各自的运动进度，再增加先后次序约束。达到尝试上限、未得到更快计划或已存在全臂同涂时保留原表。
+- 进度回调含 `progress_conflicts` 和 `progress_clock`。采用新时间表时，`progress_retiming` 中的 `rounds`、`feedback`、`saved_s` 分别记录排程轮数、反馈次数和节省秒数。
+
+在 2.8 m 组原有 129 条路线的局部试验中，已安装的 dev50 调用同一时间调整函数，经 9 轮排程和 17 次冲突反馈将周期从 216.806 s 降至 205.056 s。四台机械臂的分配、任务顺序及移动段保持不变，最小采样净距 8.121 mm。四机同时开胶仍为 0 s。该组使用现成轨迹，未计入空目录实验。执行 `python -m unittest discover -s tests -p test_progress_retiming.py` 复测固定顺序、采样间冲突、原表保留和时间调整。
+
+## 入口与腕姿恢复步骤
 
 1. 从本轮未分配的沿胶轨迹中筛选满足执行臂、导轨和工艺限制的候选。以喷口空间距离和七轴运动时间下界寻找邻近的关胶姿态，重复的连接只检查一次。对符合轴线条件的腕部，还会比较整段等效转角。每个沿胶节点都要保持喷口位姿。
 2. 对每条任务优先保留第一条通过单机检查的完整进退场方案。按接入位置从后向前插入，避免改变前面记录的接入点。相邻路线的加工顺序保持不变。

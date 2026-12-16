@@ -1,12 +1,17 @@
-GluePlan 0.1.13.dev49 research candidate | automatic wrist recovery and joint clock repair
+GluePlan 0.1.13.dev50 research candidate | joint passing order and wait redistribution
 Base archive: glueplan_sdk-0.1.13.dev45-source.zip
 Base SHA-256: 86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84
 
 diff --git a/CHANGELOG.md b/CHANGELOG.md
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,4 +1,26 @@
+@@ -1,4 +1,31 @@
  # GluePlan SDK 变更记录
++
++## 0.1.13.dev50（研究候选）
++
++- 将机械臂对的干涉区转换为先后通过约束。在共同时间表上复查遗漏的冲突并补充约束，用于初次排程和已有批次重新调时。
++- 补充七项测试，覆盖不可拆分的涂胶段、已存在的同时加工、探测点之间的干涉和原表保留。
 +
 +## 0.1.13.dev49（研究候选）
 +
@@ -35,9 +40,17 @@ diff --git a/CHANGELOG.md b/CHANGELOG.md
 diff --git a/README.md b/README.md
 --- a/README.md
 +++ b/README.md
-@@ -1,4 +1,33 @@
+@@ -1,4 +1,41 @@
 -# GluePlan SDK 0.1.13.dev45
-+# GluePlan SDK 0.1.13.dev49
++# GluePlan SDK 0.1.13.dev50
++
++## 共同时间表的等待调整
++
++本版沿用 `solve_fleet` 和 `retime_fleet`。在已通过机间复核的时间表中，若所有机械臂还没有共同开胶区间，且末机存在可调整的待机时间，程序尝试把无任务标签的起始位等待分散到关胶节点。已有共同开胶区间、完整开胶段和带任务标签的等待都受保护。改动只在末机提前完工且所有机械臂组合通过复核时生效。
++
++- 进度消息 `progress_conflicts` 显示正在处理的机械臂组合，`progress_clock` 显示复核轮次。
++- `progress_retiming` 给出 `rounds`、`feedback` 和节省的秒数 `saved_s`，未采用新时间表时为空。分配和导出沿用前述两种调用各自的结果结构。
++- 调整只改变关胶等待的时间和位置。若任务本身缺少进退场，仍由路径恢复阶段处理。零件、工艺点、轨道端点和七轴移动指令保持原定义。
 +
 +## 已有沿胶轨迹时的自动接入
 +
@@ -78,7 +91,7 @@ diff --git a/pyproject.toml b/pyproject.toml
  [project]
  name = "glueplan-sdk"
 -version = "0.1.13.dev45"
-+version = "0.1.13.dev49"
++version = "0.1.13.dev50"
  description = "Input-driven reachability-first allocation and cooperative trajectory planning SDK"
  readme = "README.md"
  requires-python = ">=3.11"
@@ -99,7 +112,7 @@ diff --git a/src/glueplan/__init__.py b/src/glueplan/__init__.py
  from .slack_overlap import propose_slack_overlap_seeds,propose_joint_phase_seeds,propose_shared_wait_seeds
  
 -__version__ = "0.1.13.dev45"
-+__version__ = "0.1.13.dev49"
++__version__ = "0.1.13.dev50"
  __all__ = ["Planner", "StationInput", "InputError", "BackendError", "BackendTimeout",
             "import_station", "validate", "allocate", "plan", "verify", "export",
             "optimize_air_path", "verification_sample_indices", "remap_air_wait_nodes", "shortest_retained_air_path", "GeometryCallbackError",
@@ -138,7 +151,7 @@ diff --git a/src/glueplan/_engine/source_manifest.json b/src/glueplan/_engine/so
    "actual_station_assets_included": false,
    "cached_execution_results_included": false,
 -  "sdk_algorithm_version": "0.1.13.dev45",
-+  "sdk_algorithm_version": "0.1.13.dev49",
++  "sdk_algorithm_version": "0.1.13.dev50",
    "sdk_changed_modules": [
      "current_verified_playback.py",
      "paper_closed_loop_shared.py",
@@ -167,7 +180,7 @@ diff --git a/src/glueplan/_engine/source_manifest.json b/src/glueplan/_engine/so
    ],
 -  "sdk_version": "0.1.13.dev45",
 -  "revision": "joint_wait_retiming_from_native_export"
-+  "sdk_version": "0.1.13.dev49",
++  "sdk_version": "0.1.13.dev50",
 +  "revision": "wrist_entry_reservation"
  }
 diff --git a/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py b/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
@@ -803,10 +816,257 @@ diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
      return dict(paths=current,pending=sorted(pending),attempts=log,report=report,
                  human_turn_forwards=len(turn_scores),
                  projected_traces=projected)
+diff --git a/src/glueplan/progress_retiming.py b/src/glueplan/progress_retiming.py
+new file mode 100644
+--- /dev/null
++++ b/src/glueplan/progress_retiming.py
+@@ -0,0 +1,214 @@
++"""Reassign optional park waits without changing a single spatial motion.
++
++In pair progress space, a connected cluster of close samples suggests a
++common passing order. Only the Pareto boundary contributes inequalities.
++These orders guide search. A complete joint review decides acceptance.
++"""
++from bisect import bisect_left, bisect_right
++from itertools import combinations
++from math import ceil, floor
++
++import numpy as np
++from scipy.ndimage import label
++
++from .fleet_export import execution_summary
++from .fleet_launch import delayed
++from .fleet_repair import check_peers
++from .window_schedule import _join, hold_at_node
++from .wrist_reservation import _split
++
++
++def _stops(path, spacing=1.5):
++    """Only valve-off nodes and the endpoints of uninterrupted strokes."""
++    times = path["time_s"]
++    ids = {0}
++    for event in path["events"]:
++        if event["phase"] == "glue":
++            continue
++        i = times.index(event["start"])
++        ids.add(i)
++        for k in range(i + 1, times.index(event["end"])):
++            if times[k] - times[i] >= spacing and event["end"] - times[k] > .08:
++                ids.add(k)
++                i = k
++        ids.add(times.index(event["end"]))
++    return sorted(ids - {len(times)-1})
++
++
++def _place(path, indices, offsets):
++    for j in range(len(indices)-1, 0, -1):
++        amount = offsets[j] - offsets[j-1]
++        if amount > 0:
++            path = hold_at_node(path, indices[j], amount)
++    return delayed(path, offsets[0])
++
++
++def _frontier(u, v):
++    """A later point on the first arm and earlier one on the second dominate."""
++    order = np.lexsort((v, -u))
++    x, y = u[order], v[order]
++    keep = np.r_[True, y[1:] < np.minimum.accumulate(y[:-1])]
++    return zip(x[keep], y[keep])
++
++
++def _probe(robot, path, pose):
++    t = path["time_s"]
++    # Limit the uniform part of the search grid on long cycles. The final
++    # review uses every command node and a fixed maximum time interval.
++    grid = np.arange(0., t[-1], max(.25, t[-1] / 720))
++    mid = [(e["start"] + e["end"]) * .5 for e in path["events"] if e["phase"] == "glue"]
++    times = np.unique(np.r_[grid, t[-1], mid])
++    states = np.column_stack([np.interp(times, t, col) for col in np.asarray(path["q7"]).T])
++    return times, [pose(robot, q) for q in states]
++
++
++class _PassingOrder:
++    """Integer cumulative waits, one variable at each eligible command node."""
++    tick = .05
++    padding = .20
++
++    def __init__(self, paths, horizon):
++        from ortools.sat.python import cp_model
++        self.cp = cp_model
++        self.paths = paths
++        self.indices = {r: _stops(p) for r, p in paths.items()}
++        self.grid = {r: [paths[r]["time_s"][i] for i in ids] for r, ids in self.indices.items()}
++        self.variables = {}
++        self.model = m = cp_model.CpModel()
++        end = m.new_int_var(0, ceil(horizon * 1000), "last_ms")
++        for r, p in paths.items():
++            duration = p["time_s"][-1]
++            cap = max(0, floor((horizon-duration)/self.tick))
++            x = [m.new_int_var(0, cap, f"{r}_{i}") for i in range(len(self.indices[r]))]
++            self.variables[r] = x
++            for a, b in zip(x, x[1:]):
++                m.add(b >= a)
++            m.add(end >= ceil(duration * 1000) + round(self.tick * 1000) * x[-1])
++        m.minimize(end)
++        self.labels = {}
++        self.switches = {}
++        self.seen = set()
++
++    def _precedence(self, r, s, u, v, flag):
++        rules = {}
++        for x, y in _frontier(u, v):
++            # First arm must finish any hold before the other arrives.
++            i = bisect_right(self.grid[r], x + 1e-7) - 1
++            j = max(0, bisect_left(self.grid[s], y - 1e-7) - 1)
++            ticks = ceil((x-y+self.padding)/self.tick - 1e-8)
++            if (i, j) not in rules or ticks > rules[i, j]:
++                rules[i, j] = ticks
++        for (i, j), d in rules.items():
++            self.model.add(self.variables[s][j] >= self.variables[r][i]+d).only_enforce_if(flag)
++
++    def reserve(self, r, s, ta, tb, near):
++        groups, n = label(near)
++        self.labels[r, s] = (ta, tb, groups)
++        for key in range(1, n+1):
++            a, b = np.nonzero(groups == key)
++            u, v = ta[a], tb[b]
++            h = self.model.new_bool_var("")
++            self.switches[r, s, key] = h
++            self._precedence(r, s, u, v, h)
++            self._precedence(s, r, v, u, h.Not())
++
++    def propose(self):
++        solver = self.cp.CpSolver()
++        solver.parameters.num_search_workers = 1
++        solver.parameters.max_time_in_seconds = 15.
++        status = solver.solve(self.model)
++        if status not in (self.cp.OPTIMAL, self.cp.FEASIBLE):
++            return None
++        self.model.clear_hints()
++        self.offsets = {}
++        for r, variables in self.variables.items():
++            self.offsets[r] = [solver.value(x)*self.tick for x in variables]
++            for x in variables:
++                self.model.add_hint(x, solver.value(x))
++        return {r: _place(p, self.indices[r], self.offsets[r]) for r, p in self.paths.items()}
++
++    def _local(self, r, t):
++        grid, d = self.grid[r], self.offsets[r]
++        i = bisect_right([u+v for u, v in zip(grid, d)], t) - 1
++        if i < 0:
++            return 0.
++        stop = grid[i+1] if i+1 < len(grid) else self.paths[r]["time_s"][-1]
++        return min(t-d[i], stop)
++
++    def feedback(self, r, s, t):
++        if (s, r) in self.labels:
++            r, s = s, r
++        u, v = self._local(r, t), self._local(s, t)
++        ta, tb, groups = self.labels[r, s]
++        key = groups[abs(ta-u).argmin(), abs(tb-v).argmin()]
++        sig = (r, s, round(u, 6), round(v, 6))
++        if sig in self.seen:
++            return False
++        self.seen.add(sig)
++        h = self.switches[r, s, key] if key else self.model.new_bool_var("")
++        a, b = np.array([u]), np.array([v])
++        self._precedence(r, s, a, b, h)
++        self._precedence(s, r, b, a, h.Not())
++        return True
++
++
++def redistribute_waits(fleet, pose, distance, *, rounds, progress=None, probe=None):
++    """Try a shorter common clock when no all-arm overlap exists.
++
++    pose(r, q7) and distance(a,b) use the registered arm assemblies in metres.
++    Only untagged idle waits at park are released. A proposal never changes
++    moving edges, nozzle selection on those edges, task order or coverage.
++    """
++    if not fleet["report"]["passed"]:
++        raise ValueError("Expected a reviewed schedule")
++    old = fleet["paths"]
++    if rounds <= 0 or len(old) < 2:
++        return fleet
++    if execution_summary(old)["execution_metrics"]["simultaneous_all_s"] > 1e-8:
++        return fleet
++    paths = {}
++    for r in sorted(old):
++        p = old[r]
++        if tuple(p["q7"][0]) != tuple(p["q7"][-1]) or not any(e["phase"] == "glue" for e in p["events"]):
++            return fleet
++        paths[r] = _join(list(_split(p)))
++    horizon = max(p["time_s"][-1] for p in old.values())
++    if max(p["time_s"][-1] for p in paths.values()) >= horizon-1e-6:
++        return fleet
++    clock = _PassingOrder(paths, horizon)
++    pairs = list(combinations(paths, 2))
++    broad_pose, broad_distance = probe if probe is not None else (pose, distance)
++    for i, (a, b) in enumerate(pairs):
++        if progress:
++            progress(dict(stage="progress_conflicts", message=f"{a} / {b}",
++                          completed=i, total=len(pairs)))
++        ta, left = _probe(a, paths[a], broad_pose)
++        tb, right = _probe(b, paths[b], broad_pose)
++        near = np.array([[broad_distance(x, y) < .008 for y in right] for x in left])
++        clock.reserve(a, b, ta, tb, near)
++        del left, right
++    for iteration in range(rounds):
++        proposed = clock.propose()
++        if proposed is None:
++            return fleet
++        if progress:
++            progress(dict(stage="progress_clock", message="复核共同时间表",
++                          completed=iteration, total=rounds))
++        failures = []
++        for a, b in pairs:
++            result = check_peers({r: proposed[r] for r in (a,b)}, pose, distance, step=.025)
++            if not result["passed"]:
++                failures.append(result)
++        if not failures:
++            result = check_peers(proposed, pose, distance, step=.025)
++            if result["passed"]:
++                if result["makespan_s"] >= horizon-1e-6:
++                    return fleet
++                return dict(fleet, paths=proposed, report=result,
++                            progress_retiming=dict(rounds=iteration+1, feedback=len(clock.seen),
++                                                  saved_s=horizon-result["makespan_s"]))
++            failures.append(result)
++        for hit in failures:
++            if not clock.feedback(*hit["pair"], hit["time_s"]):
++                return fleet
++    return fleet
 diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
 --- a/src/glueplan/station_fleet.py
 +++ b/src/glueplan/station_fleet.py
-@@ -448,7 +448,7 @@
+@@ -242,6 +242,14 @@
+     return geo,arms,physical
+ 
+ 
++def _release_park_waits(fleet, geo, physical, pose, distance, request, progress):
++    from .progress_retiming import redistribute_waits
++    body = geo.geometry
++    return redistribute_waits(fleet, pose, distance, rounds=request['max_trials'],
++        progress=progress, probe=(lambda r, q: body.pose(physical[r], q),
++                                  lambda a, b: body.pair_clearance(a,b).distance_m))
++
++
+ def retime(station,request,progress):
+     """Adjust paired waits on a native batch without rerunning spatial planning."""
+     from .fleet_export import read_reviewed, tables, execution_summary
+@@ -264,10 +272,12 @@
+            'terminal_tools','peer_retry','receiver_transfers','ownership_summary') if k in fleet}
+     result=align_paired_waits(batch,pose,distance,limit=request['max_trials'],
+             forecast=forecast if ranker else None,progress=progress)
++    result=_release_park_waits(result,geo,physical,pose,distance,request,progress)
+     result.update(execution_summary(result['paths']))
+     details=dict(parent_fleet_sha256=source['fleet_sha256'],sdk_version=__version__,
+                  solver_sha256=solver_fingerprint(),max_trials=request['max_trials'],
+                  changed=result['paths']!=fleet['paths'],
++                 progress_retiming=result.get('progress_retiming'),
+                  ranking_enabled=bool(ranker and not ranker.disabled_reason),
+                  model_sha256=ranker.model.model_sha256 if ranker else None,
+                  forward_calls=ranker.model.forward_calls if ranker else 0)
+@@ -448,7 +458,7 @@
      start=_resume_recovery(checkpoint,key,launch,curves,pose,distance)
      from .base_windows import base_windows
      initial_pairs=base_windows(launch['paths'],physical,geo.geometry)
@@ -815,7 +1075,7 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
      search_state=start.get('search_state') if start.get('mode_digest')==mode_digest else None
      if start is not launch:
          progress(dict(stage='fleet_restored',pending_task_ids=start['pending'],
-@@ -470,7 +470,7 @@
+@@ -470,7 +480,7 @@
      from .opening_modes import opening_modes
      plane=request.get('reflection_plane_y_m')
      trace_history=on_trace_finish=None
@@ -824,7 +1084,7 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
          trace_key=_digest([key,mode_digest,request['max_trials'],plane])
          trace_history,on_trace_finish=_trace_history(out/'trace_history.json',trace_key)
          if trace_history:
-@@ -495,9 +495,40 @@
+@@ -495,9 +505,40 @@
                            [sha256(Path(__file__).with_name(name+'.py').read_bytes()).hexdigest()
                             for name in ('joint_entry','opposite_entry','frontiers','opening_sweep')]])
          entry_solver=_resume_entries(out/'entry_groups.json',entry_key,joint_entry,event)
@@ -866,7 +1126,7 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
          qualified_air_duration=air_duration(arms,rail,joints,air,speed_ok),
          opening_search=search_openings if plane is not None and request.get('entry_budget',0) else None,
          process_modes=hints,entry_budget=request.get('entry_budget',0),geometry=geo,
-@@ -509,6 +540,8 @@
+@@ -509,6 +550,8 @@
          trace_history=trace_history,on_trace_finish=on_trace_finish,projection_paths=launch['paths'])
      finish_phase('recovery')
      fleet['attempts']=start.get('attempts',[])+fleet['attempts']
@@ -875,7 +1135,7 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
      fleet['launch_owners']={e['task']:r for r,p in launch['paths'].items()
                              for e in p['events'] if e['phase']=='glue'}
      summary['human_turn_forwards']=fleet.get('human_turn_forwards',0)
-@@ -616,7 +649,7 @@
+@@ -616,7 +659,7 @@
          progress(dict(stage='fleet_recovery',message='按调整后的共同时间表复核进退场连接'))
          fleet=retry_peer_conflicts(fleet,deferred.values(),pose,distance,
              qualified_air_duration=air_duration(arms,rail,joints,air,speed_ok),
@@ -884,6 +1144,15 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
          summary['peer_retry']=fleet.get('peer_retry')
          finish_phase('peer_retry')
      fleet=align_park_departure(fleet,pose,distance,limit=min(24,request['max_trials']))
+@@ -686,6 +729,8 @@
+     summary['advance_graph']=fleet.get('advance_graph')
+     summary['release_window']=fleet.get('release_window')
+     finish_phase('critical_handoff')
++    fleet=_release_park_waits(fleet,geo,physical,pose,distance,request,progress)
++    summary['progress_retiming']=fleet.get('progress_retiming')
+     for stage in ('air_profile','relaunch','compressed_reservation','paired_waits'):
+         summary[stage]=fleet.get(stage)
+     summary['fleet_temporal_inference']=fleet['fleet_temporal_inference']=dict(
 diff --git a/src/glueplan/transfer_corridor.py b/src/glueplan/transfer_corridor.py
 new file mode 100644
 --- /dev/null
@@ -1770,6 +2039,96 @@ new file mode 100644
 +        self.assertEqual(saved,4)
 +        self.assertEqual([v['task'] for v in group['events'] if v['phase']=='glue'],['b','c','c2'])
 +        self.assertEqual(group['q7'][0],group['q7'][-1])
+diff --git a/tests/test_progress_retiming.py b/tests/test_progress_retiming.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_progress_retiming.py
+@@ -0,0 +1,85 @@
++"""Small clocks use synthetic positions and the production continuous-stroke format."""
++import unittest
++from copy import deepcopy
++import numpy as np
++from glueplan.fleet_launch import delayed
++from glueplan.fleet_repair import check_peers
++from glueplan.fleet_export import execution_summary
++from glueplan.progress_retiming import _frontier, _stops, _place, redistribute_waits
++
++
++def path(letter):
++    return dict(time_s=[0., 1., 1.5, 2., 3.],
++                q7=[[x]+[0.]*6 for x in (0., 1., 1.5, 2., 0.)],
++                events=[dict(phase=phase, task=letter, start=start, end=end, tool='tip')
++                        for phase, start, end in [('air',0.,1.), ('glue',1.,2.), ('exit',2.,3.)]])
++
++
++def position(r,q):
++    return q[0]
++
++
++def safe(a,b):
++    return .05
++
++
++def fleet():
++    paths={'A':path('a'), 'B':delayed(path('b'), 4.)}
++    return dict(paths=paths, report=check_peers(paths,position,safe,step=.025),
++                pending=['c'])
++
++
++class TestProgressTiming(unittest.TestCase):
++    def test_dominated_pairs(self):
++        u=np.array([.1,.2,.3,.3,.5]); v=np.array([.2,.3,.1,.4,.5])
++        self.assertEqual(list(_frontier(u,v)),[(.5,.5),(.3,.1)])
++
++    def test_no_pause_inside_bead(self):
++        p=path('a')
++        ids=_stops(p,.1)
++        self.assertEqual(ids,[0,1,3])
++        new=_place(p,ids,[0.,.25,.5])
++        self.assertEqual(new['time_s'][-1],3.5)
++        e,=[e for e in new['events'] if e['phase']=='glue']
++        self.assertEqual((e['start'],e['end']),(1.25,2.25))
++
++    def test_open_space(self):
++        old=fleet()
++        copy=deepcopy(old)
++        new=redistribute_waits(old,position,safe,rounds=4)
++        self.assertEqual(old,copy)
++        self.assertEqual(new['pending'],['c'])
++        self.assertEqual(new['report']['makespan_s'],3.)
++        self.assertEqual(execution_summary(new['paths'])['execution_metrics']['simultaneous_all_s'],1.)
++        self.assertEqual(new['paths']['B']['q7'],path('b')['q7'])
++
++    def test_conflicting_occupancy(self):
++        def distance(a,b):
++            return .0 if a>=1. and b>=1. else .05
++        new=redistribute_waits(fleet(),position,distance,rounds=10)
++        self.assertTrue(new['report']['passed'])
++        self.assertLess(new['report']['makespan_s'],7.)
++        self.assertGreater(new['report']['makespan_s'],4.)
++        self.assertTrue(check_peers(new['paths'],position,distance,step=.025)['passed'])
++
++    def test_between_coarse_probes(self):
++        def distance(a,b):
++            return .0 if .08<a<.16 and .08<b<.16 else .05
++        old=fleet()
++        self.assertIs(redistribute_waits(old,position,distance,rounds=1),old)
++        new=redistribute_waits(old,position,distance,rounds=8)
++        self.assertGreater(new['progress_retiming']['feedback'],0)
++        self.assertTrue(check_peers(new['paths'],position,distance,step=.025)['passed'])
++
++    def test_protect_overlap_and_process_hold(self):
++        old=fleet()
++        old['paths']['B']=delayed(path('b'),.5)
++        self.assertIs(redistribute_waits(old,position,safe,rounds=8),old)
++        old=fleet()
++        old['paths']['B']['events'][0]['task']='b'
++        self.assertIs(redistribute_waits(old,position,safe,rounds=8),old)
++
++    def test_reject_unreviewed(self):
++        f=fleet();f['report']['passed']=False
++        with self.assertRaises(ValueError):
++            redistribute_waits(f,position,safe,rounds=1)
 diff --git a/tests/test_route_recovery.py b/tests/test_route_recovery.py
 --- a/tests/test_route_recovery.py
 +++ b/tests/test_route_recovery.py
