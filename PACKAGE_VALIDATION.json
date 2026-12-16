@@ -11,6 +11,7 @@
  "solver_sha256": "f1c852d5475b89015a65eff2094a5d0bdb24370a8af14e8fd5f7d46d498beef0",
  "native_export_to_retime_tested": true,
  "changed_rail_profile_rejected": true,
- "independent_full_cold_test": "pending",
- "physical_machine_tested": false
+ "independent_full_cold_test": "passed",
+ "physical_machine_tested": false,
+ "cold_run_record": "REAL_STATION_VALIDATION.json#independent_cold"
 }

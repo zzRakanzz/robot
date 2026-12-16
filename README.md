@@ -4,9 +4,27 @@
 
 [下载 wheel](glueplan_sdk-0.1.13.dev45-py3-none-any.whl) · [源码、训练与示例](glueplan_sdk-0.1.13.dev45-source.zip) · [工程师指南](ENGINEER_HANDOFF.md) · [接口索引](SDK_REFERENCE_INDEX.md) · [摘要文件](SHA256SUMS-0.1.13.dev45.txt)
 
-## 已完成的实验
+## 独立求解与固定路径调时
 
-同一款闭门车身的 164 条胶路由四台机械臂加工。以 dev40 从空结果目录独立求出的空间路线为输入，使用本版重新导出及调整既有等待。本版独立整车从零求解的结论待补。工程师初测基准仍为 dev40。
+| 使用目的 | 版本或入口 | 读取的运动数据 |
+|---|---|---|
+| 复现本页独立整车实验 | dev45 wheel 和同版 examples | 登记工站与已训练参数，空结果目录 |
+| 测试已有路线的调时 | `Planner.retime_fleet` | 同一工站完整的 SDK 导出 |
+| 研究通行路径迁移 | [dev47 源码补丁](research/dev47-corridor-transfer.patch) | 本次求解产生的关胶运动，短行程整车实验进行中 |
+
+### 3.2 m 行程，从工站解包到完整导出
+
+四台机械臂在同一闭门车身上各自使用 3.2 m 行程。安装本页 dev45 wheel 后，以空结果目录启动，未读入历史路线。主循环在 321 次调用后接通 159 条，联合恢复再接入 5 条。最终 164 条全部通过共同时间表的离散复核，写出 22 个结果文件。含导出的计算用时约 5 小时 1 分 13 秒。
+
+| 完整胶路 | 末机回位 / s | 四机同时开胶 / s | 六对机械臂合计检查次数 | 最小机间采样净距 / mm |
+|---:|---:|---:|---:|---:|
+| 164 | 291.257 | 2.751 | 376,169 | 14.69 |
+
+[独立求解记录](REAL_STATION_VALIDATION.json) 的 `independent_cold` 给出输入条件和实测统计。时序网络在联合排程中计算了 2,986 次。该次输出的 `human_turn_forwards` 为 0，关于人工调姿模型的作用须查阅专门的对照试验。数据来自单一车型仿真，计算用时和仿真加工周期分别报告。
+
+### 在既有路线中调整等待
+
+同一款闭门车身的 164 条胶路由四台机械臂加工。以 dev40 从空结果目录独立求出的空间路线为输入，使用本版重新导出及调整既有等待。工程师初测基准仍为 dev40。
 
 | 仿真条件 | 完整胶路 | 末机回位 / s | 四机同时开胶 / s | 最小机间采样净距 / mm |
 |---|---:|---:|---:|---:|
@@ -23,10 +41,10 @@
 ```powershell
 python -m pip install "glueplan_sdk-0.1.13.dev45-py3-none-any.whl[geometry,solver,export]"
 python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
-python examples/solve_station.py station.zip work/results --fleet --extract-to work/input --online-connection-rank --continue-on-plateau --export work/output
+python examples/solve_station.py station.zip work/results --fleet --extract-to work/input --online-connection-rank --continue-on-plateau --plane-y 0 --export work/output
 ```
 
-输入是已登记的工站包。首次求解应使用全新结果目录，禁止将其他车身或旧方案的路线复制进去。需要续算时保持同一版本、参数和目录，使用 `--resume`。请根据现场工站登记车辆中面，详细说明见[研究版交接](research_handoff.md)。完整批次导出后，按需在同一工站重新分配等待。
+示例车身中面为 Y = 0 m。换车时将 `--plane-y` 改为登记的中面坐标，单位为米。输入是已登记的工站包。首次求解应使用全新结果目录，禁止将其他车身或旧方案的路线复制进去。中途停止且已有检查点时，改用解包目录作输入，保留原求解设置与结果目录，详见[续算示例](ENGINEER_HANDOFF.md#中断后续算)。请根据现场工站登记车辆中面，详细说明见[研究版交接](research_handoff.md)。完整批次导出后，按需在同一工站重新分配等待。
 
 ```powershell
 python examples/retime_verified.py work/input work/output work/paired --results work/review --max-trials 48
