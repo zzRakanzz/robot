@@ -1,0 +1,856 @@
+GluePlan research candidate 0.1.13.dev47 | Transfer a valve-off entry and schedule a joint trip
+
+Base archive: glueplan_sdk-0.1.13.dev45-source.zip on codex/neural-common-clock
+Base SHA-256: 86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84
+Use this patch alone. It includes the dev46 turn-profile changes and supersedes
+the earlier shared-park experiment. No change to the engineering wheel.
+
+In a fresh copy of the extracted dev45 source:
+git -c core.autocrlf=false apply --check ../dev47-corridor-transfer.patch
+git -c core.autocrlf=false apply ../dev47-corridor-transfer.patch
+python -m pip install .
+python -m unittest discover -s tests -p "test_*.py"
+
+Set --fleet and --plane-y <body_midplane_in_metres> when running the station
+example. Only motions computed for the current job guide the search. The target
+curve, rail segment, arm eligibility and all static and peer checks are retained.
+The initial transfer stage is limited to six complete attempts. A rejected
+attempt leaves the stroke available to the subsequent recovery stages.
+Full short-rail cold evaluation is in progress. For simulation research only.
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,4 +1,16 @@
+ # GluePlan SDK 变更记录
++
++## 0.1.13.dev47（研究候选）
++
++- 使用本次首轮排程中相邻的反侧运动作为入口参考，在目标侧重求腕部和喷口位置，保留原胶路及执行臂限制。需要指定车身中面。
++- 关胶通行时，固定在同一装配上的喷口可复用相同七轴运动。仅合并完全一致的往返路径，保留各段开关胶动作，按共同时间表重查机器人间距。
++- 本轮最多检查 6 条完整入口候选。后续沿胶、进退场和多机时序求解继续处理其余任务。
++
++## 0.1.13.dev46（研究候选）
++
++- 在同一车身模型内复用已完成的关胶转向优化。车身重新加载后重新计算。导轨、基座、关节几何、喷口安装、起始两姿态或转向策略改变时，再求对应曲线。
++- 重新生成后续滑移和退场运动。每次请求仍执行原来的点位与相邻运动检查。复用信息随工站释放，不写入工站压缩包或结果目录。
++- 仅用于研究测试。已启动的 dev45 实验继续用原求解器运行。
+ 
+ ## 0.1.13.dev45（本地研究候选）
+ 
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,12 @@
+-# GluePlan SDK 0.1.13.dev45
++# GluePlan SDK 0.1.13.dev47
++
++研究候选 dev47 在指定车身中面时自动尝试迁移本次求解找到的进退场路径。以米为单位传入 `--plane-y`，如车身中面为 Y=0，可执行 `--fleet --plane-y 0`。沿胶点仍取自目标胶路。候选通过单机检查后，还须进入共同时间表并通过整批复核。
++
++## 0.1.13.dev47（研究候选）
++
++- 在同一车身模型内复用已完成的关胶转向优化。车身重新加载后重新计算。导轨、基座、关节几何、喷口安装、起始两姿态或转向策略改变时，再求对应曲线。
++- 重新生成后续滑移和退场运动。每次请求仍执行原来的点位与相邻运动检查。复用信息随工站释放，不写入工站压缩包或结果目录。
++- 仅用于研究测试。已启动的 dev45 实验继续用原求解器运行。
+ 
+ 恢复胶路时沿用原任务分配的对侧约束。执行臂以实际开胶事件为准。对完全位于一侧的胶路，对侧的前臂和后臂都可参加求解，具体取决于各臂导轨行程、进退场通路和共同时间表。跨中线的胶路保持整段，由一台机械臂执行。
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -4,7 +4,7 @@
+ 
+ [project]
+ name = "glueplan-sdk"
+-version = "0.1.13.dev45"
++version = "0.1.13.dev47"
+ description = "Input-driven reachability-first allocation and cooperative trajectory planning SDK"
+ readme = "README.md"
+ requires-python = ">=3.11"
+diff --git a/src/glueplan/__init__.py b/src/glueplan/__init__.py
+--- a/src/glueplan/__init__.py
++++ b/src/glueplan/__init__.py
+@@ -8,7 +8,7 @@
+ from .timing_seed import project_timing_seed
+ from .slack_overlap import propose_slack_overlap_seeds,propose_joint_phase_seeds,propose_shared_wait_seeds
+ 
+-__version__ = "0.1.13.dev45"
++__version__ = "0.1.13.dev47"
+ __all__ = ["Planner", "StationInput", "InputError", "BackendError", "BackendTimeout",
+            "import_station", "validate", "allocate", "plan", "verify", "export",
+            "optimize_air_path", "verification_sample_indices", "remap_air_wait_nodes", "shortest_retained_air_path", "GeometryCallbackError",
+diff --git a/src/glueplan/_engine/source_manifest.json b/src/glueplan/_engine/source_manifest.json
+--- a/src/glueplan/_engine/source_manifest.json
++++ b/src/glueplan/_engine/source_manifest.json
+@@ -20,7 +20,7 @@
+     },
+     {
+       "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py",
+-      "sha256": "a09e5747ca3a7724754371cf891bcef516ff522601bfb8ec6dea73854debf86d"
++      "sha256": "94ed3d12f0a7d59228966bc51044b7bca4622c095156d87cfda74afae5c6bec6"
+     },
+     {
+       "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/audit_alignment.py",
+@@ -256,7 +256,7 @@
+     },
+     {
+       "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_air_feedback.py",
+-      "sha256": "45f6a4dcd66fb58383c56284565be835f2e0459a6424880977edf89a695a28a7"
++      "sha256": "9c1d433d39d2fadd081523266ab3754de918fb7092120a39d665a68f9d29f2eb"
+     },
+     {
+       "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_checked_transport.py",
+@@ -276,7 +276,7 @@
+     },
+     {
+       "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_cooperative_runtime.py",
+-      "sha256": "6740cf84984915ee3bfd43d9e863d42c878fb35d7514cda4fc6d8c540a992687"
++      "sha256": "59ab535d3090a66931b4447462076f7fabbaa5a68e1150901afcfcad4e084915"
+     },
+     {
+       "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_temporal_feedback.py",
+@@ -713,7 +713,7 @@
+   ],
+   "actual_station_assets_included": false,
+   "cached_execution_results_included": false,
+-  "sdk_algorithm_version": "0.1.13.dev45",
++  "sdk_algorithm_version": "0.1.13.dev47",
+   "sdk_changed_modules": [
+     "current_verified_playback.py",
+     "paper_closed_loop_shared.py",
+@@ -730,7 +730,8 @@
+     "temporal_reservation_policy.py",
+     "curve_mode_planner.py",
+     "worker.py",
+-    "exact_subset_body_adapter.py"
++    "exact_subset_body_adapter.py",
++    "aperture_pivot.py"
+   ],
+   "sdk_new_modules": [
+     "sdk_timing_seed.py",
+@@ -767,6 +768,6 @@
+     "sdk_reservation_windows.py",
+     "surface_guided_entry.py"
+   ],
+-  "sdk_version": "0.1.13.dev45",
+-  "revision": "joint_wait_retiming_from_native_export"
++  "sdk_version": "0.1.13.dev47",
++  "revision": "opposite_corridor_recovery"
+ }
+diff --git a/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py b/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
+--- a/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
++++ b/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
+@@ -317,11 +317,7 @@
+     pass
+ 
+ 
+-def clearance_turn(arm,path,body,budget,*,lead=False):
+-    """Plan only a gun-off detour. Certification uses the original CAD callbacks."""
+-    if not budget():raise _BudgetSpent
+-    nodes=np.asarray(path['q7'],float)
+-    start,level=nodes[:2]
++def _turn_profile(arm,body,start,level,budget,lead):
+     mount=arm.mount
+     parts={4:_part_samples(body.parts[4],.035),
+            6:_part_samples(body.parts[-1],.016)@mount[:3,:3].T+mount[:3,3]}
+@@ -331,6 +327,27 @@
+     if tree is None:return
+     coarse,c0=_band(arm,parts,tree,start,level,refine=False,budget=budget,lead=lead)
+     refined,c1=_band(arm,parts,tree,start,coarse[3],refine=True,budget=budget,lead=lead)
++    return coarse,refined,float(c0),float(c1)
++
++
++def clearance_turn(arm,path,body,budget,*,lead=False,bands=None):
++    """Reuse only the optimized bend. The remaining slide and every CAD check are fresh."""
++    if not budget():raise _BudgetSpent
++    nodes=np.asarray(path['q7'],float)
++    start,level=nodes[:2]
++    profile=None
++    if bands is not None:
++        # The owning body model fixes the CAD. Exact inputs, without rounding.
++        key=(lead,arm.rail_sign,*(np.asarray(x,dtype=float).tobytes() for x in
++             (arm.base_zero,arm.mount,arm.axes,arm.pivots,arm.axis_bounds,nodes[:2])))
++        profile=bands.get(key)
++    if profile is None:
++        profile=_turn_profile(arm,body,start,level,budget,lead)
++        if profile is None:return
++        if bands is not None:
++            if len(bands)>=64:bands.pop(next(iter(bands)))
++            bands[key]=profile
++    coarse,refined,c0,c1=profile
+     # Shift smoothly with the local opening width, within the registered rail.
+     stroke=nodes[1:-1,0]-level[0]
+     fraction=np.clip(np.abs(stroke)/path['proposed_sweep_m'],0,1)
+@@ -673,7 +690,7 @@
+                            obstruction_index=j,turn_trigger=original['failure']['pair'][0])
+ 
+ 
+-def verify_pivot(arm, start, park, vertices, callbacks, *, body=None, anchors=(),exits=()):
++def verify_pivot(arm, start, park, vertices, callbacks, *, body=None, anchors=(),exits=(),turn_bands=None):
+     """Advance through real sampled edges only. Existing exact receipts support resumption."""
+     trials=[]
+     def proposals():
+@@ -725,7 +742,7 @@
+             large_roll=abs(path['q7'][0][4]-path['q7'][1][4])>math.pi/2
+             for lead in (large_roll,not large_roll):
+                 try:
+-                    alternate=clearance_turn(arm,path,body,callbacks.budget,lead=lead)
++                    alternate=clearance_turn(arm,path,body,callbacks.budget,lead=lead,bands=turn_bands)
+                 except _BudgetSpent:
+                     yield None
+                     return
+diff --git a/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_air_feedback.py b/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_air_feedback.py
+--- a/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_air_feedback.py
++++ b/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_air_feedback.py
+@@ -855,7 +855,7 @@
+                  if graph.component(rid,q)['contains_initial']]
+         exits=connected_withdrawals(old.get('withdrawal_points',()),rid,tool,tool_groups,graph)
+         pivot=verify_pivot(geometry.arm(rid,tool),request['target_q7'],request['source_q7'],vertices,callbacks,
+-                           body=geometry.full_geometry,anchors=anchors,exits=exits)
++                           body=geometry.full_geometry,anchors=anchors,exits=exits,turn_bands=geometry.turn_bands)
+         record(dict(stage='aperture_pivot',prior_opening_contacts=observed,**pivot))
+     if pivot and pivot['status'] in ('pending','checked'):
+         driver=dict(method='aperture_pivot',expansions=[],new_direct_failures=[],resume_checkpoint=resume_checkpoint,
+diff --git a/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_cooperative_runtime.py b/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_cooperative_runtime.py
+--- a/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_cooperative_runtime.py
++++ b/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_cooperative_runtime.py
+@@ -109,8 +109,9 @@
+             cache=ExpandedSubsetBVHCache(self.geometry_module,full,physical,**settings)
+             body=ExpandedSubsetBodySurfaces(self.geometry_module,full,cap_m,cache)
+             record=dict(full_geometry=full,geometry_module=self.geometry_module,binding=binding,
+-                body=body,adapter_reuses=0)
++                body=body,adapter_reuses=0,turn_bands={})
+             self.station.shared_resources['paper_exact_body_model']=record
++        self.turn_bands=record['turn_bands']
+         self.body=record['body'];self.full_geometry=full;self.body_model_reused=reused
+         self.body_model_cache_metadata=dict(model_cache_only=True,cached_distance_observations=0,
+             reused_for_this_source=reused,adapter_reuses=record['adapter_reuses'],
+diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
+--- a/src/glueplan/fleet_repair.py
++++ b/src/glueplan/fleet_repair.py
+@@ -518,15 +518,119 @@
+     return winner
+ 
+ 
++def _shared_park_trip(path, trips, *, same_mount=False):
++    """Join whole strokes at identical valve-off states inside a launch wait.
++
++    Each kept edge retains its original outlet and interval. Parts of
++    the final dry return may be traversed backwards to reach the first
++    entry. No straight chord is substituted for an existing motion.
++    """
++    from .window_schedule import _join
++    lead,tail=path['events'][0],path['events'][-1]
++    t,q=path['time_s'],path['q7']
++    if (lead['phase']!='wait' or lead.get('task') is not None or
++            tail['phase']!='exit' or not tail.get('tool') or tuple(q[-1])!=tuple(q[0])):
++        return
++    if len(trips)<2:return
++    tasks=set()
++    for trip in trips:
++        events=trip['events']
++        if [e['phase'] for e in events]!=['air','glue','exit']:return
++        tool=events[1].get('tool')
++        if not tool or (not same_mount and tool!=tail['tool']):return
++        if any(e.get('tool')!=tool for e in events):return
++        if tuple(trip['q7'][0])!=tuple(trip['q7'][-1]):return
++        tasks.add(events[1]['task'])
++    if len(tasks)!=len(trips):return
++    last={tuple(v):k for k,v in enumerate(q) if t[k]>=tail['start']}
++    f=last.get(tuple(trips[0]['q7'][0]))
++    g=last.get(tuple(trips[-1]['q7'][-1]))
++    if f is None or g is None:return
++    lo=[0]*len(trips)
++    hi=[len(p['q7'])-1 for p in trips]
++    saved=0.
++    for m,(first,second) in enumerate(zip(trips,trips[1:])):
++        a,b=first['time_s'],second['time_s']
++        left={}
++        for i,x in enumerate(first['q7']):
++            if a[i]>first['events'][-1]['start']:
++                left.setdefault(tuple(x),i)
++        gates=[(a[-1]-a[left[tuple(x)]]+b[j],left[tuple(x)],j)
++               for j,x in enumerate(second['q7'])
++               if b[j]<second['events'][0]['end'] and tuple(x) in left]
++        if not gates:return
++        gain,hi[m],lo[m+1]=max(gates)
++        saved+=gain
++    if saved<=0:return
++    parts=[]
++    if f<len(t)-1:
++        parts.append(dict(time_s=[t[-1]-u for u in t[f:][::-1]],q7=q[f:][::-1],
++            events=[dict(tail,start=0.,end=t[-1]-t[f],phase='air',task=trips[0]['events'][1]['task'])]))
++    for p,i,j in zip(trips,lo,hi):
++        clock=p['time_s']
++        u=[v-clock[i] for v in clock[i:j+1]]
++        events=[dict(e,start=e['start']-clock[i],end=e['end']-clock[i]) for e in p['events']]
++        events[0]['start']=0.
++        events[-1].update(phase='air',end=u[-1])
++        parts.append(dict(time_s=u,q7=p['q7'][i:j+1],events=events))
++    if g<len(t)-1:
++        parts.append(dict(time_s=[u-t[g] for u in t[g:]],q7=q[g:],
++            events=[dict(tail,start=0.,end=t[-1]-t[g],task=trips[-1]['events'][1]['task'])]))
++    else:
++        parts[-1]['events'][-1]['phase']='exit'
++    group=_join(parts)
++    if group['time_s'][-1]<=lead['end']:
++        return group,saved
++
++
++def _park_groups(path,trips,r,arms,limit):
++    # Use a bounded set of orders, grouping nozzle choices before switching.
++    # Only outlets on the same rigid assembly may share a dry motion.
++    if len(trips)<2 or path['events'][0]['phase']!='wait':return
++    tip=path['events'][-1].get('tool')
++    if not tip:return
++    ref=arms.get((r,tip)) if arms else None
++    def compatible(t):
++        if t==tip:return True
++        if ref is None or (r,t) not in arms:return False
++        return np.array_equal(ref.mount,arms[r,t].mount)
++    work=[p for p in trips[:limit] if all(compatible(e.get('tool')) for e in p['events'])]
++    work.sort(key=lambda p:(p['events'][0]['tool']!=tip,p['events'][0]['tool']))
++    for size in range(len(work),1,-1):
++        for group in islice(combinations(work,size),limit):
++            proposal=_shared_park_trip(path,group,same_mount=ref is not None)
++            if proposal:yield proposal
++
++
+ def retry_peer_conflicts(fleet, rejected, pose, distance, *, forecast=None, limit=32,
+-                         qualified_air_duration=None):
++                         qualified_air_duration=None, arms=None):
+     """Reinsert same-run closed excursions after reservation times change."""
+     if not rejected or not fleet['pending'] or limit<=0:
+         return fleet
+     current=fleet
+     tested=0
+     accepted=[]
+-    for proposal in sorted(rejected,key=lambda v:v['trip']['time_s'][-1]):
++    proposals=sorted(rejected,key=lambda v:v['trip']['time_s'][-1])
++    by_robot={}
++    for item in proposals:
++        if item.get('stage')=='static_pass':
++            by_robot.setdefault(item['robot'],[]).append(item['trip'])
++    for r,trips in by_robot.items():
++        initial=current['paths'][r]
++        for group,saved in _park_groups(initial,trips,r,arms,limit):
++            if tested>=limit//2:break
++            tasks=[e['task'] for e in group['events'] if e['phase']=='glue']
++            if not set(tasks)<=set(current['pending']):continue
++            tested+=1
++            outcome=_reserve_park_group(current['paths'],r,group,initial['events'][0]['end'],
++                                        pose,distance,.007,.025,.5)
++            if outcome is None:continue
++            accepted.append(dict(robot=r,tasks=tasks,anchor=0,advance_s=outcome['advance_s'],
++                                 shared_dry_s=saved,group_start_s=outcome['group_start_s']))
++            current=dict(current,paths=outcome['paths'],report=outcome['report'],
++                         pending=[k for k in current['pending'] if k not in tasks])
++            break
++    for proposal in proposals:
+         if tested>=limit:break
+         r=proposal['robot']
+         trip=proposal['trip']
+diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
+--- a/src/glueplan/station_fleet.py
++++ b/src/glueplan/station_fleet.py
+@@ -448,7 +448,7 @@
+     start=_resume_recovery(checkpoint,key,launch,curves,pose,distance)
+     from .base_windows import base_windows
+     initial_pairs=base_windows(launch['paths'],physical,geo.geometry)
+-    mode_digest=_digest([hints,partials,'air_anchor_v7',rail,joints.tolist(),request['max_trials']])
++    mode_digest=_digest([hints,partials,'air_anchor_v8',rail,joints.tolist(),request['max_trials']])
+     search_state=start.get('search_state') if start.get('mode_digest')==mode_digest else None
+     if start is not launch:
+         progress(dict(stage='fleet_restored',pending_task_ids=start['pending'],
+@@ -470,7 +470,7 @@
+     from .opening_modes import opening_modes
+     plane=request.get('reflection_plane_y_m')
+     trace_history=on_trace_finish=None
+-    if key and (start is launch or (search_state or {}).get('projection_cursor')) and plane is not None and request['max_trials']:
++    if key and (not search_state or search_state.get('projection_cursor')) and plane is not None and request['max_trials']:
+         trace_key=_digest([key,mode_digest,request['max_trials'],plane])
+         trace_history,on_trace_finish=_trace_history(out/'trace_history.json',trace_key)
+         if trace_history:
+@@ -495,6 +495,31 @@
+                           [sha256(Path(__file__).with_name(name+'.py').read_bytes()).hexdigest()
+                            for name in ('joint_entry','opposite_entry','frontiers','opening_sweep')]])
+         entry_solver=_resume_entries(out/'entry_groups.json',entry_key,joint_entry,event)
++    if start is launch and plane is not None and request['max_trials']:
++        from .transfer_corridor import restore_entries
++        completed={e['task'] for path in launch['paths'].values()
++                   for e in path['events'] if e['phase']=='glue'}
++        missing=sorted(set(curves)-completed)
++        if completed and missing:
++            base=dict(paths=launch['paths'],pending=missing,report=launch['report'])
++            lift=restore_entries(base,curves,arms,clearance,duration,pose,distance,
++                                 plane=plane,allowed=allowed,limit=min(6,request['max_trials']),
++                                 forecast=reservation_forecast(ranker),
++                                 air_duration=air_duration(arms,rail,joints,air,speed_ok),progress=event)
++            if len(lift['pending'])<len(missing):
++                rows=[]
++                for v in lift['peer_retry']['accepted']:
++                    for k in v['tasks']:
++                        tool=next(e['tool'] for e in lift['paths'][v['robot']]['events']
++                                  if e['phase']=='glue' and e['task']==k)
++                        rows.append(dict(stage='accepted',method='transferred_corridor',
++                                         task=k,robot=v['robot'],tool=tool,group_tasks=v['tasks'],
++                                         anchor=v['anchor'],advance_s=v['advance_s'],
++                                         shared_dry_s=v.get('shared_dry_s',0.)))
++                snapshot=dict(paths=lift['paths'],pending=lift['pending'],report=lift['report'],
++                              attempts=rows,accepted=rows[-1])
++                accepted(snapshot)
++                start=snapshot
+     deferred={}
+     fleet=recover_missing(start['paths'],curves,arms,clearance,duration,pose,distance,
+         entry_solver=entry_solver,deferred=deferred,allowed_owners=allowed,
+@@ -616,7 +641,7 @@
+         progress(dict(stage='fleet_recovery',message='按调整后的共同时间表复核进退场连接'))
+         fleet=retry_peer_conflicts(fleet,deferred.values(),pose,distance,
+             qualified_air_duration=air_duration(arms,rail,joints,air,speed_ok),
+-            forecast=reservation_forecast(ranker),limit=request['max_trials'])
++            forecast=reservation_forecast(ranker),limit=request['max_trials'],arms=arms)
+         summary['peer_retry']=fleet.get('peer_retry')
+         finish_phase('peer_retry')
+     fleet=align_park_departure(fleet,pose,distance,limit=min(24,request['max_trials']))
+diff --git a/src/glueplan/transfer_corridor.py b/src/glueplan/transfer_corridor.py
+new file mode 100644
+--- /dev/null
++++ b/src/glueplan/transfer_corridor.py
+@@ -0,0 +1,212 @@
++"""Reconstruct a valve-off entry on the other side of the current workpiece.
++
++Source motions supply a guide only. A target stroke keeps its own coordinates,
++knot order and allowed owners. No input here is a route from an earlier job.
++"""
++from collections import defaultdict
++from functools import lru_cache
++
++import numpy as np
++from scipy.spatial import cKDTree
++
++from .opening_modes import dry_indices
++from .opposite_entry import _mirror_trace
++from .rail_seeds import follow_target
++from .reflected_seeds import reflected_neighbors
++from .route_recovery import recover_trip
++
++_SCALE=np.array([1.5,1.,1.,1.,.45,.55,.35])
++
++
++def _fit_links(a,x,dy,dz,*,target=None):
++    # A rail and six moving joints. Translate the long link at both ends,
++    # and preserve the jet point. Once attached to the curve, fit the actual
++    # target in the vehicle frame, retaining the link reference as a soft cost.
++    shift=np.array([0.,dy,dz])
++    lo,hi=a.axis_bounds.T
++    def pose(q):
++        c=a.transforms(q)
++        piv=np.array([t[:3,:3]@u+t[:3,3]for t,u in zip(c,a.pivots)])
++        axes=np.array([t[:3,:3]@u for t,u in zip(c,a.axes)])
++        pts=np.array([piv[2],piv[4],a.process_point_from_chain(c)[0]])
++        J=np.zeros((3,3,7))
++        J[:,0,0]=a.rail_sign
++        for i,k in enumerate((2,4,6)):
++            J[i,:,1:k+1]=np.cross(axes[:k],pts[i]-piv[:k]).T
++        return pts,J.reshape(9,7)
++    p=np.array(x,copy=True)
++    src,J=pose(p)
++    ref=src+shift
++    if target is not None:ref[-1]=target
++    D=np.diag([.003]*4+[.005,.004,.009])
++    weights=np.repeat([.22,1.,1. if target is None else 64.],3)
++    for i in range(6 if target is not None else 3):
++        if i:src,J=pose(p)
++        err=(ref-src).ravel()
++        A=J.T*weights
++        dq=np.linalg.solve(A@J+D,A@err+D@(x-p))
++        p=np.clip(p+np.clip(dq,-.12,.12),lo,hi)
++    return follow_target(a,p,target) if target is not None else p
++
++
++def _guide_pairs(paths,curves,pending,arms,plane,allowed):
++    donors={e['task']:(r,e) for r,p in paths.items() for e in p['events']
++            if e['phase']=='glue' and e['task'] in curves}
++    pairs=defaultdict(list)
++    for d,k,s in reflected_neighbors(curves,donors,pending,centre_y=plane,radius=.18):
++        src,e=donors[s]
++        t=e['tool']
++        if (src,t) not in arms:continue
++        a=arms[src,t]
++        if getattr(a,'joint_count',None)!=6:continue
++        p=paths[src]
++        ts=p['time_s']
++        i,j=ts.index(e['start']),ts.index(e['end'])
++        q=np.asarray(p['q7'][i:j+1])
++        for dest in sorted(paths):
++            if dest==src or (dest,t) not in arms:continue
++            if allowed is not None and dest not in allowed[k]:continue
++            b=arms[dest,t]
++            if (a.base_zero[1,3]-plane)*(b.base_zero[1,3]-plane)>=0:continue
++            if not b.rail_sign:continue
++            test=_mirror_trace(q,a,b)
++            if test is None:continue
++            if np.min(abs(test[:,0]-np.clip(test[:,0],*b.axis_bounds[0])))>.05:continue
++            pairs[src,dest].append((d,k,s,i,j,t))
++    return sorted(pairs.items(),key=lambda row:-len(row[1]))
++
++
++def _refine_bridge(samples,valid,lo,hi):
++    """Reinsert a bend removed by a rejected shortcut, in source order."""
++    kept=[]
++    stack=[(lo,hi)]
++    while stack:
++        i,j=stack.pop()
++        x,y=samples[i],samples[j]
++        n=max(10,int(np.ceil(max(abs(y-x)/np.array([.012]+[.018]*6)))))
++        if all(valid(x+(k/n)*(y-x)) for k in sorted(range(1,n),key=lambda k:abs(k-n/2))):
++            kept.append(j)
++            continue
++        if j<=i+1:return None
++        delta=(y-x)*_SCALE
++        off=(samples[i+1:j]-x)*_SCALE
++        err=np.linalg.norm(off-np.outer(np.clip(off@delta/(delta@delta+1e-20),0,1),delta),axis=1)
++        mid=next((i+1+k for k in np.argsort(-err)[:5] if valid(samples[i+1+k])),None)
++        if mid is None:return None
++        stack.extend(((mid,j),(i,mid)))
++    return kept
++
++
++def _shorten(trace,valid):
++    i=0
++    cuts=[]
++    while i<len(trace)-1:
++        for j in range(len(trace)-1,i,-1):
++            if not valid(trace[j]):continue
++            if all(valid(trace[i]+f*(trace[j]-trace[i])) for f in (.5,.25,.75,.1,.9,.375,.625,.875,.125)):
++                cuts.append(j)
++                i=j
++                break
++        else:return None
++    return cuts
++
++
++def _options(paths,curves,arms,src,dst,neighbors,plane):
++    source,recipient=paths[src],paths[dst]
++    ids=dry_indices(recipient)
++    if not len(ids):return
++    tree=cKDTree(np.array(recipient['q7'])[ids]*_SCALE)
++    ref=next(e['tool'] for e in source['events'] if e['phase']=='glue')
++    if (dst,ref) not in arms or (src,ref) not in arms:ref=neighbors[0][-1]
++    a,b=arms[src,ref],arms[dst,ref]
++    q=np.asarray(source['q7'])
++    mirrored=_mirror_trace(q,a,b)
++    if mirrored is None:return
++    y=np.clip(mirrored,*b.axis_bounds.T)
++    delta=(2*plane-a.base_zero[1,3]-b.base_zero[1,3],a.base_zero[2,3]-b.base_zero[2,3])
++    phase=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(y,axis=0)*_SCALE,axis=1))]
++    sampled=np.unique(np.r_[np.searchsorted(phase,np.arange(0,phase[-1],.055)),len(y)-1])
++    guide=np.array([_fit_links(b,y[i],*delta) for i in sampled])
++    cost,h=tree.query(guide*_SCALE)
++    if min(cost)>.28:return
++    options=[]
++    trees={}
++    for d,k,s,i,j,t in neighbors:
++        if s not in trees:
++            xyz=np.array([arms[src,t].process_point(x)[0] for x in q[i:j+1]])
++            xyz[:,1]=2*plane-xyz[:,1]
++            trees[s]=cKDTree(xyz)
++        for n in (0,len(curves[k])-1):
++            gap,m=trees[s].query(curves[k][n])
++            end=i+m
++            stretch=abs(phase[sampled]-phase[end])
++            gain=np.where(cost<=.28,cost+stretch*.14,np.inf)
++            u=np.argmin(gain)
++            score=gain[u]+3*gap+d+.3*stretch[u]
++            options.append((score,k,s,n,end,u,t))
++    @lru_cache(maxsize=8192)
++    def fitted(i):
++        # With the valve closed the guide belongs to the carrier, not to an
++        # outlet. Use one joint sequence across the fixed nozzle assembly.
++        return _fit_links(b,y[i],*delta)
++    for score,k,s,n,end,u,t in sorted(options):
++        if not np.array_equal(arms[dst,t].mount,b.mount):continue
++        yield k,s,n,t,score,int(ids[h[u]]),int(sampled[u]),int(end),y,delta,sampled,guide,fitted
++
++
++def _approach(start,end,anchor,goal,sampled,guide,fitted,clear):
++    way=np.flatnonzero((sampled>=min(start,end)) & (sampled<=max(start,end)) & (sampled!=end))
++    if end<start:way=way[::-1]
++    cuts=_shorten([anchor,*guide[way],goal],clear)
++    if cuts is None:return
++    step=1 if end>=start else -1
++    trace=np.array([anchor,*[fitted(i) for i in range(start,end+step,step)],goal])
++    marks=[0,*[1+abs(int(sampled[way[j-1]])-start) for j in cuts[:-1]],len(trace)-1]
++    if any(not clear(trace[i])for i in marks[1:-1]):return
++    via=[]
++    for i,j in zip(marks,marks[1:]):
++        part=_refine_bridge(trace,clear,i,j)
++        if part is None:return
++        via.extend(part)
++    return trace[via[:-1]].tolist(),len(via)-len(cuts)
++
++
++def corridor_trials(paths,curves,pending,arms,clearance,duration,*,plane,allowed,limit,progress=None):
++    """Yield only complete static trips. The reservation layer checks peers."""
++    if plane is None or limit<=0 or not pending:return
++    tried=set()
++    remaining=limit*8
++    for (src,dst),neighbors in _guide_pairs(paths,curves,pending,arms,plane,allowed):
++        for k,s,n,t,score,i,start,end,y,delta,sampled,guide,fitted in _options(
++                paths,curves,arms,src,dst,neighbors,plane):
++            if k in tried:continue
++            if remaining<=0:return
++            remaining-=1
++            a=arms[dst,t]
++            def safe(x):return clearance(dst,t,x)
++            def valid(x):return safe(x)>=.001
++            q=_fit_links(a,y[end],*delta,target=curves[k][n])
++            if q is None or not valid(q):continue
++            entry=_approach(start,end,np.asarray(paths[dst]['q7'][i]),q,sampled,guide,fitted,valid)
++            if entry is None:continue
++            via,bends=entry
++            tried.add(k)
++            seed=dict(robot=dst,tool=t,q=q.tolist(),goal=n,index=i,approach_path=via)
++            row=dict(task=k,robot=dst,tool=t,donor=s,source_robot=src,restored_bends=bends)
++            if progress:progress(dict(row,stage='corridor_probe'))
++            trial=recover_trip(k,curves[k],paths[dst],a,seed,safe,
++                    lambda x,z,on:duration(dst,t,x,z,on),anchors=0,
++                    clearance_cap=getattr(clearance,'upper_bound_m',np.inf))
++            if progress:progress(dict(row,stage='corridor_result',result=trial['stage'],
++                                      blocked_u=trial.get('feedback',{}).get('blocked_u')))
++            if trial['stage']=='static_pass':yield trial
++            if len(tried)>=limit:return
++
++def restore_entries(fleet,curves,arms,clearance,duration,pose,distance,*,plane,allowed,
++                    limit,forecast=None,air_duration=None,progress=None):
++    from .fleet_repair import retry_peer_conflicts
++    trips=list(corridor_trials(fleet['paths'],curves,fleet['pending'],arms,clearance,duration,
++                               plane=plane,allowed=allowed,limit=limit,progress=progress))
++    if not trips:return fleet
++    return retry_peer_conflicts(fleet,trips,pose,distance,forecast=forecast,limit=limit,
++                                qualified_air_duration=air_duration,arms=arms)
+diff --git a/tests/test_aperture_pivot.py b/tests/test_aperture_pivot.py
+--- a/tests/test_aperture_pivot.py
++++ b/tests/test_aperture_pivot.py
+@@ -13,6 +13,79 @@
+ 
+ 
+ class NearEndTests(unittest.TestCase):
++    def test_reuse_only_the_turn_for_an_unchanged_model_and_endpoints(self):
++        arm,s,e,_=fixture(-1.,2.,.04)
++        arm.mount=np.eye(4)
++        e[0]=0.
++        path=dict(q7=[s.tolist(),e.tolist(),e.tolist(),s.tolist()],
++                  gate=dict(width=.2),proposed_sweep_m=.1)
++        cache={}
++        body=object()
++        def profile(arm,body,start,end,budget,lead):
++            return np.linspace(start,end,9),np.linspace(start,end,10),1.,2.
++        def run(lead=False,saved=cache):
++            return clearance_turn(arm,path,body,lambda:True,lead=lead,bands=saved)
++        with patch('aperture_pivot._turn_profile',side_effect=profile) as compute:
++            first=run()
++            first['q7'][2][1]=123.
++            path['q7'][2][0]=.02
++            path['gate']['width']=.4
++            second=run()
++            self.assertEqual(compute.call_count,1)
++            self.assertNotEqual(second['q7'][2][1],123.)
++            self.assertAlmostEqual(second['q7'][-2][0],.0208)
++            self.assertEqual(run(saved={}),second)
++            run(lead=True)
++            arm.mount[1,3]+=.001
++            run()
++            arm.axis_bounds[0,1]+=.01
++            run()
++            arm.base_zero[0,3]+=.01
++            run()
++            path['q7'][1][2]+=1e-10
++            run()
++            self.assertEqual(compute.call_count,7)
++            with self.assertRaises(_BudgetSpent):
++                clearance_turn(arm,path,body,lambda:False,bands=cache)
++            self.assertEqual(compute.call_count,7)
++
++    def test_interrupted_profile_is_not_retained(self):
++        arm,s,e,_=fixture(-1.,2.,.04)
++        arm.mount=np.eye(4)
++        cache={}
++        with patch('aperture_pivot._turn_profile',side_effect=_BudgetSpent):
++            with self.assertRaises(_BudgetSpent):
++                clearance_turn(arm,dict(q7=[s,e]),object(),lambda:True,bands=cache)
++        self.assertEqual(cache,{})
++
++    def test_repeated_bend_rechecks_collision_and_discards_rejected_motion(self):
++        inputs=fixture(-1.,4.,2.)
++        inputs[0].mount=np.eye(4)
++        path=next(pivot_paths(*inputs))
++        body=object()
++        seen=[]
++        bands={}
++        def check(first,last):
++            seen.append(tuple(last))
++            return dict(valid=False,witness=dict(pair=['LINK04','doors:3']))
++        cb=SimpleNamespace(observe=lambda q:dict(valid=True),budget=lambda:True,
++                           edge_check=check)
++        def profile(arm,body,start,end,budget,lead):
++            return np.linspace(start,end,9),np.linspace(start,end,10),1.,2.
++        with patch('aperture_pivot._turn_profile',side_effect=profile) as solve:
++            for i in range(2):
++                seen.clear()
++                with patch('aperture_pivot.pivot_paths',return_value=iter([path])):
++                    result=verify_pivot(*inputs,cb,body=body,turn_bands=bands)
++                self.assertEqual(result['status'],'exhausted')
++                self.assertTrue(any(x.get('surface_turn') for x in result['trials']))
++                if i==0:
++                    first=list(seen)
++                    self.assertGreaterEqual(len(first),3)
++                else:
++                    self.assertEqual(seen,first)
++                self.assertEqual(solve.call_count,2)
++
+     def test_plain_slide_blocked_inside_edge_rejects_before_prefix(self):
+         start=[0.]*7
+         path=dict(gate=dict(kind='folded_withdrawal'),folded_return=True,
+diff --git a/tests/test_park_corridor.py b/tests/test_park_corridor.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_park_corridor.py
+@@ -0,0 +1,93 @@
++import unittest
++from copy import deepcopy
++from glueplan.fleet_repair import _shared_park_trip, retry_peer_conflicts
++from glueplan.insertions import _check_clock
++
++def motion(times, positions, labels):
++    return dict(q7=[[x] for x in positions],time_s=times,
++        events=[dict(start=a,end=b,phase=p,task=t,tool='tip') for a,b,p,t in labels])
++
++def setup():
++    base=motion([0,20,21,22,23,24],[0,0,5,4,1,0],
++        [(0,20,'wait',None),(20,21,'air','a'),(21,22,'glue','a'),(22,24,'exit','a')])
++    def out(k,z):
++        return motion([0,1,2,3,4,5],[1,2,z,z+1,2,1],
++            [(0,2,'air',k),(2,3,'glue',k),(3,5,'exit',k)])
++    return base,out('b',3),out('c',6)
++
++class PairedRecovery(unittest.TestCase):
++    def test_common_dry_branch_only(self):
++        base,A,B=setup()
++        original=deepcopy((base,A,B))
++        merged,saved=_shared_park_trip(base,[A,B])
++        _check_clock(merged)
++        self.assertEqual((base,A,B),original)
++        self.assertEqual(saved,2)
++        self.assertEqual(merged['q7'],[[i] for i in [0,1,2,3,4,2,6,7,2,1,0]])
++        self.assertEqual(merged['time_s'],list(range(11)))
++        self.assertEqual([(e['task'],e['start'],e['end']) for e in merged['events']
++                          if e['phase']=='glue'],[('b',3,4),('c',6,7)])
++
++    def test_cannot_join_across_incompatible_events(self):
++        for change in ('duplicate','tool','tiny_gap','not_closed','no_slack','no_return'):
++            base,A,B=setup()
++            if change=='duplicate':B=A
++            if change=='tool':B['events'][1]['tool']='other'
++            if change=='tiny_gap':B['q7'][1][0]+=1e-8
++            if change=='not_closed':B['q7'][-1]=[0]
++            if change=='no_slack':
++                base['time_s']=[0,3,4,5,6,7]
++                for e in base['events']:
++                    e.update(start=max(0,e['start']-17),end=e['end']-17)
++            if change=='no_return':base['q7'][-2]=[7]
++            self.assertIsNone(_shared_park_trip(base,[A,B]),change)
++
++    def test_reenter_from_wait_and_verify(self):
++        base,A,B=setup()
++        peer=motion([0,24],[20,20],[(0,24,'wait',None)])
++        fleet=dict(paths={'x':base,'y':peer},pending=['b','c','d'])
++        rejected=[dict(robot='x',stage='static_pass',trip=v) for v in [A,B]]
++        ret=retry_peer_conflicts(fleet,rejected,lambda r,q:q[0],lambda a,b:abs(b-a))
++        self.assertEqual(ret['pending'],['d'])
++        self.assertTrue(ret['report']['passed'])
++        self.assertEqual(ret['report']['makespan_s'],24.)
++        self.assertEqual(ret['peer_retry']['accepted'][0]['shared_dry_s'],2.)
++        self.assertEqual(fleet['pending'],['b','c','d'])
++
++    def test_peer_contact_never_accepted(self):
++        base,A,B=setup()
++        peer=motion([0,24],[6.5,6.5],[(0,24,'wait',None)])
++        fleet=dict(paths={'x':base,'y':peer},pending=['b','c'])
++        rejected=[dict(robot='x',stage='static_pass',trip=v) for v in [A,B]]
++        ret=retry_peer_conflicts(fleet,rejected,lambda r,q:q[0],lambda a,b:abs(b-a))
++        self.assertIn('c',ret['pending'])
++        self.assertFalse(any('shared_dry_s' in v for v in ret['peer_retry']['accepted']))
++
++    def test_mixed_outlets_require_rigid_mount_and_closed_valve(self):
++        import numpy as np
++        from types import SimpleNamespace
++        from glueplan.fleet_repair import _park_groups
++        from glueplan.fleet_export import transitions
++        base,A,B=setup()
++        for e in B['events']: e['tool']='side'
++        arms={('x','tip'):SimpleNamespace(mount=np.eye(4)),
++              ('x','side'):SimpleNamespace(mount=np.eye(4))}
++        self.assertFalse(list(_park_groups(base,[A,B],'x',None,8)))
++        arms['x','side'].mount[0,3]=.1
++        self.assertFalse(list(_park_groups(base,[A,B],'x',arms,8)))
++        arms['x','side'].mount[0,3]=0.
++        path,saved=next(_park_groups(base,[A,B],'x',arms,8))
++        self.assertEqual(saved,2.)
++        events=transitions('x',path,'tip')
++        self.assertEqual([r['tool_symbol'] for r in events if r['event_code']=='DISPENSE_ON'],['tip','side'])
++        self.assertEqual([r['glue_on'] for r in events if r['event_code']=='NOZZLE_SELECT'],[False,False])
++
++    def test_three_strokes_preserve_all_glue_motion(self):
++        base,A,B=setup()
++        C=deepcopy(B)
++        for e in C['events']:e['task']='c2'
++        group,saved=_shared_park_trip(base,[A,B,C])
++        _check_clock(group)
++        self.assertEqual(saved,4)
++        self.assertEqual([v['task'] for v in group['events'] if v['phase']=='glue'],['b','c','c2'])
++        self.assertEqual(group['q7'][0],group['q7'][-1])
+diff --git a/tests/test_transfer_corridor.py b/tests/test_transfer_corridor.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_transfer_corridor.py
+@@ -0,0 +1,39 @@
++import unittest
++from types import SimpleNamespace
++
++import numpy as np
++
++from glueplan.transfer_corridor import _guide_pairs, _refine_bridge, corridor_trials
++
++
++class TransferTests(unittest.TestCase):
++    def test_reinstate_corner(self):
++        p=np.zeros((3,7))
++        p[:,0]=[0,.10,.20]
++        p[1,1]=.10
++        def clear(q):return abs(q[0]-.1)>.03 or q[1]>.04
++        self.assertEqual(_refine_bridge(p,clear,0,2),[1,2])
++        self.assertEqual(_refine_bridge(p,lambda q:True,0,2),[2])
++        self.assertIsNone(_refine_bridge(p,lambda q:abs(q[0]-.1)>.03,0,2))
++
++    def test_moved_plane_and_owner_filter(self):
++        def arm(y):
++            m=np.eye(4)
++            m[1,3]=y
++            return SimpleNamespace(joint_count=6,base_zero=m,axes=np.tile(np.eye(3),(2,1)),
++                                   rail_sign=1,axis_bounds=np.tile([-.5,.5],(7,1)))
++        arms={('one','port'):arm(2.),('two','port'):arm(4.)}
++        paths={'one':dict(events=[dict(phase='glue',task='leaf',tool='port',start=0.,end=1.)],
++                          q7=np.zeros((2,7)),time_s=[0.,1.]),'two':dict(events=[])}
++        curves={'leaf':[[.1,3.5,0],[0,3.5,0]],'twig':[[0,2.5,0],[.1,2.5,0]]}
++        def pairs(y,owner):return _guide_pairs(paths,curves,['twig'],arms,y,{'twig':[owner]})
++        self.assertFalse(pairs(0.,'two'))
++        self.assertFalse(pairs(3.,'one'))
++        self.assertEqual(pairs(3.,'two'),[(('one','two'),[(0.,'twig','leaf',0,1,'port')])])
++        arms['two','port'].base_zero[0,3]=2.
++        self.assertFalse(pairs(3.,'two'))
++
++    def test_disabled_without_plane_or_budget(self):
++        for y,b in [(None,4),(0.,0)]:
++            self.assertEqual(list(corridor_trials({}, {}, ['x'], {}, None, None,
++                                                 plane=y,allowed=None,limit=b)),[])
