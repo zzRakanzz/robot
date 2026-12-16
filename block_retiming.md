@@ -37,3 +37,4 @@ candidate = refine_blocks(
 该接口返回候选，`accepted` 和 `joint_verified` 均保持 false。须重新生成共同时间表，按当前工站约束检查所有机对、所有指令边界、速度和终态后，再单独登记验证结论。调时不会缩短导轨实际位移，也可能降低部分机器人共同开胶的时长。默认规划入口和工程师安装包保持原有行为。
 
 [分组预约](reservation_alignment.md) · [速度余量](clock_margin.md)
+

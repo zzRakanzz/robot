@@ -1,43 +1,42 @@
-# GluePlan SDK 0.1.13.dev17
+# GluePlan SDK 0.1.13.dev45
 
-[安装包](glueplan_sdk-0.1.13.dev17-py3-none-any.whl) · [源码、训练与示例](glueplan_sdk-0.1.13.dev17-source.zip) · [校验值](SHA256SUMS-0.1.13.dev17.txt) · [工程师交接](ENGINEER_HANDOFF.md)
+本开发分支用于多机器人连续涂胶工站的离线求解和联调。新增 `Planner.retime_fleet`，可在已核验的胶路上重新安排关胶等待，独立输出各臂七轴时间表、喷口、开关胶事件和等待区间。新工站以登记的机器人、曲线、实体和导轨区间为输入。
 
-## 整车空目录实验
+[下载 wheel](glueplan_sdk-0.1.13.dev45-py3-none-any.whl) · [源码、训练与示例](glueplan_sdk-0.1.13.dev45-source.zip) · [工程师指南](ENGINEER_HANDOFF.md) · [接口索引](SDK_REFERENCE_INDEX.md) · [摘要文件](SHA256SUMS-0.1.13.dev45.txt)
 
-冻结源码从未使用的结果目录启动，首次连通 153 条，恢复阶段增加 11 条。最终 164 条任务各执行一次，四台机械臂全部回到起始轴位姿。共同时间表中六对机械臂通过离散干涉复核。
+## 已完成的实验
 
-| 指标 | 记录 |
-|---|---:|
-| 仿真完工时间 | 484.198 s |
-| 四机同时开胶 | 4.473 s |
-| 规划调用 | 356 / 550 |
-| 时序网络前向计算 | 4725 |
-| 本次求解及导出墙钟时间 | 8.14 h |
+同一款闭门车身的 164 条胶路由四台机械臂加工。以 dev40 从空结果目录独立求出的空间路线为输入，使用本版重新导出及调整既有等待。本版独立整车从零求解的结论待补。工程师初测基准仍为 dev40。
 
-实验使用独立源码进程。安装后核对了全部 251 个运行文件的摘要，并执行了 1059 项回归测试。整车实验只覆盖一个已登记车型。计算时间随硬件和工站变化，结果尚未经过实机测试。现场模型、程序、胶路与执行记录由工站提供方单独交接。
+| 仿真条件 | 完整胶路 | 末机回位 / s | 四机同时开胶 / s | 最小机间采样净距 / mm |
+|---|---:|---:|---:|---:|
+| 原时间表 | 164 | 218.472 | 3.621 | 16.83 |
+| 联合调时，网络排序 | 164 | 217.022 | 5.799 | 19.32 |
+| 联合调时，数值排序 | 164 | 217.022 | 5.799 | 19.32 |
 
+两组使用同一原时间表，每阶段最多尝试 48 个候选。网络给出 26 次预测，改变 1 次首选。两组均检查 15 个候选，接受的指令与时间一致。调时保持机器人归属、喷口、任务顺序、七轴位置序列及非等待段时长。调整后六个机对合计检查 288,084 次。采样结果用于仿真研究，实机与第二车型待测。
 
-## 从空结果目录计算完整工站
+## 快速开始
 
-本版本冻结了整车求解实验使用的 Python 模块、网络参数和命令行入口。工站数据由使用方提供。准备 Python 3.11 环境，在源码根目录执行以下命令。请使用全新的结果、解压及导出目录。
+在独立 Python 3.12 环境中下载以上两个文件。将源码 ZIP 展开至空文件夹，并把 wheel 放在同一目录。在含 `examples` 的目录执行以下命令。运行时依赖 NumPy、SciPy、python-fcl、OR-Tools 和可选的 PyArrow，训练工具单独安装。
 
 ```powershell
-python -m pip install "./glueplan_sdk-0.1.13.dev17-py3-none-any.whl[geometry,solver,export]"
-python examples/solve_station.py station.zip results/full --extract-to inputs/full --fleet --continue-on-plateau --calls 550 --plane-y 0 --entry-budget 12000 --export exports/full
+python -m pip install "glueplan_sdk-0.1.13.dev45-py3-none-any.whl[geometry,solver,export]"
+python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
+python examples/solve_station.py station.zip work/results --fleet --extract-to work/input --online-connection-rank --continue-on-plateau --export work/output
 ```
 
-输入为已登记的工站包。车身中面参数按工站坐标填写，示例中为 0 m。传入新车型时请核对轨道范围、初始位姿、工具定义和胶路方向。该命令允许求解器在本次运行内利用新找到的轨迹，未加载历史结果。全量实验不传 --tasks。仅在原进程结束后增加 --resume 续算，中断续算与首次启动分开登记。
+输入是已登记的工站包。首次求解应使用全新结果目录，禁止将其他车身或旧方案的路线复制进去。需要续算时保持同一版本、参数和目录，使用 `--resume`。请根据现场工站登记车辆中面，详细说明见[研究版交接](research_handoff.md)。完整批次导出后，按需在同一工站重新分配等待。
 
-从最后一条 fleet_result 消息读取 requested、verified、joint_verified、all_active_complete 和 export_directory。connected 表示初始分配连通数。恢复阶段还可能增加可执行胶路。导入成功、生成检查点、全量联合核验通过和完成导出分别记录。输出用于离线仿真及工程接口联调。
+```powershell
+python examples/retime_verified.py work/input work/output work/paired --results work/review --max-trials 48
+```
 
-[输入和输出定义](input_output.md) · [研究方法及接口](ENGINEER_HANDOFF.md)
+成功后打开 `work/paired/fleet.json`，核对 `retiming.changed`、`execution_metrics` 和 `report`。若已有时间表未改善，原计划会保留。更换场景、导轨或参数需重新求解。空目录运行包含整车求解，已有时间表调时只验证固定路径下的时间变化。
 
+## 交付范围
 
-
-## 复现和接入
-
-解压同版源码包并将 wheel 放在源码根目录。工站压缩包由项目方提供，解包目录只放输入，结果目录存放本次搜索产生的检查点，导出目录在全量通过后写入。首次运行请保留日志和版本摘要。新车型需要独立登记坐标、车身、轨道、初始关节、喷口和工艺曲线。
-
-工程软件应按行解析标准输出 JSON。计算期间持续读取进度，等待最终 fleet_result。逐条检查 scheduled_assignments 中的机器人、顺序、胶路、喷口和开关胶时间。execution_metrics 中的 makespan_s 为末机完工时刻，simultaneous_all_s 为全部机器人共同开胶秒数。任务总量以工站为准。
-
-[安装核对](PACKAGE_VALIDATION.json) · [仿真复核](REAL_STATION_VALIDATION.json) · [变更记录](CHANGELOG.md) · [时序网络](neural_common_clock.md)
+- [安装测试](PACKAGE_VALIDATION.json)记录 1,410 项运行测试和 43 项训练测试。测试在 Windows 本地执行。
+- [联调对比](CURRENT_BENCHMARK.json)记录三个时间表的共同开胶、末机回位和距离统计。
+- [变更记录](CHANGELOG.md)包含本分支版本沿革。原开发版本可从提交历史提取。
+- 提供 SDK 源码、算法权重、训练代码、示例、测试及说明。实际工站、CAD、现场程序与完整路径由数据提供方单独交接。控制程序和实机认证不在本包内。

@@ -1,10 +1,16 @@
 {
-  "version": "0.1.13.dev17",
-  "installed_unit_tests": 1059,
-  "package_files_compared": 251,
-  "wheel_source_match": true,
-  "hashes": {
-    "glueplan_sdk-0.1.13.dev17-py3-none-any.whl": "1ce54f529f44959347ad4d49a333570d77d84ca266ba40caf9e1ac4f04868a2d",
-    "glueplan_sdk-0.1.13.dev17-source.zip": "8871a467847dee64d40727b5deba12c5c48a4e088a4cffea53a4047fe0f23b1e"
-  }
+ "version": "0.1.13.dev45",
+ "platform": "Windows",
+ "python": "3.12.14",
+ "tests_passed": {
+  "runtime": 1410,
+  "training": 43
+ },
+ "wheel_sha256": "6d3769e58517323e4e696c119c3f19cd2a8952644138fd11f71af8b4e059ad26",
+ "source_zip_sha256": "86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84",
+ "solver_sha256": "f1c852d5475b89015a65eff2094a5d0bdb24370a8af14e8fd5f7d46d498beef0",
+ "native_export_to_retime_tested": true,
+ "changed_rail_profile_rejected": true,
+ "independent_full_cold_test": "pending",
+ "physical_machine_tested": false
 }

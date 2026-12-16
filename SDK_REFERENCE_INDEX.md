@@ -1,18 +1,13 @@
-# GluePlan SDK 0.1.13.dev17
+# 当前 SDK 接口索引
 
-[安装包](glueplan_sdk-0.1.13.dev17-py3-none-any.whl) · [源码、训练与示例](glueplan_sdk-0.1.13.dev17-source.zip) · [校验值](SHA256SUMS-0.1.13.dev17.txt) · [工程师交接](ENGINEER_HANDOFF.md)
+| 操作 | Python 入口 | 输入与读数 |
+|---|---|---|
+| 登记数据准备 | examples/prepare_station_inputs.py | [工站资料与接口](input_output.md) |
+| 导入与解包 | import_station | 已登记目录、station.json 或 ZIP |
+| 检查清单 | Planner.catalog | 机器人、导轨、胶路、算法 |
+| 分步试算 | Planner.allocate、Planner.plan | [首次探查与恢复](first_station_search.md) |
+| 求解并共同核验 | Planner.solve_fleet | [完整调用及续算](research_handoff.md) |
+| 导出 | Planner.export | 批次的实际任务归属、角度、外轴、末端和事件 |
+| 固定路径重新调时 | Planner.retime_fleet | 原生结果目录至独立新目录，查看 retiming 与 execution_metrics |
 
-## 整车空目录实验
-
-冻结源码从未使用的结果目录启动，首次连通 153 条，恢复阶段增加 11 条。最终 164 条任务各执行一次，四台机械臂全部回到起始轴位姿。共同时间表中六对机械臂通过离散干涉复核。
-
-| 指标 | 记录 |
-|---|---:|
-| 仿真完工时间 | 484.198 s |
-| 四机同时开胶 | 4.473 s |
-| 规划调用 | 356 / 550 |
-| 时序网络前向计算 | 4725 |
-| 本次求解及导出墙钟时间 | 8.14 h |
-
-实验使用独立源码进程。安装后核对了全部 251 个运行文件的摘要，并执行了 1059 项回归测试。整车实验只覆盖一个已登记车型。计算时间随硬件和工站变化，结果尚未经过实机测试。现场模型、程序、胶路与执行记录由工站提供方单独交接。
-
+[工程师交接](ENGINEER_HANDOFF.md) · [模型训练](training_geometry_policies.md) · [时序约束](neural_common_clock.md) · [开发](development.md) · [最近变更](CHANGELOG.md)
