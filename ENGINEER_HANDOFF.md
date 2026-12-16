@@ -52,13 +52,13 @@ python examples/solve_station.py work/input work/results --fleet --online-connec
 
 ## 研究补丁的使用
 
-dev47 仅供隔离研究环境使用。解压本页 dev45 源码包到空目录，将 [补丁](research/dev47-corridor-transfer.patch) 放在该目录的上一级。在包含 pyproject.toml 的目录中执行以下命令。补丁已经包含前一轮转向复用改动，只应用一次。
+dev48 仅供隔离研究环境使用。解压本页 dev45 源码包到空目录，将 [补丁](research/dev48-recovery.patch) 放在该目录的上一级。在包含 pyproject.toml 的目录中执行以下命令。补丁已经包含转向复用、对侧入口迁移和余下胶路的恢复改动，只应用一次。
 
 ```powershell
-git -c core.autocrlf=false apply --check ../dev47-corridor-transfer.patch
-git -c core.autocrlf=false apply ../dev47-corridor-transfer.patch
+git -c core.autocrlf=false apply --check ../dev48-recovery.patch
+git -c core.autocrlf=false apply ../dev48-recovery.patch
 python -m pip install ".[geometry,solver,export]"
 python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 ```
 
-确认版本为 0.1.13.dev47 后，用新结果目录运行。指定车身中面时，求解器可以从本次已接通的轨迹提取对侧的关胶通路，调整腕部和连杆，再依照目标胶路重求喷口位姿。导轨边界和任务归属约束继续生效。只有同一装配上完全重合的关胶运动允许合并，之后仍检查各机间距。该候选通过了本地 1,422 项运行测试和 43 项训练测试。2.8 m 整车试验进行中。
+确认版本为 0.1.13.dev48 后，用新结果目录运行。指定车身中面时，求解器可以从本次已接通的轨迹提取对侧的关胶通路，调整腕部和连杆，再依照目标胶路重求喷口位姿。导轨边界和任务归属约束继续生效。只有同一装配上完全重合的关胶运动允许合并，之后仍检查各机间距。该候选通过了本地 1,433 项运行测试和 43 项训练测试。新增的入口恢复在常规搜索停滞后运行。短行程整车独立求解结果尚待确认。参见[开发版复测方法](research/README.md)。

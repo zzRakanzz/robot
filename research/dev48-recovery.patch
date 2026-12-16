@@ -1,28 +1,16 @@
-GluePlan research candidate 0.1.13.dev47 | Transfer a valve-off entry and schedule a joint trip
-
-Base archive: glueplan_sdk-0.1.13.dev45-source.zip on codex/neural-common-clock
+GluePlan 0.1.13.dev48 research candidate | current-run entry and grouped motion search
+Base archive: glueplan_sdk-0.1.13.dev45-source.zip
 Base SHA-256: 86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84
-Use this patch alone. It includes the dev46 turn-profile changes and supersedes
-the earlier shared-park experiment. No change to the engineering wheel.
-
-In a fresh copy of the extracted dev45 source:
-git -c core.autocrlf=false apply --check ../dev47-corridor-transfer.patch
-git -c core.autocrlf=false apply ../dev47-corridor-transfer.patch
-python -m pip install .
-python -m unittest discover -s tests -p "test_*.py"
-
-Set --fleet and --plane-y <body_midplane_in_metres> when running the station
-example. Only motions computed for the current job guide the search. The target
-curve, rail segment, arm eligibility and all static and peer checks are retained.
-The initial transfer stage is limited to six complete attempts. A rejected
-attempt leaves the stroke available to the subsequent recovery stages.
-Full short-rail cold evaluation is in progress. For simulation research only.
 
 diff --git a/CHANGELOG.md b/CHANGELOG.md
 --- a/CHANGELOG.md
 +++ b/CHANGELOG.md
-@@ -1,4 +1,16 @@
+@@ -1,4 +1,20 @@
  # GluePlan SDK 变更记录
++
++## 0.1.13.dev48（研究候选）
++
++- 增加邻近关胶姿态接入和分组运动进度搜索。保留中断前的余量和搜索位置，冲突候选须再次通过共同时间复核。
 +
 +## 0.1.13.dev47（研究候选）
 +
@@ -41,9 +29,16 @@ diff --git a/CHANGELOG.md b/CHANGELOG.md
 diff --git a/README.md b/README.md
 --- a/README.md
 +++ b/README.md
-@@ -1,4 +1,12 @@
+@@ -1,4 +1,19 @@
 -# GluePlan SDK 0.1.13.dev45
-+# GluePlan SDK 0.1.13.dev47
++# GluePlan SDK 0.1.13.dev48
++
++常规恢复结束后，若还有未接入的胶路，`--fleet` 会在原有的执行臂和导轨限制内继续尝试两类连接。
++
++1. 从本次已规划的关胶运动中选取接近目标的姿态，按目标胶路重求喷口位姿和连续路径。
++2. 已有沿胶路径但进退场受阻时，分别调整导轨、肩肘和腕部的运动进度，搜索可通过的连接。单个候选的搜索预算有限，预算用尽的胶路保留待处理状态。
++
++续算沿用本次运行的候选队列与已试记录。每次加入新路线前检查其他机械臂的同时运动，整批完成状态仍取决于共同时间表复核。独立实验请使用新的空结果目录，勿复制其他批次的轨迹或检查点。
 +
 +研究候选 dev47 在指定车身中面时自动尝试迁移本次求解找到的进退场路径。以米为单位传入 `--plane-y`，如车身中面为 Y=0，可执行 `--fleet --plane-y 0`。沿胶点仍取自目标胶路。候选通过单机检查后，还须进入共同时间表并通过整批复核。
 +
@@ -63,7 +58,7 @@ diff --git a/pyproject.toml b/pyproject.toml
  [project]
  name = "glueplan-sdk"
 -version = "0.1.13.dev45"
-+version = "0.1.13.dev47"
++version = "0.1.13.dev48"
  description = "Input-driven reachability-first allocation and cooperative trajectory planning SDK"
  readme = "README.md"
  requires-python = ">=3.11"
@@ -75,7 +70,7 @@ diff --git a/src/glueplan/__init__.py b/src/glueplan/__init__.py
  from .slack_overlap import propose_slack_overlap_seeds,propose_joint_phase_seeds,propose_shared_wait_seeds
  
 -__version__ = "0.1.13.dev45"
-+__version__ = "0.1.13.dev47"
++__version__ = "0.1.13.dev48"
  __all__ = ["Planner", "StationInput", "InputError", "BackendError", "BackendTimeout",
             "import_station", "validate", "allocate", "plan", "verify", "export",
             "optimize_air_path", "verification_sample_indices", "remap_air_wait_nodes", "shortest_retained_air_path", "GeometryCallbackError",
@@ -114,28 +109,35 @@ diff --git a/src/glueplan/_engine/source_manifest.json b/src/glueplan/_engine/so
    "actual_station_assets_included": false,
    "cached_execution_results_included": false,
 -  "sdk_algorithm_version": "0.1.13.dev45",
-+  "sdk_algorithm_version": "0.1.13.dev47",
++  "sdk_algorithm_version": "0.1.13.dev48",
    "sdk_changed_modules": [
      "current_verified_playback.py",
      "paper_closed_loop_shared.py",
-@@ -730,7 +730,8 @@
+@@ -730,7 +730,11 @@
      "temporal_reservation_policy.py",
      "curve_mode_planner.py",
      "worker.py",
 -    "exact_subset_body_adapter.py"
 +    "exact_subset_body_adapter.py",
-+    "aperture_pivot.py"
++    "aperture_pivot.py",
++    "entry_recovery.py",
++    "fleet_repair.py",
++    "station_fleet.py"
    ],
    "sdk_new_modules": [
      "sdk_timing_seed.py",
-@@ -767,6 +768,6 @@
+@@ -765,8 +769,9 @@
+     "sdk_split_windows.py",
+     "aperture_pivot.py",
      "sdk_reservation_windows.py",
-     "surface_guided_entry.py"
+-    "surface_guided_entry.py"
++    "surface_guided_entry.py",
++    "entry_recovery.py"
    ],
 -  "sdk_version": "0.1.13.dev45",
 -  "revision": "joint_wait_retiming_from_native_export"
-+  "sdk_version": "0.1.13.dev47",
-+  "revision": "opposite_corridor_recovery"
++  "sdk_version": "0.1.13.dev48",
++  "revision": "residual_entry_recovery"
  }
 diff --git a/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py b/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
 --- a/src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py
@@ -225,6 +227,298 @@ diff --git a/src/glueplan/_engine/workspace/abb_planner_release/backend/paper_co
          self.body=record['body'];self.full_geometry=full;self.body_model_reused=reused
          self.body_model_cache_metadata=dict(model_cache_only=True,cached_distance_observations=0,
              reused_for_this_source=reused,adapter_reuses=record['adapter_reuses'],
+diff --git a/src/glueplan/access_proposals.py b/src/glueplan/access_proposals.py
+--- a/src/glueplan/access_proposals.py
++++ b/src/glueplan/access_proposals.py
+@@ -108,6 +108,19 @@
+     return sorted(choices,key=lambda x:(x['access_seed']['approach_bound_s'],x['task']))
+ 
+ 
++def queue_obstructed(frontier,item):
++    """Keep one short approach for each blocked stroke, arm and outlet."""
++    if item.get('blocked_retry') or item.get('endpoint_retry'):return
++    alternatives=frontier.setdefault('indirect',[])
++    key=('task','robot','tool')
++    for i,old in enumerate(alternatives):
++        if all(item[k]==old[k] for k in key):
++            if item['access_seed']['approach_bound_s']<old['access_seed']['approach_bound_s']:
++                alternatives[i]=dict(item,blocked_retry=True)
++            return
++    alternatives.append(dict(item,blocked_retry=True))
++
++
+ def extension_passes(current,pending,arms,speeds,frontier,limit,*,allowed_owners=None):
+     """Feed newly joined dry motions into the next wave of local proposals.
+ 
+@@ -127,6 +140,12 @@
+         if frontier['done']:return
+         added=set(frontier['before']).difference(pending)
+         if not added or not pending or frontier['wave']>=limit:
++            # Drain direct and endpoint attempts first. The queue is stored
++            # with the same cursor as the rest of the projection search.
++            if pending and frontier.get('indirect'):
++                queue.extend(sorted((v for v in frontier.pop('indirect') if v['task'] in pending),
++                                    key=lambda v:v['access_seed']['approach_bound_s']))
++                continue
+             frontier['done']=True
+             return
+         paths=current()
+diff --git a/src/glueplan/entry_recovery.py b/src/glueplan/entry_recovery.py
+new file mode 100644
+--- /dev/null
++++ b/src/glueplan/entry_recovery.py
+@@ -0,0 +1,251 @@
++"""Residual entry proposals for one in-memory GluePlan job.
++
++Callbacks use metres, radians and seconds. No cross-job cache or task labels.
++Only a full SDK geometry, speed and common-clock review may accept a proposal.
++"""
++from collections import defaultdict
++from heapq import heappush, heappop
++from itertools import product
++import numpy as np
++from .access_proposals import access_candidates
++from .route_recovery import probe_entry,recover_trip
++from .opening_modes import dry_indices
++from .rail_seeds import follow_target
++from scipy.spatial import cKDTree
++
++def close_seeds(fleet,curves,arms,allowed,speeds):
++    origins={}
++    for r,p in fleet.items():
++        ids=dry_indices(p)
++        if not len(ids):continue
++        for (rr,t),a in arms.items():
++            if r!=rr:continue
++            xyz=[a.process_point(p['q7'][i])[0] for i in ids]
++            origins[r,t]=(ids,cKDTree(xyz))
++    for k,curve in curves.items():
++        for (r,t),(ids,tree) in origins.items():
++            if r not in allowed[k]:continue
++            d,nn=tree.query(curve)
++            for goal in np.argsort(d):
++                if d[goal]>.19:break
++                index=int(ids[nn[goal]])
++                anchor=fleet[r]['q7'][index]
++                q=follow_target(arms[r,t],np.asarray(anchor),curve[goal])
++                if q is None:continue
++                dur=float(np.max(abs(q-anchor)/speeds))
++                yield k,dict(robot=r,tool=t,index=index,goal=int(goal),q=q.tolist(),approach_bound_s=dur)
++
++def pools(fleet,curves,arms,allowed,speeds):
++    rows=defaultdict(list)
++    for k,b in close_seeds(fleet,curves,arms,allowed,speeds):rows[k].append(b)
++    for k,options in access_candidates(fleet,curves,arms,speeds,limit=12,retain_distant=True,allowed_owners=allowed):
++        rows[k].extend(options)
++    for k,opts in rows.items():
++        taken=[]
++        for seed in sorted(opts,key=lambda s:s['approach_bound_s']):
++            if any(seed['robot']==v['robot']and seed['tool']==v['tool'] and seed['goal']==v['goal'] and
++                   np.linalg.norm(np.subtract(seed['q'],v['q']))<.08 for v in taken):continue
++            taken.append(seed)
++        rows[k]=taken
++    return rows
++
++def local_trip(path, task, curve, arm, anchor, seed, clearance, duration):
++    """Try reaching the far end in small steps if a direct projection failed.
++
++    clearance and duration are for this arm and outlet. The caller must schedule
++    a static_pass result with schedule_trip before updating current().
++    """
++    idx=next((int(i) for i in dry_indices(path)
++              if np.array_equal(path['q7'][i],anchor)),None)
++    if idx is None:return dict(stage='no_air_anchor')
++    seed=dict(seed,index=idx)
++    hit=probe_entry(path,arm,curve,seed,clearance)
++    if hit['stage']=='blocked' and hit['fraction']==1.:
++        return hit
++    indirect=hit['stage']=='blocked'
++    return recover_trip(task,curve,path,arm,seed,clearance,duration,
++                        anchors=3 if indirect else 1,staged_anchors=2 if indirect else 0,
++                        clearance_cap=getattr(clearance,'upper_bound_m',np.inf))
++
++
++def progress_bridge(start, goal, rates, clearance, *, budget=128, margin=.001, bins=6):
++    """Return proposal waypoints excluding both ends, or None when no proposal survived."""
++    a,b,v=map(lambda x: np.asarray(x,float),(start,goal,rates))
++    if any(x.shape!=(7,) or not np.isfinite(x).all() for x in (a,b,v)) or min(v)<=0 or bins<2:
++        raise ValueError("Expected a rail and six joints with positive speeds")
++    group=np.array([0,1,1,1,2,2,2])
++    moving=[i for i in range(3) if np.any(a[group==i]!=b[group==i])]
++    if not moving:return None
++    groups=np.asarray(moving)
++    costs=np.array([max(abs((b-a)/v)[group==i]) for i in moving])
++    zero=(0,)*len(moving)
++    end=(bins,)*len(moving)
++    seen={}
++    def ok(x):
++        key=tuple(x)
++        if key not in seen:
++            if len(seen)>=budget:return False
++            seen[key]=bool(clearance(x)>=margin)
++        return seen[key]
++    def clear(x,y):
++        return all(ok(x+u*(y-x)) for u in (.5,.25,.75))
++    if not ok(a) or not ok(b):return None
++    if all(ok(a+u*(b-a)) for u in (.5,.25,.75,.125,.375,.625,.875)):return []
++    if len(moving)<2:return None
++    def state(p):
++        alpha=np.zeros(3)
++        alpha[groups]=np.array(p)/bins
++        return np.where(alpha[group]==1.,b,a+alpha[group]*(b-a))
++    # Search on the complete progress lattice. Reject only failed vertices
++    # and edges. Delay exact geometry queries until a path is found.
++    moves=[np.array(u)for u in product([0,1],repeat=len(groups))if any(u)]
++    blocked=set()
++    cuts=set()
++    def find():
++        queue=[(max(costs),0.,zero,None)]
++        passed={}
++        while queue:
++            _,dist,p,prev=heappop(queue)
++            if p in passed:continue
++            passed[p]=prev
++            if p==end:
++                path=[p]
++                while p!=zero:
++                    p=passed[p]
++                    path.append(p)
++                return path[::-1]
++            for move in moves:
++                nxt=np.asarray(p)+move
++                key=tuple(nxt)
++                if max(nxt)>bins or key in passed or key in blocked or (p,key) in cuts:continue
++                cost=dist+max(costs*move)/bins
++                remaining=costs*(bins-nxt)/bins
++                heappush(queue,(cost+max(remaining)+.12*sum(remaining),cost,key,p))
++    while len(seen)<budget:
++        path=find()
++        if path is None:return None
++        middle=sorted(range(1,len(path)-1),key=lambda i:abs(2*i+1-len(path)))
++        bad=[path[i] for i in middle if not ok(state(path[i]))]
++        if bad:
++            blocked.update(bad)
++            continue
++        for u,v in zip(path,path[1:]):
++            if not clear(state(u),state(v)):
++                cuts.add((u,v))
++                break
++        else:return [state(p).tolist() for p in path[1:-1]]
++    return None
++
++
++def phase_trip(path,task,curve,robot,tool,process,arm,anchor,knot,speeds,clearance,duration,*,budget=108):
++    """Try a disconnected, current-job bead from an allowed dry knot on the same arm."""
++    if anchor not in dry_indices(path):return dict(stage='no_air_anchor')
++    target=process['q7'][knot]
++    calls=0
++    def count(q):
++        nonlocal calls
++        calls+=1
++        return clearance(q)
++    via=progress_bridge(path['q7'][anchor],target,speeds,count,budget=budget)
++    if via is None:return dict(stage='unlinked',phase_queries=calls)
++    bridge=dict(index=anchor,u=process['source_u'][knot],via=via)
++    seed=dict(robot=robot,tool=tool,bridges=[bridge])
++    trial=recover_trip(task,curve,path,arm,seed,clearance,duration,
++                        anchors=0,process_hint=process,
++                        clearance_cap=getattr(clearance,'upper_bound_m',np.inf))
++    return dict(trial,phase_queries=calls)
++
++
++def _phase_options(paths, pending, modes, speeds, allowed):
++    """Order disjoint stroke-to-dry connections by a lower bound on travel time."""
++    sources={}
++    for mode in modes:
++        task,r,t=mode['task_id'],mode['robot_id'],mode['tool_symbol']
++        if task not in pending or r not in allowed[task] or r not in paths:continue
++        if not mode['current_numeric_pass'] or not mode['body_self_verified']:continue
++        if r not in sources:
++            p=paths[r]
++            ids=dry_indices(p)
++            if not len(ids):continue
++            q=np.asarray(p['q7'])[ids]
++            sources[r]=q,cKDTree(q/speeds)
++        q,tree=sources[r]
++        process=mode['process']
++        line=np.asarray(process['q7'])
++        distances,indices=tree.query(line/speeds,p=np.inf)
++        chosen=[]
++        for j in np.argsort(distances):
++            anchor=q[indices[j]]
++            if any(np.linalg.norm((anchor-x)/speeds)<.025 and np.linalg.norm((line[j]-y)/speeds)<.025
++                   for x,y in chosen):continue
++            yield dict(task=task,robot=r,tool=t,anchor=anchor.tolist(),mode=mode['mode_id'],
++                       knot=int(j),score=float(distances[j])+.15*len(chosen))
++            chosen.append((anchor,line[j]))
++            if len(chosen)==3:break
++
++
++def residual_trials(current, pending, arms, allowed, speeds, modes, state, entry_left,
++                    clearance, duration, limit, notify):
++    """Resume only at a committed insertion. Keep the untried portion of each wave."""
++    from hashlib import sha256
++    speeds=np.asarray(speeds,float)
++    remaining=state['queue']
++    seen=set(state['seen'])
++    hints={(m['task_id'],m['robot_id'],m['tool_symbol'],m['mode_id']):m['process'] for m in modes}
++    while pending:
++        if not remaining:
++            if state['wave'] and state['count']==len(pending):
++                if state['phases'] or not hints:break
++                state['phases']=True
++                options=_phase_options(current(),pending,modes,speeds,allowed)
++                remaining.extend(sorted((p for p in options if entry_left[p['robot']]>0),
++                                        key=lambda p:p['score'])[:limit])
++            elif state['wave']<limit:
++                paths=current()
++                state['wave']+=1
++                rows=pools(paths,{k:pending[k] for k in sorted(pending)},arms,allowed,speeds)
++                for task,seeds in rows.items():
++                    rank=0
++                    for seed in seeds:
++                        r,t=seed['robot'],seed['tool']
++                        anchor=list(paths[r]['q7'][seed['index']])
++                        token=sha256(repr((task,r,t,int(seed['goal']))).encode())
++                        token.update(np.round(seed['q'],4).astype('<f8').tobytes())
++                        token.update(np.asarray(anchor,'<f8').tobytes())
++                        key=token.hexdigest()
++                        if key in seen:continue
++                        seen.add(key)
++                        state['seen'].append(key)
++                        remaining.append(dict(task=task,robot=r,tool=t,anchor=anchor,seed=seed,
++                                              score=seed['approach_bound_s']+.08*rank))
++                        rank+=1
++                        if rank>=min(4,limit):break
++                remaining.sort(key=lambda x:(x['score'],x['task']))
++            else:break
++            state['count']=len(pending)
++            if not remaining:continue
++        item=remaining.pop(0)
++        task,r,t=item['task'],item['robot'],item['tool']
++        if task not in pending or r not in allowed[task] or (r,t) not in arms:continue
++        path=current()[r]
++        phase='mode' in item
++        info=dict(task=task,robot=r,tool=t,wave=state['wave'],
++                  method='group_progress' if phase else 'local_continuation')
++        if notify:notify(dict(info,stage='entry_probe'))
++        def gap(x):return clearance(r,t,x)
++        gap.upper_bound_m=getattr(clearance,'upper_bound_m',np.inf)
++        def timing(x,y,on):return duration(r,t,x,y,on)
++        if phase:
++            if not entry_left[r]:continue
++            index=next((int(i) for i in dry_indices(path)
++                        if np.array_equal(path['q7'][i],item['anchor'])),None)
++            if index is None:continue
++            process=hints[task,r,t,item['mode']]
++            trial=phase_trip(path,task,pending[task],r,t,process,arms[r,t],index,item['knot'],
++                             speeds,gap,timing,budget=min(108,entry_left[r]))
++            entry_left[r]-=trial['phase_queries']
++            info.update(mode_id=item['mode'],phase_queries=trial['phase_queries'])
++        else:
++            trial=local_trip(path,task,pending[task],arms[r,t],item['anchor'],item['seed'],gap,timing)
++            info['goal']=item['seed']['goal']
++        yield info,trial
 diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
 --- a/src/glueplan/fleet_repair.py
 +++ b/src/glueplan/fleet_repair.py
@@ -350,6 +644,94 @@ diff --git a/src/glueplan/fleet_repair.py b/src/glueplan/fleet_repair.py
          if tested>=limit:break
          r=proposal['robot']
          trip=proposal['trip']
+@@ -819,6 +923,8 @@
+         return (*key,'local') if v.get('local_turn') else key
+     projected=[]
+     longer_links={}
++    from copy import deepcopy
++    residual=deepcopy((search_state or {}).get('residual'))
+     cursor=(search_state or {}).get('projection_cursor',0)
+     if search_state is not None and not cursor:
+         if deferred is not None:
+@@ -868,7 +974,7 @@
+                            duration=duration_for,limit=max_trials,progress=on_attempt,
+                            completed=trace_history,on_finish=on_trace_finish,allowed_owners=allowed_owners,
+                            connect_to=lambda k,r:current[r] if original_tasks and k in pending else None)
+-        from .access_proposals import approach_order,approach_trip,extension_passes
++        from .access_proposals import approach_order,approach_trip,extension_passes,queue_obstructed
+         missing={k:v for k,v in curves.items() if k not in original_tasks}
+         # Finish inexpensive probes first. Keep the failed endpoint indices
+         # tied to the original launch, even if another option later succeeds.
+@@ -917,6 +1023,8 @@
+                     remote_traces.append(dict(hints[0],mode_id=item['mode_id']))
+                 if 'anchor_q' in item and not item.get('endpoint_retry') and trial['stage']=='endpoint':
+                     frontier['queue'].append(dict(item,endpoint_retry=True))
++                if 'anchor_q' in item and trial['stage']=='blocked':
++                    queue_obstructed(frontier,item)
+                 if 'probe_index' in item:
+                     if trial['stage']=='endpoint':retries.append(item['probe_index'])
+                     if trial['stage']=='blocked':blocked.append(item['probe_index'])
+@@ -947,7 +1055,8 @@
+             if item.get('endpoint_retry'):method='endpoint_continuation'
+             if item.get('blocked_retry'):method='approach_continuation'
+             if 'anchor_q' in item:
+-                method='extended_endpoint' if item.get('endpoint_retry') else 'extended_air_anchor'
++                method=('extended_endpoint' if item.get('endpoint_retry') else
++                        'extended_approach' if item.get('blocked_retry') else 'extended_air_anchor')
+             row=dict(stage='accepted',method=method,task=task,robot=r,tool=t,
+                      mode_id=item['mode_id'],anchor=trial['anchor'],samples=trial['samples'],
+                      advance_s=review['advance_s'])
+@@ -972,7 +1081,7 @@
+         if not on_accept:
+             return
+         from copy import deepcopy
+-        state=dict(entry_left=entry_left,searched=sorted(searched),
++        state=dict(entry_left=entry_left,searched=sorted(searched),residual=residual,
+                    deferred=list(deferred.values()) if deferred else [],
+                    entries=[(k,v) for k,v in entries.items() if k[0] in pending],
+                    branched=sorted(k for k in branched if k[0] in pending),
+@@ -984,7 +1093,7 @@
+                    opening_available=opening_search is not None)
+         on_accept(deepcopy(dict(paths=current,pending=sorted(pending),
+                                 accepted=row,attempts=log,report=report,search_state=state)))
+-    while pending:
++    while pending and residual is None:
+         pools = local_entry_pools(current,pending,arms,axis_speeds,max_trials,allowed_owners=allowed_owners)
+         for item in projected:
+             if item['task'] in pools and allowed(item['task'],item['robot']):
+@@ -1536,6 +1645,32 @@
+                 break
+             projected.extend(extra)
+             searched.difference_update(m['robot'] for m in extra)
++    if pending and max_trials and axis_speeds is not None and allowed_owners is not None:
++        from .entry_recovery import residual_trials
++        if residual is None:
++            residual=dict(wave=0,count=len(pending),queue=[],seen=[],phases=False)
++        for row,trial in residual_trials(lambda:current,pending,arms,allowed_owners,axis_speeds,
++                                         process_modes,residual,entry_left,clearance,duration_for,
++                                         max_trials,on_attempt):
++            r,task=row['robot'],row['task']
++            row['stage']=trial['stage']
++            if trial['stage']=='static_pass':
++                outcome=schedule_trip(current,trial,pose,distance,waits=allowed_waits(r,current[r]),
++                                      forecast=forecast,peer_waits=allowed_waits,step=.025,
++                                      qualified_air_duration=qualified_air_duration)
++                if outcome['joint_verified']:
++                    current,report=outcome['paths'],outcome['report']
++                    del pending[task]
++                    row.update(stage='accepted',advance_s=outcome['advance_s'],anchor=trial['anchor'],
++                               samples=trial['samples'],bridge_nodes=trial.get('bridge_nodes',0))
++                else:
++                    row['stage']='peer_conflict'
++                    if deferred is not None:remember_conflict(r,trial['trip'])
++            elif trial.get('feedback'):
++                row.update(reason=trial['feedback'].get('reason'),blocked_u=trial['feedback'].get('blocked_u'))
++            log.append(row)
++            if row['stage']=='accepted':checkpoint(row)
++            if on_attempt:on_attempt(row.copy())
+     return dict(paths=current,pending=sorted(pending),attempts=log,report=report,
+                 human_turn_forwards=len(turn_scores),
+                 projected_traces=projected)
 diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
 --- a/src/glueplan/station_fleet.py
 +++ b/src/glueplan/station_fleet.py
@@ -358,7 +740,7 @@ diff --git a/src/glueplan/station_fleet.py b/src/glueplan/station_fleet.py
      from .base_windows import base_windows
      initial_pairs=base_windows(launch['paths'],physical,geo.geometry)
 -    mode_digest=_digest([hints,partials,'air_anchor_v7',rail,joints.tolist(),request['max_trials']])
-+    mode_digest=_digest([hints,partials,'air_anchor_v8',rail,joints.tolist(),request['max_trials']])
++    mode_digest=_digest([hints,partials,'air_anchor_v10',rail,joints.tolist(),request['max_trials']])
      search_state=start.get('search_state') if start.get('mode_digest')==mode_digest else None
      if start is not launch:
          progress(dict(stage='fleet_restored',pending_task_ids=start['pending'],
@@ -712,6 +1094,135 @@ diff --git a/tests/test_aperture_pivot.py b/tests/test_aperture_pivot.py
      def test_plain_slide_blocked_inside_edge_rejects_before_prefix(self):
          start=[0.]*7
          path=dict(gate=dict(kind='folded_withdrawal'),folded_return=True,
+diff --git a/tests/test_entry_recovery.py b/tests/test_entry_recovery.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_entry_recovery.py
+@@ -0,0 +1,124 @@
++import unittest
++import numpy as np
++from glueplan.entry_recovery import progress_bridge
++
++class ProgressBridgeTests(unittest.TestCase):
++    def setUp(self):
++        self.x=np.zeros(7)
++        self.y=np.array([1.,1.,.2,-.9,1.,-.5,.5])
++        self.rates=np.array([1.,2.,2.,2.,3.,3.,3.])
++
++    def test_diagonal_hits_obstacle(self):
++        def gap(p):
++            return np.hypot(p[0]-.5,p[1]-.5)-.155
++        via=progress_bridge(self.x,self.y,self.rates,gap)
++        self.assertTrue(via)
++        path=np.asarray([self.x,*via,self.y])
++        self.assertTrue(np.allclose(path[:,2],.2*path[:,1]))
++        self.assertTrue(np.allclose(path[:,6],.5*path[:,4]))
++        self.assertTrue(np.all(np.diff(path[:,[0,1,4]],axis=0)>=-1e-12))
++        for a,b in zip(path,path[1:]):
++            self.assertGreaterEqual(min(gap(p) for p in np.linspace(a,b,200)),.001)
++
++    def test_blocked_at_any_phase(self):
++        calls=[]
++        def barrier(q):
++            calls.append(tuple(q))
++            return abs(q[1]-.5)-.04
++        self.assertIsNone(progress_bridge(self.x,self.y,self.rates,barrier,budget=16))
++        self.assertLessEqual(len(calls),16)
++        self.assertEqual(len(calls),len(set(calls)))
++
++    def test_direct_and_bounds(self):
++        self.assertEqual(progress_bridge(self.x,self.y,self.rates,lambda x:1.),[])
++        self.assertIsNone(progress_bridge(self.x,self.y,self.rates,lambda x:0.))
++        self.assertIsNone(progress_bridge(self.x,self.x,self.rates,lambda x:1.))
++        with self.assertRaises(ValueError):
++            progress_bridge(self.x,self.y,np.zeros(7),lambda x:1.)
++
++    def test_endpoint_uses_incremental_follow(self):
++        from unittest.mock import patch
++        from glueplan import entry_recovery as e
++        anchor=[0.]*7
++        path=dict(q7=[anchor,self.y.tolist()],time_s=[0.,1.],
++                  events=[dict(phase='air',start=0.,end=1.)])
++        with patch.object(e,'probe_entry',return_value={'stage':'endpoint'}), \
++             patch.object(e,'recover_trip',return_value={'stage':'follow'}) as follow:
++            result=e.local_trip(path,'sample',[],None,anchor,dict(index=20),None,None)
++            self.assertEqual(result['stage'],'follow')
++            self.assertEqual(follow.call_args.args[4]['index'],0)
++
++    def test_reject_anchor_in_bead(self):
++        from glueplan import entry_recovery as e
++        path=dict(q7=[self.x,self.y],time_s=[0.,1.],
++                  events=[dict(phase='glue',start=0.,end=1.)])
++        self.assertEqual(e.phase_trip(path,'sample',[],1,2,{},None,0,0,
++                                      self.rates,None,None)['stage'],'no_air_anchor')
++
++
++class ResidualTests(unittest.TestCase):
++    def setUp(self):
++        from test_route_recovery import Arm
++        self.arm=Arm()
++        self.q=lambda x:[x]+[0.]*6
++        self.path=dict(time_s=[0.,1.,2.,3.],q7=list(map(self.q,[0.,.05,.07,0.])),
++                       events=[dict(phase=p,start=i*1.,end=i+1.,tool='T',task='initial')
++                               for i,p in enumerate(('air','glue','exit'))])
++        self.curves={'initial':[[.05,0.,0.],[.07,0.,0.]],'m':[[.05,.01,0.],[.05,.02,0.]],
++                     'n':[[.07,.03,0.],[.07,.04,0.]]}
++        self.saved=[]
++    def solve(self,paths,state=None,peers=False,deny=False):
++        from unittest.mock import patch
++        from glueplan.fleet_repair import recover_missing
++        owners={k:{'A'} for k in self.curves}
++        if deny:owners['n']=set()
++        def gap(r,t,q):
++            self.assertEqual(r,'A')
++            return .01
++        def distance(a,b):
++            return 0. if peers and max(a[1],b[1])>.005 else .05
++        with patch('glueplan.route_recovery.local_entry_pools',
++                   side_effect=lambda current,todo,*args,**kw:{k:[] for k in todo}):
++            return recover_missing(paths,self.curves,{('A','T'):self.arm},gap,
++                lambda *a:.05,lambda r,q:q,distance,allowed_waits=lambda *a:[],
++                axis_speeds=np.ones(7),allowed_owners=owners,search_state=state,
++                on_accept=self.saved.append,deferred={},max_trials=4)
++    def test_real_trip_resume(self):
++        import json
++        full=self.solve({'A':self.path})
++        self.assertEqual(full['pending'],[])
++        self.assertEqual(len(self.saved),2)
++        first=json.loads(json.dumps(self.saved[0],default=lambda x:x.tolist()))
++        self.assertTrue(first['search_state']['residual']['queue'])
++        self.saved=[]
++        resumed=self.solve(first['paths'],first['search_state'])
++        self.assertEqual(len(self.saved),1)
++        self.assertEqual(full['paths'],resumed['paths'])
++        self.assertTrue(resumed['report']['passed'])
++        self.assertEqual(full['paths']['A']['q7'][-1],self.q(0))
++    def test_forbidden_owner_is_never_added(self):
++        result=self.solve({'A':self.path},deny=True)
++        self.assertEqual(result['pending'],['n'])
++        self.assertEqual(len(self.saved),1)
++    def test_peer_conflict_is_not_accepted(self):
++        other=dict(time_s=[0.,1.],q7=[self.q(0),self.q(0)],
++                   events=[dict(phase='wait',start=0.,end=1.,task=None,tool='T')])
++        result=self.solve({'A':self.path,'B':other},peers=True)
++        self.assertEqual(self.saved,[])
++        self.assertEqual(result['pending'],['m','n'])
++        self.assertTrue(any(e['stage']=='peer_conflict' for e in result['attempts']))
++    def test_phase_query_limit_is_consumed(self):
++        from glueplan.entry_recovery import residual_trials
++        from unittest.mock import patch
++        state={'wave':1,'queue':[],'seen':[],'phases':False,'count':1}
++        mode=dict(task_id='m',robot_id='A',tool_symbol='T',mode_id='mode',
++                  current_numeric_pass=True,body_self_verified=True,
++                  process=dict(q7=[self.q(.051),self.q(.059)],source_u=[0.,1.]))
++        limit={'A':3}
++        with patch('glueplan.entry_recovery.pools',return_value={}):
++            trials=list(residual_trials(lambda:{'A':self.path},{'m':self.curves['m']},
++                {('A','T'):self.arm},{'m':{'A'}},np.ones(7),[mode],state,limit,
++                lambda *args:.05,lambda *args:.1,4,None))
++        self.assertEqual(limit['A'],0)
++        self.assertEqual(sum(row['phase_queries'] for row,_ in trials),3)
++        self.assertTrue(all(trial['stage']=='unlinked' for _,trial in trials))
 diff --git a/tests/test_park_corridor.py b/tests/test_park_corridor.py
 new file mode 100644
 --- /dev/null
@@ -810,6 +1321,55 @@ new file mode 100644
 +        self.assertEqual(saved,4)
 +        self.assertEqual([v['task'] for v in group['events'] if v['phase']=='glue'],['b','c','c2'])
 +        self.assertEqual(group['q7'][0],group['q7'][-1])
+diff --git a/tests/test_route_recovery.py b/tests/test_route_recovery.py
+--- a/tests/test_route_recovery.py
++++ b/tests/test_route_recovery.py
+@@ -222,6 +222,45 @@
+         last=run(saved[1]['paths'],saved[1]['search_state'])
+         self.assertEqual(last['paths'],full['paths'])
+         self.assertEqual(len(saved),6)
++
++    def test_blocked_extension_adjusts_the_free_axis_and_resumes(self):
++        import json
++        from glueplan.fleet_repair import recover_missing
++        self.arm.base_zero=np.eye(4)
++        for e in self.p['events']:e.update(task='old',tool='tip')
++        original={'A':self.p}
++        curves={'old':self.curve,'near':[[0.,-.43,0.],[.004,-.43,0.]],
++                'far':[[0.,-.79,0.],[.004,-.79,0.]]}
++        snapshots=[]
++        def gap(r,t,q):
++            return 0. if q[1]<-.59 and abs(q[3])<.01 else .01
++        def run(paths,state=None):
++            return recover_missing(paths,curves,{('A','tip'):self.arm},gap,
++                lambda *a:.05,lambda r,q:q,lambda *a:.1,allowed_waits=lambda *a:[],
++                projection_paths=original,reflection_plane_y_m=0.,axis_speeds=[1.]*7,
++                max_trials=3,on_accept=snapshots.append,search_state=state)
++        full=run(original)
++        self.assertEqual(full['pending'],[])
++        self.assertEqual([x['accepted']['method'] for x in snapshots],
++                         ['air_anchor','extended_approach'])
++        self.assertTrue(any(abs(q[3])>=.01 for q in full['paths']['A']['q7']))
++        for snap in list(snapshots):
++            frame=json.loads(json.dumps(snap))
++            resumed=run(frame['paths'],frame['search_state'])
++            self.assertEqual(resumed['paths'],full['paths'])
++            self.assertEqual(resumed['pending'],[])
++
++    def test_indirect_extensions_use_only_one_anchor_per_tip_and_arm(self):
++        from glueplan.access_proposals import extension_passes, queue_obstructed
++        state=dict(queue=[],before=['a','b'],wave=1,done=False)
++        for r,t,k,cost in [('L','zero','a',3.),('L','zero','a',.3),('L','angle','a',2.),
++                           ('R','zero','a',4.),('L','zero','b',.1)]:
++            queue_obstructed(state,dict(task=k,robot=r,tool=t,access_seed=dict(approach_bound_s=cost)))
++        state['before']=['a']
++        rows=list(extension_passes(lambda:{},{'a':[]},{},[1.]*7,state,3,allowed_owners={'a':['L']}))
++        self.assertEqual([(v['tool'],v['access_seed']['approach_bound_s']) for v in rows],
++                         [('zero',.3),('angle',2.)])
++        self.assertTrue(all(v['blocked_retry'] for v in rows))
+ 
+     def test_accepted_air_motions_expose_distant_tasks_and_resume_in_order(self):
+         from glueplan.fleet_repair import recover_missing
 diff --git a/tests/test_transfer_corridor.py b/tests/test_transfer_corridor.py
 new file mode 100644
 --- /dev/null

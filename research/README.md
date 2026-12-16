@@ -1,38 +1,35 @@
-# 入口恢复研究代码
+# 从本轮可行轨迹恢复受阻入口
 
-交付与长期测试使用根目录的版本说明。以下改动用于独立开发环境，均以同一版已解压的源代码为起点。不要将两种研究条件的结果目录混用。
+本目录用于开发测试。工程接入请按[交接说明](../ENGINEER_HANDOFF.md)选择版本。根目录的安装包保持不变。
 
-1. 将 [dev45 源码](../glueplan_sdk-0.1.13.dev45-source.zip) 展开到新的空目录。下载本目录内的两个补丁，放在该源码目录的上一级。在源码目录中应用第一项可复现 dev47 的实现。若需试验新增入口受阻后的局部调整，再依次应用第二项。
-2. 在新的 Python 3.12 环境安装，记录求解器摘要。第二项属于源码实验，基础版本号与 dev47 相同，摘要会改变。禁止用改动后的求解器续算旧环境的结果。
-3. 按根目录的 [接入说明](../ENGINEER_HANDOFF.md) 使用已登记工站，传入车身中面并从新目录运行。首次解包与后续续算分开。不得导入其他试验的路径。
+## 安装 0.1.13.dev48
+
+将 [dev45 源码](../glueplan_sdk-0.1.13.dev45-source.zip) 解压至空目录，把[合并补丁](dev48-recovery.patch)放在上一级。在新的 Python 环境中进入包含 pyproject.toml 的目录。无须安装历史补丁。
 
 ```powershell
-git -c core.autocrlf=false apply --check ../dev47-corridor-transfer.patch
-git -c core.autocrlf=false apply ../dev47-corridor-transfer.patch
-git -c core.autocrlf=false apply --check ../extension-repair.patch
-git -c core.autocrlf=false apply ../extension-repair.patch
+git -c core.autocrlf=false apply --check ../dev48-recovery.patch
+git -c core.autocrlf=false apply ../dev48-recovery.patch
 python -m pip install ".[geometry,solver,export]"
-python -c "import glueplan; from glueplan.api import solver_fingerprint; print(glueplan.__version__, solver_fingerprint())"
+python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
 ```
 
-## 差异与复现范围
+| 文件 | SHA-256 |
+|---|---|
+| 基础源码包 | `86a52283e2d1948fce4bac1ddd76197633db2681c84968f416fc03de77cbec84` |
+| 合并补丁 | `62818beda5cfd8b617d3a92df2e459890ab59cb48ef58f5a8be4c9b55ec63ef7` |
 
-第一项从同次求解的对侧运动中提取进退场参考，按目标工艺曲线调整连杆与喷口。第二项处理已接入胶路周围的新候选。若关胶直线连接受阻，先完成当前直接尝试和终点重试，随后对未排入的任务按执行臂和喷口分组，用时间下界最小的候选进行小步接近。一次失败只排除该尝试。已接入动作、待试候选和遍历位置随同一次检查点保存。动作仍需通过沿胶、往返连接和多机时序复核。
+本次在原始压缩包上应用补丁后，528 个文件与安装测试所用源码逐一一致。安装环境通过 1,433 项运行测试和 43 项训练相关测试。
 
-在第一项和第二项均应用的源码上，本地运行测试 1,424 项、训练测试 43 项通过。包含直连失败后调整冗余轴及中断续算。第二项尚未完成独立整车求解。研究记录中的同批分支去重实验另行实施，这两个补丁均不读取外部已排方案。工程师主分支未更换。
+## 求解与续算
 
-## 本次测试的求解器摘要
+沿用工站的 `--fleet` 入口。车身中面按实际坐标传入 `--plane-y`，单位为米。一次独立实验从空结果目录开始。续算仅沿用同一输入和求解器创建的检查点，保留尚未尝试的队列和已用预算。
 
-- 应用第一项后为 `16f161ea5a0ddb5da78257fc9ceafe905598480bcec27206688b16022fc7762c`
-- 顺序应用两项后为 `3cfb03f74a6e8550158ad6074e3260cc2619dadee36a780d9243797bd605c1dc`
+1. 常规入口搜索受阻后，从当前批次关胶运动中提取邻近姿态。对符合分配约束的机械臂和喷口，沿原始工艺点顺序重新求取连续轨迹。每当一条胶路接入，新的关胶运动也可为下一轮提供入口。
+2. 若已有沿胶解而连接仍受阻，且有剩余搜索预算，分开调整导轨、肩肘和腕部在连接段上的运动进度。该步骤改变进退场的关节运动，保留沿胶段。
+3. 只有通过静态检查和机间时序检查的结果才能加入共同时间表。未解决项继续列在待处理清单。算法对每条胶路使用相同规则，未指定某一胶路的喷口或姿态。
 
-## 固定工站输入的入口对照试验
+## 组件复测边界
 
-[entry_recovery.py](entry_recovery.py) 用于在已安装上述开发版的 Python 环境内比较两类入口。代码与 [test_entry_recovery.py](test_entry_recovery.py) 一起放在同一目录。运行 `python -B -m unittest test_entry_recovery` 可检查候选更新、关胶限制和进度搜索。实验入口独立于已交付的 wheel，未修改默认求解策略。
+在一份固定的 122 条短行程时间表上，选取此前脚本已找到可行解的 3 条作为回归样本，仅给出目标胶路及原工站条件。直接从补充搜索阶段开始，11 次尝试后接入 3 条。四机七轴序列与研究脚本相同。125 条的末机完工时间为 213.806 秒，六组机对按所有指令节点和不超过 25 ms 的步长复核。此次接入均来自局部延续，未触发分组进度搜索。
 
-- `entry_waves(current, curves, arms, allowed, speeds)` 逐次返回胶路编号、原关胶姿态与候选。current() 读取本次求解的 paths 和 pending。curves 是原始世界坐标折线，单位为米。arms 以执行臂和喷口组合为键。allowed 由工站对侧策略、胶路与基座位置得到。speeds 按导轨和六个关节排列，单位为米每秒与弧度每秒。每轮合并原有与新增关胶姿态。候选来自同一次求解，不载入历史路线。
-- `local_trip` 使用当前执行臂、喷口和原胶路。候选选择期间指令序号可能改变，因此重新按关胶姿态定位。若直接投影到远端受阻，则沿原曲线连续求解。clearance(q) 返回车身与自身的保守净距，单位为米。按求解器配置提供 clearance.upper_bound_m。duration(q0,q1,on) 应完成轨道、关节和工艺速度核对并返回秒数。
-- `phase_trip` 接受已选执行臂与对应喷口的单条 process，包含 q7 和 source_u。调用前按 allowed 筛选执行臂。anchor 是当前关胶指令下标，knot 是沿胶指令下标。它分别调整导轨、肩肘和腕部的运动进度，延迟到候选通路形成后才检查中间位置，遇到干涉只移除该位置或过渡。progress_bridge 的输出只供提议，完整判定由 recover_trip 执行。
-- 两个入口返回 static_pass 时仍须调用 `glueplan.fleet_repair.schedule_trip`，提供挂载完整工具的 pose、机间 distance、允许改变的等待和速度约束。只有返回 joint_verified 后才更新 current() 的 paths，并将对应任务从 pending 中移除。改变时间后用 `check_peers` 重新复核全部机对。未通过的候选不计作已接入。
-
-首轮 166 个候选顺序由整理后的代码复现。分组进度试验对同一批 28 个组合做对照，候选初筛查询由 2,858 降至 2,546，新增的 2 个静态可行组合均对应同一条任务。包含后续完整复核与试排时，墙钟耗时由约 177 秒增至 260 秒。试验采用同一短行程输入的分支结果，尚未证明整车独立启动时能获得相同增益。仓库不含客户几何、工艺轨迹或运行日志。
+这组实验检验了代码移植的一致性。整车从空目录重算、不同车型和真机上的效果需分别报告。历史脚本和分组进度的对照结果见[原研究记录](https://github.com/zzRakanzz/robot/tree/5f9c5daa044905b335f8c77fefdc43de5e826092/research)。本目录不包含工站模型、胶路或结果文件。
