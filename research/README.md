@@ -25,3 +25,14 @@ python -c "import glueplan; from glueplan.api import solver_fingerprint; print(g
 
 - 应用第一项后为 `16f161ea5a0ddb5da78257fc9ceafe905598480bcec27206688b16022fc7762c`
 - 顺序应用两项后为 `3cfb03f74a6e8550158ad6074e3260cc2619dadee36a780d9243797bd605c1dc`
+
+## 固定工站输入的入口对照试验
+
+[entry_recovery.py](entry_recovery.py) 用于在已安装上述开发版的 Python 环境内比较两类入口。代码与 [test_entry_recovery.py](test_entry_recovery.py) 一起放在同一目录。运行 `python -B -m unittest test_entry_recovery` 可检查候选更新、关胶限制和进度搜索。实验入口独立于已交付的 wheel，未修改默认求解策略。
+
+- `entry_waves(current, curves, arms, allowed, speeds)` 逐次返回胶路编号、原关胶姿态与候选。current() 读取本次求解的 paths 和 pending。curves 是原始世界坐标折线，单位为米。arms 以执行臂和喷口组合为键。allowed 由工站对侧策略、胶路与基座位置得到。speeds 按导轨和六个关节排列，单位为米每秒与弧度每秒。每轮合并原有与新增关胶姿态。候选来自同一次求解，不载入历史路线。
+- `local_trip` 使用当前执行臂、喷口和原胶路。候选选择期间指令序号可能改变，因此重新按关胶姿态定位。若直接投影到远端受阻，则沿原曲线连续求解。clearance(q) 返回车身与自身的保守净距，单位为米。按求解器配置提供 clearance.upper_bound_m。duration(q0,q1,on) 应完成轨道、关节和工艺速度核对并返回秒数。
+- `phase_trip` 接受已选执行臂与对应喷口的单条 process，包含 q7 和 source_u。调用前按 allowed 筛选执行臂。anchor 是当前关胶指令下标，knot 是沿胶指令下标。它分别调整导轨、肩肘和腕部的运动进度，延迟到候选通路形成后才检查中间位置，遇到干涉只移除该位置或过渡。progress_bridge 的输出只供提议，完整判定由 recover_trip 执行。
+- 两个入口返回 static_pass 时仍须调用 `glueplan.fleet_repair.schedule_trip`，提供挂载完整工具的 pose、机间 distance、允许改变的等待和速度约束。只有返回 joint_verified 后才更新 current() 的 paths，并将对应任务从 pending 中移除。改变时间后用 `check_peers` 重新复核全部机对。未通过的候选不计作已接入。
+
+首轮 166 个候选顺序由整理后的代码复现。分组进度试验对同一批 28 个组合做对照，候选初筛查询由 2,858 降至 2,546，新增的 2 个静态可行组合均对应同一条任务。包含后续完整复核与试排时，墙钟耗时由约 177 秒增至 260 秒。试验采用同一短行程输入的分支结果，尚未证明整车独立启动时能获得相同增益。仓库不含客户几何、工艺轨迹或运行日志。
