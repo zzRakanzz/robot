@@ -29,8 +29,8 @@ def experiment(folder):
             pred=rank(model,X[test])
             tests.append(dict(window=win,training=int(train.sum()),held_out=int(test.sum()),
                 positives=int(y[test].sum()),auc=score(y[test],pred),distance_auc=score(y[test],-abs(X[test,2]))))
-    with np.load(folder/'rail_network.npz',allow_pickle=False) as net:
-        z=rank(net,X)
+    with np.load(folder/'weights.npz',allow_pickle=False) as net:
+        z=rank({k[12:]:net[k]for k in net if k.startswith('allocation__')},X)
         np.testing.assert_allclose(z,[v['score'] for v in samples],atol=1.e-10)
     print(folder,tests)
     return tests

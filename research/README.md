@@ -8,7 +8,7 @@
 
 ```powershell
 zig cc -shared -O3 -o separation.dll separation.c
-python -B -m unittest test_cold_station test_simultaneous test_transfers test_stroke_repair test_window_batch test_aperture test_passage
+python -B -m unittest test_cold_station test_simultaneous test_transfers test_stroke_repair test_window_batch test_aperture test_passage test_station_learning
 python -B -u cold_station.py D:\inputs\station.zip D:\results\run01
 ```
 
@@ -18,6 +18,33 @@ python -B -u cold_station.py D:\inputs\station.zip D:\results\run01
 - 完整路线需要有进入、连续开胶和退出三个阶段。由本次已连通的车窗路径继续求解相邻胶路。若入口边未通过细查，在受阻处沿七轴方向作局部调整，复查正向和退出方向，再将修正候选送回完整求解。保留源点序和距喷口 50 mm 的虚拟末端定义。
 - 每次重建的静态筛查索引包含车身、底部与关闭的车门，检查车身横移 −1、0、+1 mm 三种工况及自碰，净距阈值 1 mm。静态筛查与原几何检测器独立复核分开统计。关胶转场和多机复核阈值详见下文。
 - 程序将合格路线按执行臂排序并尝试关胶直连，以同时刻各臂的位置检查相互干涉。若发生冲突，反馈局部经过时刻并重新排程。未找到共同时间表时保留单臂结果。没有搜索到路线的任务列入 pending，未作绝对不可达判断。
+
+## 三个模块的训练与续训
+
+在研究入口启动一次新工站求解后，模型在首次取得相应标签时自动训练。用同一工站继续时可以从上一轮权重出发。每次都使用新的结果目录。
+
+```powershell
+python -B -u cold_station.py D:\inputs\station.zip D:\results\run01
+python -B -u cold_station.py D:\inputs\station.zip D:\results\run02 --learn-from D:\results\run01\weights.npz
+```
+
+默认不读取以前的权重或路线。第一条命令适用于离线独立求解。第二条只读取权重和归一化参数等模型状态，不读取历史胶路解。加载时核对工站标识。车型或导轨登记变化后应独立求解。程序在求解过程中更新模型，不会在结束后无限循环。
+
+| 模块 | 样本与网络 | 如何使用 |
+|---|---|---|
+| 分配 allocation | 16 维工站相对特征 → 12 个隐藏单元 → 1 个分数 | 每个工站先采集一次中点试探标签，结合导轨运动与预计负荷确定第一次搜索和备选顺序 |
+| 恢复 recovery | 7 个轴变化、7 个相对中心偏移、连接位置、人工调姿先验、先验与腕部运动的交互、轴运动耗时共 18 维 → 12 → 1 | 当可沿已验证入口连接新路线时，按分数调整候选顺序。以局部干涉和完整连接结果更新。每 64 条记录或组末训练一次 |
+| 时序 coordination | 两台七轴状态和基座纵横距离，每时刻 16 维，连续 8 个时刻 → 12 维编码 → 时间注意力汇聚 → 1 个分数 | 从机间近接区域和分离样本学习，比较两种通行顺序的风险，提供 CP-SAT 初始建议。实际干涉通过约束反馈处理，所有机对仍须离散检查 |
+
+人工调姿先验来自 SDK 的 human_turn 网络，推理只使用曲线几何。它在本次训练中保持固定。三个工站网络分别训练自己的全部层。时序输入以 50 ms 采样，在待评估时刻前 300 ms 截止。模型估计的是进度空间内的近接风险。初始建议可能被求解器更改。
+
+`weights.npz` 是单个数值文件，保存当前工站标识、三个网络的参数及修订号。每次以临时文件写入后替换上一版。`training.json` 中 previous 和 revision 表示进入工站时及本轮最新的训练次数。observations 是当前求解采集的样本数。没有相应冲突或正负样本不足时，某些网络可能尚未更新。决策统计中的 changed 对分配表示联合优化引起的首选臂改变，对恢复表示首个候选改变。时序只记录提供建议的数量，无法从建议数推断节拍收益。
+
+可用 `python -B -m unittest test_station_learning` 检查网络参数更新、跨工站隔离、序列历史截止时刻和样本不足时的行为。未附带任何实际车型的权重、轨迹或人工作业数据。正式控制程序和 EXE 不在本目录变更范围。
+
+## 与人工编程顺序比较
+
+`python order_study.py source_station.json fleet.json endpoints.csv` 读取同一工站的源任务和已核验四机时间表，固定胶路点序，计算各臂相邻胶路终点到起点的直线距离。只比较相同任务集合。对两种归属分别求一次以距离为代价的有向顺序，作为转场候选。输出不含进退场轨迹和共同时间核验，不能用该距离换算现场节拍。
 
 ## 导轨识别和现场学习
 
@@ -37,7 +64,7 @@ python -B -u cold_station.py D:\inputs\station.zip D:\results\run01
 
 每轮独立求解从固定随机种子初始化，按正负样本均衡的交叉熵更新隐藏层和输出层。每类至少三条观测才启动训练。网络只学习本次工站的中点试探结果。输出层分数用于调整优先次序。CP-SAT 先压低最大的预计单臂工作量，再在同一上限下减少估计风险与导轨位移时间。工作量暂按胶路长度除以涂胶限速加两倍到中间姿态的轴运动时间下界估算，未得姿态时使用到入口的导轨时间估计。首轮优先选择试探成功的执行臂。没有成功观测时保留几何排序第一项。未完成的路线继续尝试下一台合规机械臂。
 
-`observations.json` 记录每个候选的输入、试探次数、结果及评分。任务和机械臂编号仅用于追溯。`learning.json` 记录样本量、是否训练、首轮尝试数量和预计负荷。训练成功时写出 `rail_network.npz`，含归一化参数与两层权重。空目录入口不会读取历史权重或路线。`search.json` 保存候选次序，`summary.json` 才包含进入单臂结果的实际归属。文件中的预计负荷无法替代共同时间表。
+`observations.json` 记录每个候选的输入、试探次数、结果及评分。任务和机械臂编号仅用于追溯。`learning.json` 记录样本量、是否训练、首轮尝试数量和预计负荷。分配网络保存于 weights.npz 的 allocation 分组。`search.json` 保存候选次序，`summary.json` 才包含进入单臂结果的实际归属。文件中的预计负荷无法替代共同时间表。
 
 可运行 `python evaluate_rails.py D:\results run01 run02`。两个子目录需已有 observations.json 和训练权重。仅评估含观测的车窗区域。每次留出一个窗口的样本，同时从训练集删除这些胶路在所有其他机械臂上的样本。输出 held_out.json，含排序 ROC AUC 和到入口相对位移的对照结果。该指标评估中点试探的排序能力，完整轨迹与节拍另行计算。
 

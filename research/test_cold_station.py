@@ -18,7 +18,8 @@ def installation():
     models={'rear':arm(2,2),'front':arm(0,2),'peer':arm(0,-2)}
     paths={'first':[[.1,-.4,.5]],'inside':[[2.1,-.4,.5]],
            'last':[[3.8,-.4,.5]],'excluded':[[.1,.4,.5]]}
-    return SimpleNamespace(physical=models,curves=paths,arms={(r,'outlet'):m for r,m in models.items()},
+    from unittest.mock import Mock
+    return SimpleNamespace(learning=Mock(),physical=models,curves=paths,arms={(r,'outlet'):m for r,m in models.items()},
         allowed={k:(set() if k=='excluded' else set(models)) for k in paths},samples=[],
         regs={r:{'initial_q7':[0.]*7}for r in models},speeds=np.ones(7))
 

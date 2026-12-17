@@ -8,6 +8,7 @@ import sys
 from time import perf_counter
 
 import glueplan
+from station_learning import Learning,Coordination
 import numpy as np
 
 
@@ -152,9 +153,8 @@ def prepare(a,folder,log):
     from rail_adaptation import observe,adapt
     openings,choices=groups(a)
     rows=observe(a,openings,choices)
-    stats,model=adapt(rows,choices)
+    stats,model=adapt(rows,choices,a.learning)
     save(folder/'observations.json',list(rows.values()))
-    if model:np.savez(folder/'rail_network.npz',**model)
     save(folder/'learning.json',stats)
     log('learning',stats)
     return openings,choices
@@ -182,7 +182,8 @@ def solve(a,folder,log,*,passes=1):
             log('window',r,i,d,e,len(curves))
             rec=recover_window_group(r,win[i],plane,curves,tools,hold(a.regs[r]),a.speeds,
                 lambda t,q:a.clear(r,t,q),lambda t,x,y,on:a.edge(r,t,tuple(x),tuple(y),on),
-                notify=lambda row:log('attempt',r,row),stroke_direction=d,entry_direction=e)
+                notify=lambda row:log('attempt',r,row),stroke_direction=d,entry_direction=e,learning=a.learning)
+            a.learning.fit('recovery')
             save(folder/f'search-{attempt}-{r}-{i}-{d}-{e}.json',rec)
             found[r].update(rec['trips'])
             pending.difference_update(rec['trips'])
@@ -224,13 +225,14 @@ def export(a,folder,paths):
         out.writerows(sorted(events))
 
 
-def run(source,folder,passes):
+def run(source,folder,passes,prior=None):
     start=perf_counter()
     def log(*args):
         print(round(perf_counter()-start,2),*args,flush=True)
     folder.mkdir(parents=True,exist_ok=True)
     if any(folder.iterdir()) or passes<1:raise ValueError('Require empty destination and positive passes')
     a=Installation(source,folder)
+    a.learning=Learning(folder,a.identity,prior)
     stats=dict(identity=a.identity,active=len(a.curves),deferred=a.deferred,
           initial=a.initial,rails={r:v['fixed_e1_interval_m']for r,v in a.regs.items()},
           preparation_s=perf_counter()-start,controller_certified=False)
@@ -249,7 +251,8 @@ def run(source,folder,passes):
             paths[r]=p
         horizon=sum(p['time_s'][-1]for p in paths.values())+1.
         result=synchronize(paths,a.pose,a.distance,horizon=horizon,
-                          probe=(a.direct,a.separation),notify=log)
+                          probe=(a.direct,a.separation),notify=log,learning=Coordination(a.learning,a.physical))
+        a.learning.save()
         if result and result['report']['passed']:
             actual=[(e['task'],r)for r,p in result['paths'].items()for e in p['events']
                     if e['phase']=='glue']
@@ -269,5 +272,6 @@ if __name__=='__main__':
     parser.add_argument('station',type=Path)
     parser.add_argument('folder',type=Path)
     parser.add_argument('--passes',type=int,default=2,help='Maximum eligible arms tried per curve')
+    parser.add_argument('--learn-from',type=Path,help='Same station weights.npz, without any solved paths')
     args=parser.parse_args()
-    run(args.station,args.folder,args.passes)
+    run(args.station,args.folder,args.passes,args.learn_from)

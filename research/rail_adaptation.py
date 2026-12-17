@@ -4,6 +4,7 @@ from itertools import combinations
 
 import numpy as np
 
+from station_learning import learn,rank
 from aperture import Portal, wrist_seeds
 from glueplan.rail_seeds import follow_target
 
@@ -52,36 +53,6 @@ def features(m,park,window,plane,curve,direction,entry):
             *list(np.ptp(pts,axis=0)/scale),direction,entry]
 
 
-def learn(X,y):
-    """Train both layers on this installation's binary observations."""
-    y=np.asarray(y,float)
-    if min(y.sum(),len(y)-y.sum())<3:return
-    X=np.asarray(X,float)
-    center=X.mean(0)
-    spread=X.std(0).clip(.05)
-    x=np.clip((X-center)/spread,-4,4)
-    rng=np.random.default_rng(5701)
-    W=rng.normal(0.,1./np.sqrt(x.shape[1]),(x.shape[1],12))
-    b=np.zeros(12)
-    v=rng.normal(0.,1./np.sqrt(12),12)
-    c=0.
-    w=np.where(y>0,.5/y.sum(),.5/(len(y)-y.sum()))
-    for _ in range(100):
-        H=np.tanh(x@W+b)
-        dz=w*(1/(1+np.exp(-(H@v+c)))-y)
-        dh=dz[:,None]*v*(1-H*H)
-        W-=.12*(x.T@dh+.003*W)
-        b-=.12*dh.sum(0)
-        v-=.12*(H.T@dz+.003*v)
-        c-=.12*dz.sum()
-    return dict(center=center,spread=spread,W=W,b=b,v=v,c=c)
-
-
-def rank(model,X):
-    x=np.clip((np.asarray(X)-model['center'])/model['spread'],-4,4)
-    return np.tanh(x@model['W']+model['b'])@model['v']+model['c']
-
-
 def observe(a,openings,choices):
     """One small, equal probe budget per arm/segment. No solution is cached."""
     groups=defaultdict(dict)
@@ -114,11 +85,16 @@ def observe(a,openings,choices):
     return rows
 
 
-def adapt(rows,choices):
+def adapt(rows,choices,state=None):
     """Balance a provisional assignment before expensive full-curve checks."""
     from ortools.sat.python import cp_model
     data=[v for v in rows.values() if v['clear'] is not None]
-    model=learn([v['features']for v in data],[v['clear']for v in data])
+    if state is None:
+        model=learn([v['features']for v in data],[v['clear']for v in data])
+    else:
+        for v in data:state.observe('allocation',v['features'],v['clear'])
+        state.fit('allocation')
+        model=state.models.get('allocation')
     scheduler=cp_model.CpModel()
     busy=defaultdict(list)
     penalties=[]
@@ -174,4 +150,7 @@ def adapt(rows,choices):
     stats=dict(candidates=len(rows),observed=len(data),positive=sum(v['clear'] for v in data),
                trained=model is not None,score_only_changes=predicted,first_arm_changed=changed,
                first_trials=dict(counts),estimated_load_s=dict(loads))
+    if state is not None:
+        state.stats['allocation'].update(scored=len(rows) if model else 0,changed=changed)
+        state.save()
     return stats,model

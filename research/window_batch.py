@@ -143,7 +143,7 @@ def _candidates(robot, opening, plane, curves, tools, margin, *, direction=1):
 
 def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
                          clearance, duration, *, notify=None, rounds=4,
-                         stroke_direction=1, entry_direction=1):
+                         stroke_direction=1, entry_direction=1, learning=None):
     """Recover selected source curves for one permitted arm and common mount.
 
     clearance(tool,q) must include the complete tool, body shifts and self
@@ -230,12 +230,18 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
 
     def branch(row,limit,method):
         t = row['tool']
-        for a,b,item in branch_options(known.values(),row,tools[t],speeds,limit):
-            if all(gap(t,a+f*(b-a))>=.001 for f in (.5,.85,.15,.96,.03,.25,.75)):
-                if check(item,method):
-                    return True
-                if method=='shared' and (alternate or row['task'] in broken):
-                    return False
+        options=list(branch_options(known.values(),row,tools[t],speeds,limit))
+        scored=(learning.joins(options,curves[row['task']],tools[t],speeds)
+                if learning is not None else [(item,None)for item in options])
+        for (a,b,item),features in scored:
+            clear=all(gap(t,a+f*(b-a))>=.001 for f in (.5,.85,.15,.96,.03,.25,.75))
+            before=len(output['attempts'])
+            accepted=clear and check(item,method)
+            if learning is not None and (not clear or len(output['attempts'])>before):
+                learning.observe('recovery',features,accepted)
+            if accepted:return True
+            if clear and method=='shared' and (alternate or row['task'] in broken):
+                return False
         return False
 
     groups=[[v for k,v in modes.items() if k in high],

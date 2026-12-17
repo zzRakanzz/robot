@@ -94,7 +94,7 @@ def _orders(cuts,limit,seed):
 
 
 def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
-                probe=None, notify=None, order_limit=1, reviews=5, seed=56):
+                probe=None, notify=None, order_limit=1, reviews=5, seed=56, learning=None):
     """Schedule one reviewed path per arm, without stretching any stroke.
 
     With order_limit>1 the caller authorizes reordering free, closed
@@ -121,7 +121,9 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
         times[a],left=_probe(a,paths[a],broad_pose)
         times[b],right=_probe(b,paths[b],broad_pose)
         near[a,b]=np.array([[broad_distance(x,y)<.008 for y in right] for x in left])
+        if learning:learning.collect(paths,(a,b),times[a],times[b],near[a,b])
         del left,right
+    if learning:learning.state.fit('coordination')
     if not pairs:
         r=next(iter(paths))
         times[r]=np.asarray(paths[r]['time_s'])
@@ -136,6 +138,7 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
             clock.reserve(a,b,t[a],t[b],near[a,b][np.ix_(ix[a],ix[b])])
         if common_s:
             require_overlap(clock,common_s,horizon)
+        if learning:learning.hints(clock)
         return clock
 
     orders=_orders(cuts,order_limit,seed)
@@ -167,6 +170,9 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
                     return dict(paths=proposed,report=result,rounds=i+1,
                                 required_s=common_s,block_order=dict(zip(paths,order)))
                 conflicts.append(result)
+            if learning:
+                for fail in conflicts:learning.contact(proposed,fail)
+                learning.state.fit('coordination')
             if notify:
                 notify(dict(round=i+1,order=order,conflicts=conflicts))
             if not all(clock.feedback(*x['pair'],x['time_s']) for x in conflicts):
