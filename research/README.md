@@ -1,10 +1,37 @@
-# 依据干涉区先后关系重新分配关胶等待
+# 车窗通道搜索与多机协同调时
 
 本目录用于开发测试。工程接入请按[交接说明](../ENGINEER_HANDOFF.md)选择版本。根目录的安装包保持不变。
 
+## 从工站几何生成关胶穿窗候选
+
+[aperture.py](aperture.py) 使用 dev50 研究接口。在 research 目录执行 `python -m unittest test_aperture test_passage`。车身、初始七轴位置、外轴上下限和开胶曲线全部由调用方提供。解析几何部分面向现有 ABB 机械臂、沿车身 X 轴平移且基座局部 X 反向的安装方式。所有长度用米，角度用弧度。
+
+1. `side_openings(arm, samples)` 输入车系下车身各部件的 N×3 顶点数组列表，输出当前侧开口中心 X、Z、投影半径及侧面参考 Y。投影中疏松区域只用于引导搜索，完整车身、工具和自碰检查仍由调用方提供。选择与任务同一工作区域且在行程内的开口。
+2. `strokes(portal, curves, limit, cap)` 对已按执行侧筛选的原始胶路搜索直喷口候选，返回胶路标识与有序七轴位置。curves 为任务编号到 XYZ 点列的映射。limit 限制参与搜索的胶路数量，cap 限制返回的候选数量。喷口、喷距和轨道定义从 arm 读取。其他喷口可由上层提供同一喷口的一组沿胶候选。
+3. `window_entry(opening, plane)` 返回可传给 `glueplan.fleet_repair.recover_missing` 的 entry_solver 回调。回调从本轮首个关胶节点搜索喷头、腕部和前臂穿窗姿态，再尝试接通沿胶候选。每个组绑定同一执行臂、喷口和车窗。多侧批次须依据当前 arm 选择开口。budget 限定此回调内的净距查询次数。用尽时返回未连接，保留后续更换开口或姿态的机会。
+4. `joined=True` 表示已提出连接。调用 `recover_trip` 复查连续胶路、完整进退场和速度，再由 `reserve_chains` 与 `check_peers` 核验共同时间。未分配的初始待机使用两个相同的七轴节点和一个覆盖全时域的 hold 事件，task、tool 均为空。wait 专用于任务间等待。
+
+示例展示如何单独调用研究回调。clearance 接收七轴向量，返回机器人与车身和自身之间的最小许可净距，单位为米。models 仅使用本次工站数据生成。
+
+```python
+from aperture import Portal, strokes, window_entry
+from glueplan.pose_ranking import OnlineAirRanker
+
+portal = Portal(arm, opening, plane, lambda q: clearance(q) >= .001)
+models = [dict(task=k, robot=robot_id, tool=tool, process=trace)
+          for k, trace in strokes(portal, curves, limit=24, cap=5)]
+hit = window_entry(opening, plane)(
+    path, models, arm=arm, clearance=clearance,
+    weights=OnlineAirRanker(), budget=22000)
+if hit and hit["joined"]:
+    proposal = models[hit["mode_index"]]
+    seed = dict(robot=robot_id, tool=tool, bridges=[hit["bridge"]])
+    # 将 proposal["process"] 作为 recover_trip 的 process_hint，另传源胶路与 seed。
+```
+
 ## 穿窗通道复用与关胶时序优化
 
-[passage.py](passage.py) 是基于 dev50 的研究接口。安装下文 SDK 后，在 research 目录执行 `python -m unittest test_passage`。无需修改 EXE 或重新安装工程版。此接口接收求解器生成的动作，不附带任何车型、胶路编号、轨迹或人工站位。自动生成车窗初始候选的研究脚本仍在本地试验。
+[passage.py](passage.py) 是基于 dev50 的研究接口。安装下文 SDK 后，在 research 目录执行 `python -m unittest test_passage`。无需修改 EXE 或重新安装工程版。此接口接收求解器生成的动作，不附带任何车型、胶路编号、轨迹或人工站位。
 
 1. `roll_bridge(left, right, angles, bounds, edge_clear)` 在两个关胶姿态之间尝试绕第六轴转动工具。轴序为 E1、J1 至 J6，单位为米和弧度。angles 由调用方给出，bounds 为七组上下界，edge_clear 必须检查连杆和完整喷头在每段运动中的车身与自碰间隙。成功返回两个中间点，失败返回 None。沿胶姿态和胶路方向保持不变。
 2. `shared_passage(trips)` 接收同一台机械臂已经核验的闭合单条路线。每条包含 time_s、q7 和 events，事件依次为 air、glue、exit。仅适用于允许自由排序、无需中间回位、使用同一实体工具的任务组。连接只发生在完全相同的关胶七轴位置。以两条胶路可省去的往返时间作为有向边权，12 条以内用子集动态规划求最大累计节省，较大的组用贪心扩展。返回组合指令、顺序及节省时间。组合结果需要重新排程并作多机复核。
