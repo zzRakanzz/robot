@@ -12,6 +12,7 @@ from glueplan.pose_ranking import OnlineAirRanker
 from glueplan.rail_seeds import follow_target
 from glueplan.route_recovery import follow_seed, recover_trip
 from glueplan.wrist_reservation import branches
+from stroke_repair import repair_process
 from aperture import shorten, Portal, strokes
 
 def through(nodes, modes, arm, allowed, *, budget=4400, seed=299):
@@ -181,6 +182,7 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
     accepted = output['trips']
     known = output['proposals']
     tried = set()
+    broken = set()
 
     def check(row, method):
         task,t,b = row['task'],row['tool'],row['bridge']
@@ -195,6 +197,8 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
                     process_hint=row['process'],clearance_cap=.0012)
         rec = dict(task=task,tool=t,stage=result['stage'],method=method)
         output['attempts'].append(rec)
+        if result['stage']=='refine':
+            broken.add(task)
         if result['stage']=='static_pass':
             accepted[task]=result['trip']
             known[task]=row
@@ -239,6 +243,11 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
             continue
         row=modes[k]
         t=row['tool']
+        if k in broken:
+            fixed=repair_process(row['process'], curves[k], tools[t],
+                                 lambda q:gap(t,q)>=.001)
+            if fixed and branch(dict(row, process=fixed),50,'stroke_repair'):
+                continue
         for ident,z in branches(row['process']['q7'],tools[t]):
             if ident==(0,0,0) or any(gap(t,q)<.001 for q in z):
                 continue
