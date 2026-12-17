@@ -57,6 +57,29 @@ class Batch(unittest.TestCase):
         self.assertEqual(options[0][2]['bridge']['u'],0.)
         self.assertEqual(row,old)
 
+    def test_window_relative_to_actual_rail(self):
+        from window_batch import entry_modes
+        arm=SimpleNamespace(axis_bounds=np.array([[-1.,1.]]*7),rail_sign=-1.,
+                            base_zero=np.eye(4))
+        for sign in (-1.,1.):
+            arm.rail_sign=sign
+            for offset in (-.06,.06,1.):
+                self.assertEqual(entry_modes(arm,(offset,1.,.2),1),(False,True))
+            self.assertEqual(entry_modes(arm,(1.2,1.,.2),1),(True,False))
+            self.assertEqual(entry_modes(arm,(1.2,1.,.2),-1),(False,))
+
+    def test_retry_after_blocked_fold(self):
+        arm=SimpleNamespace(axis_bounds=np.array([[-1.,1.]]*7),rail_sign=-1.,
+                            base_zero=np.eye(4),mount=np.eye(4))
+        cand=(None,'port',{'k':{}},set())
+        with patch('window_batch._candidates',return_value=cand),patch('window_batch.Portal')as model:
+            model.return_value.connect.return_value=None
+            rec=recover_window_group('a',(.1,1.,.2),.5,{'k':[]},{'port':arm},
+                                     self.park,np.ones(7),None,None)
+            self.assertEqual(rec['failure'],'entry')
+            self.assertEqual([t['fold']for t in rec['entry_trials']],[False,True])
+            self.assertEqual(model.return_value.connect.call_count,2)
+
     def test_bad_entry(self):
         self.park['events'][0]['phase']='wait'
         with self.assertRaises(ValueError):

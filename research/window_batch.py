@@ -141,6 +141,16 @@ def _candidates(robot, opening, plane, curves, tools, margin, *, direction=1):
     return p, primary, modes, high
 
 
+def entry_modes(arm,opening,direction):
+    """Try both outside folds. Use physical travel, independent of E1 sign."""
+    if direction<0:
+        # For negative entry Portal.outside already folds at the upper world end.
+        return (False,)
+    high=max(arm.base_zero[0,3]+arm.rail_sign*np.asarray(arm.axis_bounds[0]))
+    beyond=bool(opening[0]>high)
+    return (beyond,not beyond)
+
+
 def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
                          clearance, duration, *, notify=None, rounds=4,
                          stroke_direction=1, entry_direction=1, learning=None):
@@ -175,14 +185,15 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
     if not modes:
         return output
     alternate = entry_direction != stroke_direction
-    center=p.m.base_zero[0,3]+p.m.rail_sign*np.mean(p.m.axis_bounds[0])
-    front=entry_direction>0 and center<opening[0] and stroke_direction>0
-    if alternate or front:
+    output['entry_trials']=[]
+    for front in entry_modes(tools[primary],opening,entry_direction):
         p=Portal(tools[primary],opening,plane,lambda q:gap(primary,q)>=.001,
-                 direction=entry_direction,front=front or stroke_direction<0)
-    else:
-        p.check=lambda q:gap(primary,q)>=.001 and p.m.process_point(q)[2][-1]>p.m.base_zero[2,3]+.07
-    stage = p.connect(np.asarray(parked['q7'][0]),64,2200)
+                 direction=entry_direction,front=front)
+        if not alternate and not front:
+            p.check=lambda q:gap(primary,q)>=.001 and p.m.process_point(q)[2][-1]>p.m.base_zero[2,3]+.07
+        stage=p.connect(np.asarray(parked['q7'][0]),64,2200)
+        output['entry_trials'].append(dict(fold=front,connected=bool(stage)))
+        if stage:break
     if not stage:
         output['failure']='entry'
         return output
