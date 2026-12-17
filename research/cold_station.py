@@ -253,6 +253,11 @@ def run(source,folder,passes,prior=None,model_dir=None):
         result=synchronize(paths,a.pose,a.distance,horizon=horizon,
                           probe=(a.direct,a.separation),notify=log,learning=Coordination(a.learning,a.physical))
         a.learning.save()
+        if result is None:
+            # The path order is fixed. Only the four release times may vary.
+            from offsets import releases
+            log('launch_search')
+            result=releases(paths,a.pose,a.distance,probe=(a.direct,a.separation),notify=log)
         if result and result['report']['passed']:
             actual=[(e['task'],r)for r,p in result['paths'].items()for e in p['events']
                     if e['phase']=='glue']

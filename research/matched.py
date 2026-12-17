@@ -9,7 +9,7 @@ from transfers import circuit,route_transfers
 from simultaneous import synchronize
 
 
-def run(old,base):
+def run(old,base,launch_step=None):
     from glueplan.solo_timing import air_duration
     from glueplan.station_fleet import pair_history
     from glueplan.wrist_reservation import _retime_trip
@@ -71,8 +71,13 @@ def run(old,base):
         save(folder/'chains.json',paths)
     for key,paths in modes.items():
         folder=base/key
-        result=synchronize(paths,a.pose,a.distance,horizon=horizon,probe=(a.direct,a.separation),
-                           notify=lambda row:print(key,row['round'],row['conflicts'][0]['pair']))
+        if launch_step is None:
+            result=synchronize(paths,a.pose,a.distance,horizon=horizon,probe=(a.direct,a.separation),
+                               notify=lambda row:print(key,row['round'],row['conflicts'][0]['pair']))
+        else:
+            from offsets import releases
+            result=releases(paths,a.pose,a.distance,step_s=launch_step,subdivisions=round(launch_step/.3125),
+                            probe=(a.direct,a.separation),notify=print)
         if result and result['report']['passed']:
             export(a,folder,result['paths'])
             save(folder/'clock.json',result)
@@ -81,4 +86,10 @@ def run(old,base):
 
 
 if __name__=='__main__':
-    run(Path(sys.argv[1]),Path(sys.argv[2]))
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('study',type=Path)
+    parser.add_argument('destination',type=Path)
+    parser.add_argument('--launch-step',choices=(5.,2.5),type=float)
+    args=parser.parse_args()
+    run(args.study,args.destination,args.launch_step)
