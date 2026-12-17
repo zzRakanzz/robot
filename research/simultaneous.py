@@ -165,7 +165,7 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
                 if not result['passed']:
                     conflicts.append(result)
             if not conflicts:
-                result=check_peers(proposed,pose,distance,step=.025)
+                result=check_peers(proposed,pose,distance,step=.005)
                 if result['passed']:
                     return dict(paths=proposed,report=result,rounds=i+1,
                                 required_s=common_s,block_order=dict(zip(paths,order)))

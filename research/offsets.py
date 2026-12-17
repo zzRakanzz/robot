@@ -63,7 +63,7 @@ def releases(paths,pose,distance,*,step_s=5.,subdivisions=16,probe=None,
         if status!=cp_model.OPTIMAL:return
         ticks={r:solver.value(t)for r,t in start.items()}
         result={r:delayed(p,step_s*ticks[r])for r,p in paths.items()}
-        review=check_peers(result,pose,distance,step=.025)
+        review=check_peers(result,pose,distance,step=.005)
         if review['passed']:
             return dict(paths=result,report=review,starts={r:t*step_s for r,t in ticks.items()},
                         rounds=j+1,excluded=cuts,screen=stats,step_s=step_s,subdivisions=subdivisions)

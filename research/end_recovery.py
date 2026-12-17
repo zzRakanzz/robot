@@ -178,6 +178,94 @@ def attempt(a,k,r,strokes,deep,roots,feedback):
     return None,counts
 
 
+def side_options(arm,src,valid,variant):
+    """Move toward the base before lifting when the nozzle is boxed in."""
+    lo,hi=arm.axis_bounds.T
+    count=0
+    for z in qmc.Sobol(6,seed=192).random_base2(8):
+        j=int(z[0]*len(src['q7']))
+        q=np.array(src['q7'][j])
+        target=arm.process_point(q)[0]
+        side=np.sign(arm.base_zero[1,3]-target[1])
+        toward=np.array([(z[1]-.7)*.2,side*(.04+z[2]*.11),(z[3]-.52)*.12])
+        seed=q.copy()
+        seed[0]+=(z[4]-.5)*.18
+        seed[2]+=(z[5]-.5)*.22
+        v=follow_target(arm,np.clip(seed,lo,hi),target+toward)
+        if v is None or not valid(v):continue
+        if not all(valid(q+s*(v-q)) for s in (.12,.35,.68,.9)):continue
+        count+=1
+        power,elbow,wrist,limit=variant
+        for b in qmc.Sobol(7,seed=412+count).random_base2(power):
+            delta=(b-.5)*[.45,.38,.55,.55,.7,.8,.8]
+            delta[3]+=elbow
+            delta[5]+=wrist
+            h=np.clip(v+delta,lo,hi)
+            if not valid(h) or not all(valid(v+s*(h-v))for s in (.1,.35,.68,.9)):continue
+            yield v,q,dict(bridge=dict(u=src['source_u'][j]),high=h)
+        if count>=limit:break
+
+
+def lift_connection(a,k,r,strokes,feedback):
+    """Lift from a feasible stroke toward free space, then verify both directions."""
+    from aperture import shorten
+    from cold_station import hold
+    park=hold(a.regs[r])
+    home=np.asarray(park['q7'][0])
+    counts=Counter()
+    samples=qmc.Sobol(8,seed=581).random_base2(8)
+    for variant in (None,(6,-.34,-.26,10),(8,-.19,.08,18)):
+        for row in strokes:
+            t=row['tool']
+            arm=a.arms[r,t]
+            src=row['process']
+            lo,hi=arm.axis_bounds.T
+            @lru_cache(64000)
+            def distance(v):return a.clear(r,t,np.array(v))
+            def gap(q):return distance(tuple(q))
+            def valid(q):return gap(q)>=.001
+            def duration(x,y,on):return a.edge(r,t,tuple(x),tuple(y),on)
+            options=[]
+            if variant:
+                options=list(side_options(arm,src,valid,variant))
+            else:
+                for z in samples:
+                    j=int(z[0]*len(src['q7']))
+                    q=np.asarray(src['q7'][j])
+                    delta=(z[1:]-.5)*[.5,.38,.55,.55,.7,.8,.8]
+                    delta[3]-=.38
+                    delta[5]-=.36
+                    v=np.clip(q+delta,lo,hi)
+                    if not valid(v):continue
+                    if not all(valid(q+s*(v-q)) for s in (.12,.35,.68,.9)):continue
+                    options.append((v,q,dict(bridge=dict(u=src['source_u'][j]))))
+                    if len(options)>=12:break
+            counts['lift_candidates']+=len(options)
+            for (v,q,item),features in a.learning.joins(options,a.curves[k],arm,a.speeds):
+                if variant:
+                    high=item['high']
+                    ways=([home,high,v,q],[home,np.r_[high[0],home[1:]],high,v,q])
+                else:
+                    high=v.copy()
+                    high[3]=max(lo[3],v[3]-.42)
+                    ways=([home,v,q],[home,high,v,q],[home,np.r_[v[0],home[1:]],high,v,q])
+                for way in ways:
+                    if not all(valid(p) for p in way[1:-2]):continue
+                    path=shorten(way,valid)
+                    if not path:continue
+                    bridge=dict(index=0,u=item['bridge']['u'],via=[p.tolist()for p in path[1:-1]])
+                    ans=recover_trip(k,a.curves[k],park,arm,dict(robot=r,tool=t,bridges=[bridge]),gap,duration,
+                                     anchors=0,process_hint=src,clearance_cap=.0012)
+                    counts[ans['stage']]+=1
+                    if ans['stage']=='static_pass':
+                        counts['side_shift' if variant else 'direct_lift']+=1
+                        feedback.append((features,True))
+                        return dict(robot=r,proposal=dict(row,bridge=bridge),trip=ans['trip']),counts
+                    # A failed segment from home does not invalidate the local lift.
+                    break
+    return None,counts
+
+
 def recover_ends(a,openings,choices,found,notify):
     # Keep the candidate pool fixed while comparing alternatives.
     pending=set(a.curves)-{k for routes in found.values() for k in routes}
@@ -238,6 +326,12 @@ def recover_ends(a,openings,choices,found,notify):
             if hit:break
     for k,r,strokes in indirect:
         if k in solved:continue
+        hit,counts=lift_connection(a,k,r,strokes,feedback)
+        if hit:
+            found[r][k]=hit['trip']
+            solved.add(k)
+        notify(k,r,dict(counts,method='lift',strokes=len(strokes)))
+        if hit:continue
         hit,counts=attempt(a,k,r,strokes,True,roots[r],feedback)
         if hit:
             found[r][k]=hit['trip']

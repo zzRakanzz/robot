@@ -44,10 +44,11 @@ class TestEndRecovery(unittest.TestCase):
         self.assertEqual([c.args[4]for c in attempt.call_args_list],[False,False,True])
         self.assertEqual(args[3]['far']['test'],'bridge')
 
+    @patch('end_recovery.lift_connection',return_value=(None,{}))
     @patch('end_recovery.candidates',return_value=[])
     @patch('end_recovery.tool_candidates',return_value=[{'tool':'t'}])
     @patch('end_recovery.attempt')
-    def test_interior_access_recovers_after_direct_rejection(self,attempt,tool,outer):
+    def test_interior_access_recovers_after_direct_rejection(self,attempt,tool,outer,lift):
         a,windows,choices,found=self.example()
         a.curves['test']=[[1,0,0]]
         choices['test']=[('near',0,-1,0),('far',0,1,0)]
@@ -57,4 +58,17 @@ class TestEndRecovery(unittest.TestCase):
         self.assertEqual([c.args[3] for c in tool.call_args_list],[-1,1])
         self.assertEqual([c.args[4] for c in attempt.call_args_list],[False,False,True])
         self.assertEqual(found['near']['test'],'ok')
+        self.assertNotIn('test',found['far'])
+
+    @patch('end_recovery.lift_connection',return_value=(dict(trip='recovered'),{}))
+    @patch('end_recovery.tool_candidates',return_value=[{'tool':'t'}])
+    @patch('end_recovery.attempt',return_value=(None,{}))
+    def test_lift_preempts_indirect_search(self,attempt,tool,lift):
+        a,windows,choices,found=self.example()
+        a.curves['test']=[[1,0,0]]
+        choices['test']=[('near',0,-1,0),('far',0,1,0)]
+        recover_ends(a,windows,choices,found,Mock())
+        self.assertEqual([c.args[4] for c in attempt.call_args_list],[False,False])
+        lift.assert_called_once()
+        self.assertEqual(found['near']['test'],'recovered')
         self.assertNotIn('test',found['far'])
