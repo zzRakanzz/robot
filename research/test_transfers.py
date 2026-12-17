@@ -20,6 +20,14 @@ class Transfers(unittest.TestCase):
         self.src=[excursion('b',1,'a'),excursion('c',2,'d')]
         self.speed=np.ones(7)*4
 
+    def test_fixed_comparison_order(self):
+        for items in [self.src,self.src[::-1]]:
+            path,info=route_transfers(items,self.speed,None,None,rounds=0,keep_order=True)
+            tasks=[p['events'][1]['task'] for p in items]
+            self.assertEqual(info['order'],tasks)
+            self.assertEqual([e['task']for e in path['events']if e['phase']=='glue'],tasks)
+            self.assertEqual(info['direct'],[])
+
     def test_interior(self):
         self.assertFalse(checked_air(np.zeros(7),np.ones(7),1.,
                                     lambda q:0 if abs(q[0]-.752)<.0001 else .01))

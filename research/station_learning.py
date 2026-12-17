@@ -178,16 +178,29 @@ class Coordination:
     def hints(self,clock):
         model=self.state.models.get('coordination')
         if model is None:return
-        for (r,s,key),flag in clock.switches.items():
-            ta,tb,ids=clock.labels[r,s]
-            i,j=np.nonzero(ids==key)
-            a,b=ta[i].max(),tb[j].max()
-            # Evaluate both progress-space exits with the crossing buffer.
-            x=self.history(clock.paths,r,s,[a+clock.padding,ta[i].min()],
-                            [tb[j].min(),b+clock.padding])
-            l,h=rank(model,x)
-            clock.model.add_hint(flag,int(l<=h))
-            self.state.stats['coordination']['scored']+=1
+        if not clock.switches:return
+        if clock is not getattr(self,'_clock',None):
+            # Each region has fixed progress boundaries across repairs of
+            # this clock. Reuse histories but score with the current model.
+            self._clock=clock
+            self._last=None
+            states=[]
+            for (r,s,key) in clock.switches:
+                ta,tb,ids=clock.labels[r,s]
+                i,j=np.nonzero(ids==key)
+                a,b=ta[i].max(),tb[j].max()
+                states.append(self.history(clock.paths,r,s,[a+clock.padding,ta[i].min()],
+                               [tb[j].min(),b+clock.padding]))
+            self._histories=np.concatenate(states)
+        risks=rank(model,self._histories).reshape(-1,2)
+        order=risks[:,0]<=risks[:,1]
+        if self._last is not None:
+            self.state.stats['coordination']['changed']+=int(np.count_nonzero(order!=self._last))
+        self._last=order
+        for flag,value in zip(clock.switches.values(),order):
+            clock.model.add_hint(flag,int(value))
+        self.state.stats['coordination']['scored']+=len(risks)
+        self.state.save()
 
     def contact(self,proposed,fail):
         r,s=fail['pair']

@@ -48,7 +48,7 @@ def checked_air(a,b,dt,clearance,margin=.001):
     return True
 
 
-def route_transfers(trips, speeds, clearance, duration, *, rounds=6, notify=None):
+def route_transfers(trips, speeds, clearance, duration, *, rounds=6, notify=None, keep_order=False):
     """For a single mounted tool with selectable outlets, no ordering locks.
 
     trips are reviewed closed single-bead excursions from the same solve.
@@ -100,8 +100,9 @@ def route_transfers(trips, speeds, clearance, duration, *, rounds=6, notify=None
     pending={k:v for k,v in pending.items() if 0<v<known[k]}
     new=set()
     tried=0
+    sequence=[0,*items,0] if keep_order else None
     for _ in range(rounds):
-        order=circuit({**known,**pending})
+        order=sequence or circuit({**known,**pending})
         if order is None:break
         selected=[k for k in zip(order,order[1:]) if k in pending]
         if not selected:break
@@ -120,7 +121,7 @@ def route_transfers(trips, speeds, clearance, duration, *, rounds=6, notify=None
                 new.add((i,j))
         if notify:
             notify(dict(round=_+1,selected=len(selected),tested=tried,clear=len(new)))
-    order=circuit(known)
+    order=sequence or circuit(known)
     if order is None:return
     parts=[];used=[]
     def cut(p,idx,lo,hi):

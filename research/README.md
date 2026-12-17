@@ -9,7 +9,7 @@
 ```powershell
 zig cc -shared -O3 -o separation.dll separation.c
 python -B -m unittest test_cold_station test_simultaneous test_transfers test_stroke_repair test_window_batch test_aperture test_passage test_station_learning
-python -B -u cold_station.py D:\inputs\station.zip D:\results\run01
+python -B -u cold_station.py D:\inputs\station.zip D:\results\run01 --cold
 ```
 
 输入为可信的 glueplan_station/v1 工站 ZIP，包含机器人、三个喷口的工具注册、车身与车门、原始曲线、轴范围、速度和初始姿态。仅含 CAD 的压缩文件缺少上述定义。该入口针对同一 ABB 臂型、沿车身 X 轴的独立导轨和同一刚性喷头。允许整段任务换序。没有额外的先后约束或必须经过的关胶点。默认每条曲线最多尝试两台符合要求的机器人。`--passes 1` 限制为首轮。
@@ -28,7 +28,19 @@ python -B -u cold_station.py D:\inputs\station.zip D:\results\run01
 python -B -u cold_station.py D:\inputs\station.zip D:\results\run02 --learn-from D:\results\run01\weights.npz
 ```
 
-默认不读取以前的权重或路线。第一条命令适用于离线独立求解。第二条只读取权重和归一化参数等模型状态，不读取历史胶路解。加载时核对工站标识。车型或导轨登记变化后应独立求解。程序在求解过程中更新模型，不会在结束后无限循环。
+在独立的求解进程中调用下方入口。只浏览目录时仍用 SDK 的 import_station。运行训练入口会同时解包、创建几何场景、训练、分配、恢复、排程和导出。
+
+```python
+from cold_station import train_station
+report = train_station(r"D:\inputs\station.zip", r"D:\results\job01")
+print(report["active"], report["scheduled"], report["joint_verified"])
+```
+
+默认模型库在本次结果文件夹的同级 station_models 目录内。每个工站标识对应一个 weights.npz。首次运行时自动训练。再次传入同一工站并改用 job02 时会自动加载同一模型库的权重，重新生成路径。解算完成后退出。请为每次求解提供空结果目录，避免使用自动清理的临时目录保存模型库。
+
+* --cold 用于独立求解。它隔离共享模型库，所有新参数只写入此次结果目录。
+* --learn-from 指定某一次训练的权重文件，输出仅在本次目录中。
+* --model-dir 另设共享模型库的根目录。以上三个选项互斥。更换工站标识后重新学习。
 
 | 模块 | 样本与网络 | 如何使用 |
 |---|---|---|
@@ -38,7 +50,7 @@ python -B -u cold_station.py D:\inputs\station.zip D:\results\run02 --learn-from
 
 人工调姿先验来自 SDK 的 human_turn 网络，推理只使用曲线几何。它在本次训练中保持固定。三个工站网络分别训练自己的全部层。时序输入以 50 ms 采样，在待评估时刻前 300 ms 截止。模型估计的是进度空间内的近接风险。初始建议可能被求解器更改。
 
-`weights.npz` 是单个数值文件，保存当前工站标识、三个网络的参数及修订号。每次以临时文件写入后替换上一版。`training.json` 中 previous 和 revision 表示进入工站时及本轮最新的训练次数。observations 是当前求解采集的样本数。没有相应冲突或正负样本不足时，某些网络可能尚未更新。决策统计中的 changed 对分配表示联合优化引起的首选臂改变，对恢复表示首个候选改变。时序只记录提供建议的数量，无法从建议数推断节拍收益。
+`weights.npz` 是单个数值文件，保存当前工站标识、三个网络的参数及修订号。每次以临时文件写入后替换上一版。`training.json` 中 previous 和 revision 表示进入工站时及本轮最新的训练次数。observations 是当前求解采集的样本数。没有相应冲突或正负样本不足时，某些网络可能尚未更新。决策统计中的 changed 对分配表示联合优化引起的首选臂改变，对恢复表示首个候选改变。时序的 scored 统计每轮给出先后建议的总次数，changed 统计同一时间表内与上一轮相比发生反转的建议数量，无法从建议数推断节拍收益。
 
 可用 `python -B -m unittest test_station_learning` 检查网络参数更新、跨工站隔离、序列历史截止时刻和样本不足时的行为。未附带任何实际车型的权重、轨迹或人工作业数据。正式控制程序和 EXE 不在本目录变更范围。
 
@@ -51,11 +63,20 @@ python -B -u cold_station.py D:\inputs\station.zip D:\results\trial01 --model-di
 python -B -u cold_station.py D:\inputs\station.zip D:\results\trial02 --model-dir D:\models
 ```
 
-仅允许一个进程同时更新同一工站的模型目录。检查 training.json 中的 previous 与 revision 即可区分首次训练和继续更新。指定某个权重文件时用 --learn-from，二者互斥。独立求解实验不传这两个选项。
+仅允许一个进程同时更新同一工站的模型目录。检查 training.json 中的 previous 与 revision 即可区分首次训练和继续更新。指定某个权重文件时用 --learn-from，二者互斥。独立求解使用 --cold。
+
+## 同批时序反馈
+
+排程器沿用上一轮的累计等待建议，并在增加冲突约束后重新计算交会区通过次序。八个历史位置的编码输入在同一组单臂轨迹上保持不变。模型更新后重新打分。约束求解器可以选择其他可行次序。建议变化、实际采用和最终节拍应分别统计。
+
+在同一 2.8 m 行程工站，固定独立求解产生的 154 条七轴轨迹。基准排程、加入时序网络、使用自动续训的时序网络三次均在第 9 轮通过。两次训练分别采集 1,163 条观测，续训时 208 个交会区共计算了 1,872 次通行建议，轮间有 13 次次序反转。三次最终指令与时间相同，节拍均为 228.563 s。此处的时序试验重用了单臂轨迹，独立求解的原始版本为 9be36c2，另有 10 条胶路未覆盖。
 
 ## 与人工编程顺序比较
 
 `python order_study.py source_station.json fleet.json endpoints.csv` 读取同一工站的源任务和已核验四机时间表，固定胶路点序，计算各臂相邻胶路终点到起点的直线距离。只比较相同任务集合。对两种归属分别求一次以距离为代价的有向顺序，作为转场候选。输出不含进退场轨迹和共同时间核验，不能用该距离换算现场节拍。
+
+`python matched.py run01 comparison01` 读取已完成的单轮研究批次。先固定原始程序与本次求解中执行臂相同的胶路，复用相同喷口、七轴沿胶姿态和运动时间，再按源程序行序、端点距离与关节运动时间三种代价比较访问顺序。仅在前后任务的关胶姿态完全相同时拼接。三组都要从待机位出发并回位，采用相同的共同时间表核验。每组输出 chains.json，通过后才生成 clock.json 和 events.csv。对照组复用的是源程序顺序，不能当作控制器现场计时。
+
 
 ## 导轨识别和现场学习
 

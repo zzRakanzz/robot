@@ -177,3 +177,7 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
                 notify(dict(round=i+1,order=order,conflicts=conflicts))
             if not all(clock.feedback(*x['pair'],x['time_s']) for x in conflicts):
                 break
+            # propose() keeps only hints for the cumulative wait variables.
+            # Refresh the crossing-order hints with the new parameters too.
+            if learning and i+1<rounds:
+                learning.hints(clock)

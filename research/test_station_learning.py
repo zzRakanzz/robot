@@ -68,3 +68,33 @@ class TestLearning(unittest.TestCase):
             self.assertFalse(other.models)
             self.assertFalse(Learning(root,'a'*64).models)
             self.assertEqual(Learning(root,'a'*64,model_dir=bank).start['allocation'],2)
+
+    def test_training_entry(self):
+        from cold_station import train_station
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp,patch('cold_station.run') as run:
+            folder=Path(tmp)/'first'
+            train_station('station.zip',folder)
+            self.assertEqual(run.call_args.args[-1],folder.resolve().parent/'station_models')
+            train_station('station.zip',folder,cold=True)
+            self.assertIsNone(run.call_args.args[-1])
+            with self.assertRaises(ValueError):
+                train_station('station.zip',folder,cold=True,model_dir=folder)
+
+    def test_feedback_scores_the_same_crossing_again(self):
+        from unittest.mock import Mock,patch
+        with tempfile.TemporaryDirectory() as tmp:
+            state=Learning(tmp,'test')
+            state.models['coordination']={}
+            policy=Coordination(state,{})
+            clock=SimpleNamespace(switches={('x','y',1):'first'},
+                    labels={('x','y'):(np.arange(2),np.arange(2),np.eye(2))},
+                    padding=.2,paths={},model=Mock())
+            with patch.object(policy,'history',return_value=np.zeros((2,8,16))) as history, \
+                    patch('station_learning.rank',side_effect=[np.array([.2,.8]),np.array([.9,.1])]):
+                policy.hints(clock)
+                policy.hints(clock)
+                self.assertEqual(history.call_count,1)
+                self.assertEqual(state.stats['coordination']['changed'],1)
+                self.assertEqual([c.args for c in clock.model.add_hint.call_args_list],
+                                 [('first',1),('first',0)])

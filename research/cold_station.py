@@ -266,6 +266,20 @@ def run(source,folder,passes,prior=None,model_dir=None):
     return stats
 
 
+def train_station(source,folder,*,passes=2,model_dir=None,cold=False,prior=None):
+    """Import and solve one new job in a fresh worker process per installation.
+
+    Keep the latest parameters per registered station next to the run folders.
+    An explicitly cold study never reads or updates that shared directory.
+    """
+    source,folder=Path(source),Path(folder)
+    if sum([cold,model_dir is not None,prior is not None])>1:
+        raise ValueError('Choose one initialization mode')
+    if not cold and model_dir is None and prior is None:
+        model_dir=folder.resolve().parent/'station_models'
+    return run(source,folder,passes,prior,model_dir)
+
+
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
@@ -273,7 +287,9 @@ if __name__=='__main__':
     parser.add_argument('folder',type=Path)
     parser.add_argument('--passes',type=int,default=2,help='Maximum eligible arms tried per curve')
     weights=parser.add_mutually_exclusive_group()
+    weights.add_argument('--cold',action='store_true',help='Isolate this study from the station model library')
     weights.add_argument('--model-dir',type=Path,help='Maintain the latest weights per station automatically')
     weights.add_argument('--learn-from',type=Path,help='Same station weights.npz, without any solved paths')
     args=parser.parse_args()
-    run(args.station,args.folder,args.passes,args.learn_from,args.model_dir)
+    train_station(args.station,args.folder,passes=args.passes,prior=args.learn_from,
+                  cold=args.cold,model_dir=args.model_dir)
