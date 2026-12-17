@@ -84,7 +84,9 @@ def _orders(cuts,limit,seed):
     if choices<=4096:
         orders=list(product(*[permutations(range(n)) for n in sizes]))
         rng.shuffle(orders)
-        return orders[:limit]
+        # Keep the original sequence as a wait-only candidate.
+        orders.remove(identity)
+        return [identity]+orders[:limit-1]
     orders={identity:None}
     for i in range(limit*2):
         if len(orders)==limit:
@@ -133,7 +135,8 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
         moved={};t={};ix={}
         for r,seq in zip(paths,order):
             moved[r],t[r],ix[r]=_change(paths[r],times[r],cuts[r],seq)
-        clock=_PassingOrder(moved,horizon)
+        # One ULP prevents e.g. 4.45 s of slack becoming 88 instead of 89 ticks.
+        clock=_PassingOrder(moved,float(np.nextafter(horizon,np.inf)))
         for a,b in pairs:
             clock.reserve(a,b,t[a],t[b],near[a,b][np.ix_(ix[a],ix[b])])
         if common_s:
@@ -152,7 +155,10 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
             status=solver.solve(clock.model)
             if status in (cp_model.OPTIMAL,cp_model.FEASIBLE):
                 ranked.append((solver.objective_value,order))
+        original=orders[0]
         orders=[o for _,o in sorted(ranked)[:reviews]]
+        if common_s and original not in orders:
+            orders=[original]+orders[:reviews-1]
     for order in orders:
         clock=prepare(order)
         for i in range(rounds):

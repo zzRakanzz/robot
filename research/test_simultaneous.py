@@ -54,3 +54,26 @@ class CommonClock(unittest.TestCase):
         paths=dict(a=delayed(excursion('a',1),.5),b=excursion('b',3))
         with self.assertRaises(ValueError):
             synchronize(paths,lambda r,q:r,lambda a,b:.2,horizon=10.,order_limit=4)
+
+    def test_original_sequence_in_small_budget(self):
+        from simultaneous import _orders
+        cuts={r:list(range(n+1)) for r,n in zip('abcd',(2,3,2,2))}
+        for seed in [0,56,901]:
+            orders=_orders(cuts,8,seed)
+            self.assertEqual(orders[0],((0,1),(0,1,2),(0,1),(0,1)))
+            self.assertEqual(len(set(orders)),8)
+
+    def test_exact_wait_tick_survives_subtraction(self):
+        from unittest.mock import patch
+        from simultaneous import _PassingOrder
+        paths={r:excursion(r,1) for r in 'ab'}
+        t=paths['a']['time_s'][-1]
+        steps=next(n for n in range(1,100) if (t+n*.05-t)/.05<n)
+        class FixedDelay(_PassingOrder):
+            def __init__(self,paths,horizon):
+                super().__init__(paths,horizon)
+                self.model.add(self.variables['a'][0]==steps)
+        with patch('simultaneous._PassingOrder',FixedDelay):
+            answer=self.solve(paths,t+steps*.05,0.)
+        self.assertIsNotNone(answer)
+        self.assertAlmostEqual(answer['report']['makespan_s'],t+steps*.05)
