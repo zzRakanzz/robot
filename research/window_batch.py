@@ -175,15 +175,18 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
     if not modes:
         return output
     alternate = entry_direction != stroke_direction
-    if alternate:
+    center=p.m.base_zero[0,3]+p.m.rail_sign*np.mean(p.m.axis_bounds[0])
+    front=entry_direction>0 and center<opening[0] and stroke_direction>0
+    if alternate or front:
         p=Portal(tools[primary],opening,plane,lambda q:gap(primary,q)>=.001,
-                 direction=entry_direction,front=stroke_direction<0)
+                 direction=entry_direction,front=front or stroke_direction<0)
     else:
         p.check=lambda q:gap(primary,q)>=.001 and p.m.process_point(q)[2][-1]>p.m.base_zero[2,3]+.07
     stage = p.connect(np.asarray(parked['q7'][0]),64,2200)
     if not stage:
         output['failure']='entry'
         return output
+    output['entry_ranking']=dict(ranked=stage[1],changed=stage[2])
     nodes = stage[0]
     p.check = lambda q:gap(primary,q)>=.001
     accepted = output['trips']

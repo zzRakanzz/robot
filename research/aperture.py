@@ -148,12 +148,13 @@ class Portal:
                         if self.allowed(end) and self.edge(at,end,.06):
                             return [start,at,end] if not np.array_equal(at,start) else [start,end]
             return
+        end,near=sorted((self.lo[0],self.hi[0]), key=lambda e:-self.m.rail_sign*e)
         side=self.hi[1] if s>0 else self.lo[1]
         for b in [-.12,-.19,-.06,.0,.06]:
-            pre=np.array([self.lo[0],0.,self.lo[2]*(-b),self.hi[3]*.995,
+            pre=np.array([end,0.,self.lo[2]*(-b),self.hi[3]*.995,
                           .1*s,self.hi[5]*.99,0.])
             aim=pre.copy();aim[1]=side*.997
-            final=aim.copy();final[0]=self.hi[0]
+            final=aim.copy();final[0]=near
             final[2:4]=[-.05,.2];final[5]=0.
             if not all(self.allowed(q) for q in (pre,aim,final)):continue
             if not self.edge(start,pre,.1):continue
@@ -264,7 +265,7 @@ class Portal:
         return arrival[:len(arrival)-min(len(path),16)+k]+res+lanes[h][1:],net.ranked,net.changed
 
 
-def strokes(p,curves,limit,cap=3,*,upper_seed=None):
+def wrist_seeds(p,curves,limit,solved,*,upper_seed=None,power=None):
     """Propose ordered strokes. Supply upper_seed for high sidewall targets."""
     m=p.m
     upper=upper_seed is not None
@@ -273,8 +274,7 @@ def strokes(p,curves,limit,cap=3,*,upper_seed=None):
     knots=[(k,len(curves[k])//2)for k in work[:limit]]
     targets=np.asarray([curves[k][j]for k,j in knots],float)
     if not len(knots):return
-    solved=set()
-    for u in qmc.Sobol(5,seed=upper_seed if upper else 317).random_base2(10 if upper else 9):
+    for u in qmc.Sobol(5,seed=upper_seed if upper else 317).random_base2(power if power is not None else (10 if upper else 9)):
         if upper:
             x=p.x+p.direction*p.r*(1.8*u[0]-.42)
             z=p.z+p.r*(.48-1.12*u[1])
@@ -299,14 +299,21 @@ def strokes(p,curves,limit,cap=3,*,upper_seed=None):
             if abs(q[4])>pi*.5:q[4]-=np.sign(q[4])*pi;q[5]*=-1
             q[6]=pi*(2*u[4]-1)
             if not ((p.lo<=q)&(q<=p.hi)).all():continue
-            pose=follow_target(m,q,targets[i],iterations=12)
-            if not p.allowed(pose):continue
-            seed=dict(goal=j,q=pose)
-            stage=follow_seed(m,curves[k],seed,lambda q:.0012 if p.allowed(q) else -1.,clearance_cap=.0012)
-            if stage['failed'] is None:
-                solved.add(k)
-                yield k,dict(q7=stage['q7'],source_u=stage['u'])
-                if len(solved)>=cap:return
+            yield k,j,q.copy()
+
+
+def strokes(p,curves,limit,cap=3,*,upper_seed=None):
+    solved=set()
+    m=p.m
+    for k,j,q in wrist_seeds(p,curves,limit,solved,upper_seed=upper_seed):
+        pose=follow_target(m,q,curves[k][j],iterations=12)
+        if not p.allowed(pose):continue
+        seed=dict(goal=j,q=pose)
+        stage=follow_seed(m,curves[k],seed,lambda q:.0012 if p.allowed(q) else -1.,clearance_cap=.0012)
+        if stage['failed'] is None:
+            solved.add(k)
+            yield k,dict(q7=stage['q7'],source_u=stage['u'])
+            if len(solved)>=cap:return
 
 
 def shorten(way,valid):

@@ -39,7 +39,8 @@ class Installation:
         engine=Path(glueplan.__file__).parent/'_engine/workspace'
         sys.path[:0]=[str(engine/'abb_planner_release/backend'),
                       str(engine/'realistic_station_20261104')]
-        from source_contract import configure_arm
+        from source_contract import configure_arm,load_contract
+        from rail_adaptation import rail_layout
         from kinematics import load_arm
         from static_screen import Static, parts
         from glueplan.station_fleet import pair_history,eligible_owners
@@ -49,6 +50,8 @@ class Installation:
         scene=station.workspace/'realistic_station_20261104'
         backend=station.workspace/'abb_planner_release/backend'
         self.regs=read(backend/'shared_rail_inputs/execution_robots.json')['robots']
+        self.layout=rail_layout(self.regs,load_contract()['rail']['site_travel_m'])
+        save(folder/'rail_layout.json',self.layout)
         segments=read(scene/'source/source_station.json')['segments']
         self.cfg=cfg=read(scene/'station_config.json')
         self.deferred=read(backend/'paper_algorithm_inputs/scene_task_policy.json')['deferred_task_ids']
@@ -136,6 +139,8 @@ def groups(a):
             else:
                 i=max(range(len(wins)),key=lambda j:wins[j][2])
                 d,e=1,-1
+                if hi<wins[i][0] and lo<=wins[0][0]<=hi:
+                    i,e=0,1
             cross=a.physical[r].base_zero[1,3]*y<0
             delta=max(lo-wins[i][0],wins[i][0]-hi,0.)
             ranked.append(((not cross,delta,abs(x-(lo+hi)/2),r),(r,i,d,e)))
@@ -143,9 +148,21 @@ def groups(a):
     return openings,choices
 
 
+def prepare(a,folder,log):
+    from rail_adaptation import observe,adapt
+    openings,choices=groups(a)
+    rows=observe(a,openings,choices)
+    stats,model=adapt(rows,choices)
+    save(folder/'observations.json',list(rows.values()))
+    if model:np.savez(folder/'rail_network.npz',**model)
+    save(folder/'learning.json',stats)
+    log('learning',stats)
+    return openings,choices
+
+
 def solve(a,folder,log,*,passes=1):
     from window_batch import recover_window_group
-    openings,choices=groups(a)
+    openings,choices=prepare(a,folder,log)
     found={r:{} for r in a.regs}
     pending=set(a.curves)
     save(folder/'search.json',dict(openings=openings,choices=choices))
@@ -157,7 +174,7 @@ def solve(a,folder,log,*,passes=1):
         if not groups_now:break
         log('search',attempt,{str(g):len(v) for g,v in groups_now.items()})
         for (r,i,d,e),curves in sorted(groups_now.items(),key=lambda p:
-                                     (p[0][2]!=p[0][3],p[0][2]<0,p[0][0])):
+                                     (p[0][1],p[0][2]>0,p[0][0])):
             win,plane,_,_=openings[r]
             tools={t:m for (who,t),m in a.arms.items() if who==r}
             if any(not np.array_equal(m.mount,a.physical[r].mount) for m in tools.values()):
@@ -221,7 +238,7 @@ def run(source,folder,passes):
     log('prepared',a.identity,len(a.curves))
     found=solve(a,folder,log,passes=passes)
     owner={k:r for r,ts in found.items() for k in ts}
-    stats.update(static_pass=owner,pending=sorted(set(a.curves)-set(owner)),
+    stats.update(learning=read(folder/'learning.json'),static_pass=owner,pending=sorted(set(a.curves)-set(owner)),
                  joint_verified=False,scheduled=0)
     if owner:
         from simultaneous import synchronize
@@ -251,6 +268,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('station',type=Path)
     parser.add_argument('folder',type=Path)
-    parser.add_argument('--passes',type=int,default=1,help='Maximum eligible arms per curve')
+    parser.add_argument('--passes',type=int,default=2,help='Maximum eligible arms tried per curve')
     args=parser.parse_args()
     run(args.station,args.folder,args.passes)
