@@ -265,6 +265,10 @@ def run(source,folder,passes,prior=None,model_dir=None):
             export(a,folder,result['paths'])
             save(folder/'clock.json',result)
             stats.update(joint_verified=True,scheduled=len(actual),report=result['report'])
+    a.learning.save()
+    stats['training']=read(folder/'training.json')
+    stats['trained_heads']=[k for k,v in stats['training']['revision'].items()
+                            if v>stats['training']['previous'][k]]
     stats.update(wall_s=perf_counter()-start)
     save(folder/'summary.json',stats)
     log('finished',len(owner),stats['scheduled'],stats['active'])

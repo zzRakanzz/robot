@@ -1,8 +1,42 @@
 # 从工站 ZIP 求解闭门车身连续涂胶路线
 
-本目录使用 0.1.13.dev50 研究环境。下文的安装说明给出源码和合并补丁。研究入口与 EXE 发布版分开维护，全部结果为离散仿真结果。
+## Windows 研究版 SDK 0.1.13.dev51
 
-## 从空目录启动
+候选版将工站导入、三项在线学习、七轴路线计算、四机共同时间表和事件导出纳入一次 Python 调用。下方提供的安装包构建方法使用本仓库的源码。现有 EXE 和正式版下载分开管理。
+
+**构建端**使用 Windows x64、64 位 Python 3.12、Git 和 Zig 0.13。在仓库根目录执行下列命令。程序会在临时目录内还原源文件、编译几何模块、生成安装包，结束后自动清理临时目录。
+
+```powershell
+python -m pip install "setuptools>=68" wheel build
+python research/build_training.py
+```
+
+**调用端**只需安装生成的 Windows wheel 及其依赖。无需下载研究源码、手动应用补丁或安装编译器。请使用常规的 64 位 CPython 环境，在工程软件的后台工作线程或独立进程中调用。安装与运行使用同一解释器。
+
+```powershell
+python -m pip install .\dist\glueplan_sdk-0.1.13.dev51-py3-none-win_amd64.whl
+python -m pip check
+```
+
+```python
+from pathlib import Path
+import glueplan
+
+station = Path(r"D:\inputs\station.zip")
+root = Path(r"D:\results")
+report = glueplan.train_station(station, root / "job01")
+print(report["trained_heads"], report["training"]["revision"])
+print(report["scheduled"], report["active"], report["joint_verified"])
+print(report["pending"])
+```
+
+- 选择导入并自动求解时调用 `glueplan.train_station`。函数内部完成导入，父进程等待子进程结束，标准输出显示进度，发生异常会抛出 `subprocess.CalledProcessError`。仅需浏览工站时调用 `glueplan.import_station`。这两个操作应在应用中明确区分。
+- 同一解释器可以先后调用不同工站。每次使用新的结果目录。对同一工站的同一模型库按顺序启动任务。默认目录为 `root/station_models/<identity>/weights.npz`。再次传入相同工站及 `root / "job02"` 时读取上轮权重，按新观测更新。每次完整求解后退出，下一次调用时继续学习。
+- 独立实验用 `cold=True`。该模式不读取或更新共享库，只保存本次参数。其他模式可用 `model_dir` 另选模型库，或 `prior` 指定同一工站的权重文件。三者互斥。仅有训练权重不能重建已验路线。
+- `training.json` 的 previous、revision、observations、decisions 分别表示初始版本、当前版本、观测数与排序统计。`summary.json` 的 trained_heads 只列本次训练确有参数版本更新的网络。每个网络初训及后续更新均要求当前训练窗口有至少三个正例和三个负例。样本不足时跳过该轮。一次求解不保证三个网络全部更新，更新次数也不衡量性能提升。
+- `static_pass` 是具备完整单臂路线的任务和归属，`pending` 是未找到路线的活动任务。`deferred` 由输入工站指定。仅读取 `joint_verified` 为真时导出的 `clock.json` 和 `events.csv`，并核对 `scheduled == active` 才能报告活动集全覆盖。所有结论限于离散仿真。实际控制器程序和现场试验单独完成。
+
+## 源码复现实验
 
 在独立 Python 进程中处理一个已注册的 ABB 工站。先按照下方“安装 0.1.13.dev50”准备环境，在 research 目录中编译几何筛查模块。以下命令使用 Windows、64 位 Python 和 Zig 0.13。
 
