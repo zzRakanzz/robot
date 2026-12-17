@@ -1,3 +1,40 @@
+# 关胶转场与共同开胶时间规划
+
+本目录在 `0.1.13.dev50` 研究环境调用。安装包和正式 EXE 的默认入口保持原状。以下方法只处理虚拟 TCP 的仿真时间表。工站原始数据、轨迹和用户坐标不随研究代码上传。
+
+## 两种任务顺序
+
+- `transfers.route_transfers` 处理本次求解中已核验的单机闭合路线。每条路线由 air、glue、exit 三段组成，共用同一驻留位，允许任务换序。先以七轴速度上限估计转场用时，再用 CP-SAT 求有向回路。只对回路选中的转场进行速度和净距细查，将失败连接替换为原路径的公共姿态衔接。返回路径和所用直连的任务对。此时仍须做多机复核。
+- `transfers.shorten_transfers` 适用于已有执行顺序。只替换连续两次开胶之间的可选空程。等待与停稳段保留。两种方法都要求同一刚性装配、关胶后可切换喷口且无需更换工具。不得提供必须经过指定退刀点的受限任务。
+- `simultaneous.synchronize` 接收按机器人编号组织的路径。每条含 time_s、q7、events。时间单位为秒，E1 为米，六个轴角为弧度。horizon 为整批时间上限，common_s 为所有输入机器人至少一次连续共同开胶的时长下限，默认 0。保留停驻的同伴参与干涉检查。若有不参与加工的机械臂，common_s 应为 0。
+- order_limit 默认为 1。仅在允许完整组换序、没有额外工艺先后约束时设置为大于 1 的数。仅在同一待机姿态的退出与下次进场之间切分。对各组序先按粗采样的冲突区安排先后，再用实际时间轴检查。对冲突时刻回写通过顺序约束。若没有找到通过方案则返回 None，调用方保留原核验结果。
+- 净距回调 clearance(tool,q) 必须计算工具、车身偏移工况和自碰，单位为米。duration(tool,a,b) 必须先通过完整速度检查，按秒返回，失败返回 None。直连的离散检查步长上限为 25 ms、E1 4 mm、关节 0.01 rad，近阈值处进一步细分。静态净距下限 1 mm。pose(robot,q) 与 distance(a,b) 使用全装配，最终复核所有机对、指令点和不超过 25 ms 的中间采样时刻，净距下限 7 mm。
+- 返回的 paths 保存最终顺序和关节数据，report 保存最小距离与末机完工时间，block_order 保存各臂组序。通知回调只报告候选冲突。若自行修改轨迹或启动时间，应针对修改后的时间表重新计算。
+
+```python
+from transfers import shorten_transfers
+from simultaneous import synchronize
+
+new = {}
+for r, path in source_paths.items():
+    new[r], links = shorten_transfers(path, clearance_by_arm[r], duration_by_arm[r])
+trial = synchronize(new, pose, distance, horizon=deadline_s, common_s=0.)
+if trial is not None:
+    accepted = trial
+```
+
+在 research 下执行 `python -m unittest test_transfers test_simultaneous test_stroke_repair test_window_batch test_aperture test_passage`。36 项单元测试另有同车身仿真对照。
+
+## 2.8 m 仿真对照
+
+|范围|原节拍 / s|优化后 / s|导轨合计 / m|最小机间净距 / mm|
+|---|---:|---:|---:|---:|
+|后部 61 条|273.596|141.139|61.388 → 31.811|12.387|
+|后部 62 条|284.096|155.139|62.084 → 33.964|19.792|
+|整车增量 158 条|298.052|284.223|124.467 → 120.149|7.553|
+
+前两组由输入车身和原始胶路独立求解后部 68 条任务。修复沿胶插值干涉后多完成一条。两台前臂停驻，并参与六对机间检查。第三组保留已有沿胶指令和顺序，替换关胶转场并重新预约。三组均保持各自任务集合与开胶段七轴指令，仿真节拍的变化来自空程与等待。表中三组优化结果的四机同时开胶时长均为零。整车增量批次使用快速几何筛查，不能作为整车空目录结果。
+
 ## 沿胶采样点之间的干涉修复
 
 在 `research` 目录通过 `window_batch.recover_window_group` 调用。输入仍为工站的车窗、机械臂、胶路、停靠位置、轴速上限及净距和用时函数。仅在 `recover_trip` 返回 `refine` 且该任务未通过其他连接时，调用 `stroke_repair.repair_process`。从相邻姿态之间的干涉位置向两端扩展，沿保持末端位置的一阶关节变化方向调整导轨和腕姿，再将各点求逆解投回原胶路。优先尝试小幅调整，必要时扩大范围。该分支适用虚拟末端位置约束，未额外固定喷射方向。
