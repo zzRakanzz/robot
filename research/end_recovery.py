@@ -4,6 +4,7 @@ from collections import Counter
 from window_batch import through, recover_trip, follow_seed, branch_options
 from bridge_local import repair_bridge
 from scipy.stats import qmc
+from scipy.spatial.transform import Rotation
 from aperture import Portal
 import numpy as np
 from glueplan.rail_seeds import follow_target
@@ -57,6 +58,71 @@ def candidates(a,k,r,direction,plane):
                 complete+=1
             if complete>=3 or valid>=12:break
     return results
+
+
+def frames(v):
+    x=v/np.linalg.norm(v,axis=-1,keepdims=True)
+    y=np.cross([0.,0.,1.],x)
+    y=y/np.linalg.norm(y,axis=-1,keepdims=True)
+    return np.stack((x,y,np.cross(x,y)),axis=-1)
+
+def probes(m,goals,side,direction,power):
+    h=qmc.Sobol(5,seed=730).random_base2(power)
+    idx=np.floor(h[:,0]*len(goals)).astype(int)
+    z=1.8*h[:,1]-.81
+    phi=2*np.pi*h[:,2]
+    radius=np.sqrt(1-z*z)
+    ray=np.stack((radius*np.cos(phi)*direction,radius*np.sin(phi)*side,z),axis=-1)
+    tip=m.physical_tip+m.virtual_extension_m*m.spray_axis
+    v=m.mount[:3,:3]@tip+m.mount[:3,3]-m.pivots[4]
+    roll=Rotation.from_rotvec(np.outer(h[:,3]*2*np.pi,[1.,0.,0.])).as_matrix()
+    R=frames(-ray)@roll@frames(v).T
+    wrist=np.asarray(goals)[idx]-R@v
+    H=np.zeros((len(idx),4,4))
+    H[:,:3,:3]=R@m.mount[:3,:3]
+    H[:,:3,3]=np.asarray(goals)[idx]-H[:,:3,:3]@tip
+    H[:,3,3]=1.
+    return zip(idx,wrist,R,H,h[:,4])
+
+def solve_wrist(m,portals,w,R,phase):
+    p=portals[0]
+    lo,hi=max(p.lo[2],-.59),min(p.hi[2],1.26)
+    for b in lo+np.mod(phase+np.arange(12)*.61803398875,1.)*(hi-lo):
+        for pt in portals:
+            result=pt.shoulder(w[0],pt.sign*(w[1]-pt.surface),w[2],b)
+            if result is None:continue
+            q,_=result
+            angles=Rotation.from_matrix(m.transforms(q)[3][:3,:3].T@R).as_euler('XYX')
+            for shift in (False,True):
+                a=angles.copy()
+                if shift:
+                    a[[0,2]]+=np.pi
+                    a[1]*=-1.
+                q[4:]=(a+np.pi)%(2*np.pi)-np.pi
+                if np.all(q>=p.lo) and np.all(q<=p.hi):yield q.copy()
+
+
+def tool_candidates(a,k,r,direction,plane):
+    """Solve the nozzle pose first in crowded areas, then check the complete arm."""
+    curve=a.curves[k]
+    rows=[]
+    for (owner,t),arm in a.arms.items():
+        if owner!=r:continue
+        portals=[Portal(arm,(0,0,1),plane,None,direction=i) for i in (direction,-direction)]
+        valid=complete=0
+        for j,w,R,H,h in probes(arm,curve,portals[0].sign,direction,12):
+            if not a.static.tool_free(H):continue
+            for q in solve_wrist(arm,portals,w,R,h):
+                if a.clear(r,t,q)<.001:continue
+                valid+=1
+                tr=follow_seed(arm,curve,dict(goal=j,q=q),lambda v:a.clear(r,t,v),clearance_cap=.0012)
+                if tr['failed'] is None:
+                    rows.append(dict(task=k,robot=r,tool=t,process=dict(q7=tr['q7'],source_u=tr['u'])))
+                    complete+=1
+                    break
+                if valid>=10:break
+            if complete>=4 or valid>=10:break
+    return rows
 
 
 def prefixes(trips):
@@ -154,5 +220,28 @@ def recover_ends(a,openings,choices,found,notify):
             found[r][k]=hit['trip']
             solved.add(k)
         notify(k,r,dict(counts,method='indirect',strokes=len(strokes)))
+    # New complete excursions can open access for a neighbouring route.
+    roots.clear()
+    indirect=[]
+    for k in sorted(pending-solved):
+        for r,_,direction,_ in choices[k]:
+            if not found[r] or r not in a.allowed[k]:continue
+            plane=openings[r][1]
+            strokes=tool_candidates(a,k,r,direction,plane)
+            if r not in roots:roots[r]=list(prefixes(found[r]))
+            hit,counts=attempt(a,k,r,strokes,False,roots[r],feedback)
+            if hit:
+                found[r][k]=hit['trip']
+                solved.add(k)
+            elif strokes:indirect.append((k,r,strokes))
+            notify(k,r,dict(counts,method='tool',strokes=len(strokes)))
+            if hit:break
+    for k,r,strokes in indirect:
+        if k in solved:continue
+        hit,counts=attempt(a,k,r,strokes,True,roots[r],feedback)
+        if hit:
+            found[r][k]=hit['trip']
+            solved.add(k)
+        notify(k,r,dict(counts,method='tool_bridge',strokes=len(strokes)))
     for x,passed in feedback:a.learning.observe('recovery',x,passed)
     a.learning.fit('recovery')

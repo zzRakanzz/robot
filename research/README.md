@@ -1,6 +1,6 @@
 # 从工站 ZIP 求解闭门车身连续涂胶路线
 
-## Windows 研究版 SDK 0.1.13.dev55
+## Windows 研究版 SDK 0.1.13.dev56
 
 候选版将工站导入、三项在线学习、七轴路线计算、四机共同时间表和事件导出纳入一次 Python 调用。下方提供的安装包构建方法使用本仓库的源码。现有 EXE 和正式版下载分开管理。
 
@@ -14,7 +14,7 @@ python research/build_training.py
 **调用端**只需安装生成的 Windows wheel 及其依赖。无需下载研究源码、手动应用补丁或安装编译器。请使用常规的 64 位 CPython 环境，在工程软件的后台工作线程或独立进程中调用。安装与运行使用同一解释器。
 
 ```powershell
-python -m pip install .\dist\glueplan_sdk-0.1.13.dev55-py3-none-win_amd64.whl
+python -m pip install .\dist\glueplan_sdk-0.1.13.dev56-py3-none-win_amd64.whl
 python -m pip check
 ```
 
@@ -405,3 +405,9 @@ result = train_station(source, job, passes=2, cold=True, resume=True)
 恢复网络对本次已通过的进退场与新轨迹之间的连接排序。检查覆盖车身、自碰、完整往返及关节运动。行程离目标较远仅推迟试探次序。直接连接失败时，继续从已验动作与目标胶路两端搜索中间通道。没有训练出恢复网络时，使用关节运动时间作为排序依据。
 
 在 extension.json 中按 method 区分 wrist（直接连接及局部修复）与 indirect（中间通道搜索）。strokes 记录已沿胶的候选数，static_pass 表示形成单臂完整路径。四机共同时间复核仍是独立步骤。该方法保持原胶路顺序和位置，未写入人工指定的任务归属、关节角或喷口编号。
+
+## 狭窄空间的喷嘴姿态反求
+
+两轮求解仍有缺口时，沿每条剩余胶路按当前曲线取点，从登记的喷口与虚拟末端计算腕部位置。先检查喷嘴在车身横移 −1、0、+1 mm 下的净距，再对通过者求导轨、肩肘及腕部角度，沿原始点序向两端跟踪。该分支覆盖车窗范围内外的未解任务。腕轴分解采用现有 ABB 机器人的 XYX 轴序。
+
+对每个允许的执行臂和已注册喷口，至多试探 4096 个低差异样本。每个喷口取得 4 个连续候选或检查 10 个全臂无碰姿态后转入连接阶段。恢复网络利用本轮已通过的往返路线排序连接点，直连受阻后再试双向通道搜索。extension.json 的 tool 与 tool_bridge 分别记录上述两步。strokes 大于零只说明存在沿胶候选。需结合 summary.json 的 scheduled、pending 和 joint_verified 判断实际覆盖范围。训练以本轮直接连接结果回写恢复网络，未连接的候选不进入共同时间表。

@@ -81,7 +81,7 @@ class Portal:
         if q is None or not ((q>=self.lo)&(q<=self.hi)).all():return False
         self.calls+=1
         return self.check(q)
-    def inverse(self,x,y,z,b,direction,roll):
+    def shoulder(self,x,y,z,b):
         # y is distance outwards from the selected side plane.
         m=self.m
         u=self.offset+self.length*sin(b)
@@ -93,7 +93,15 @@ class Portal:
         a=self.aim(asin((self.distance-y)/rho))
         rail=(x+rho*cos(a)-self.xb)/m.rail_sign
         if not self.lo[0]<=rail<=self.hi[0] or not self.lo[1]<=a<=self.hi[1]:return
-        q=np.array([rail,a,b,beta-b,0.,0.,roll])
+        q=np.array([rail,a,b,beta-b,0.,0.,0.])
+        if np.all(q[:4]>=self.lo[:4]) and np.all(q[:4]<=self.hi[:4]):return q,beta
+
+    def inverse(self,x,y,z,b,direction,roll):
+        result=self.shoulder(x,y,z,b)
+        if result is None:return
+        q,beta=result
+        a=q[1]
+        q[6]=roll
         # Express the proposed barrel direction in the elbow frame.
         dx,dy,dz=direction
         f=-dx*cos(a)-dy*sin(a)

@@ -68,6 +68,26 @@ class Static:
         self.hit=np.zeros(2,dtype=np.int32)
         self.pairs=[(i,j) for i,p in enumerate(z.parts)for j,w in enumerate(z.parts)if j>i and frozenset((p.name,w.name))not in g.SELF_EXCLUSIONS]
         self.calls=0
+    def tool_free(self,transform,margin=.001):
+        """Pre-screen only the mounted nozzle before solving the seven axes."""
+        i=next(i for i,part in enumerate(self.body.parts) if part.name=='NOZZLE_F2')
+        return self.body_contact(i,transform,margin,True) is None
+
+    def body_contact(self,i,transform,margin,shift):
+        tf=np.ascontiguousarray(transform,np.float64)
+        limit=margin+g.NUMERICAL_GUARD_M
+        robot=self.trees[i]
+        for name,m in self.models:
+            if lib.separated(robot,m,tf.ctypes.data,limit+(.001 if shift else 0),self.hit.ctypes.data):continue
+            if shift:
+                t=tf.copy()
+                for off in (0.,-.001,.001):
+                    t[1,3]=tf[1,3]-off
+                    if not lib.separated(robot,m,t.ctypes.data,limit,self.hit.ctypes.data):
+                        break
+                else:continue
+            return name
+
     def reason(self,a,q,margin=.001,shift=True,own=True):
         self.calls+=1
         pose=self.body.pose(a,q)
@@ -84,21 +104,10 @@ class Static:
                     rel[:3,3]=u[:3,:3].T@(t[:3,3]-u[:3,3])
                     if not lib.separated(self.trees[i],self.trees[j],rel.ctypes.data,limit,self.hit.ctypes.data):
                         return ('self',first.name+'-'+second.name)
-        limit=margin+g.NUMERICAL_GUARD_M
         for i in self.order:
             part=pose.parts[i]
-            tf=np.ascontiguousarray(part.transform,np.float64)
-            robot=self.trees[i]
-            for name,m in self.models:
-                if lib.separated(robot,m,tf.ctypes.data,limit+(.001 if shift else 0),self.hit.ctypes.data):continue
-                if shift:
-                    t=tf.copy()
-                    ok=True
-                    for off in (0.,-.001,.001):
-                        t[1,3]=tf[1,3]-off
-                        if not lib.separated(robot,m,t.ctypes.data,limit,self.hit.ctypes.data):
-                            ok=False;break
-                    if ok: continue
+            name=self.body_contact(i,part.transform,margin,shift)
+            if name is not None:
                 if self.order[0]!=i:
                     self.order.remove(i);self.order.insert(0,i)
                 return (part.name,name)
