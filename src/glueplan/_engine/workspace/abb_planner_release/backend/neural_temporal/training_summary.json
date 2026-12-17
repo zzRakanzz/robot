@@ -1,0 +1,126 @@
+{
+  "schema": "temporal_reservation_training/v1",
+  "seed": 20261211,
+  "epochs": 40,
+  "hidden": 32,
+  "heads": 4,
+  "forecast_horizon_s": 0.3,
+  "prediction_target": "native CAD interference after the declared forecast horizon",
+  "architecture": "axis_cross_attention_causal_reservation/v1",
+  "dataset_sha256": "840a18f0f0ee03dfec424c1b8481c2efc08e7749337fb719034fb6bbdeba71cf",
+  "split_counts": {
+    "train": {
+      "rows": 2851,
+      "conflict": 239,
+      "clear": 2612,
+      "groups": 388
+    },
+    "validation": {
+      "rows": 1432,
+      "conflict": 224,
+      "clear": 1208,
+      "groups": 128
+    },
+    "test": {
+      "rows": 1001,
+      "conflict": 48,
+      "clear": 953,
+      "groups": 128
+    }
+  },
+  "training_source_sha256": "635324d0c81c80360c9c7e028a25a396ac90e7d98ee37203008f55c525fc00fa",
+  "feature_encoder_source_sha256": "56921f4e07aaa84d55174259e711d4401c83d88a456e926a164dac0eb41d54bf",
+  "loss": "binary cross entropy; equally sampled actual clear/conflict training observations",
+  "selection": "fixed 40 epochs; validation/test not used to choose model weights",
+  "models": {
+    "temporal": {
+      "parameters": 19013,
+      "checkpoint_sha256": "107d524ea411542de8e1db04721cd0e0316dc3d2530ed5bdd670ed6084ddf2e6",
+      "metrics": {
+        "train": {
+          "rows": 2851,
+          "conflict": 239,
+          "auc": 0.99878577790308,
+          "brier": 0.0049037512568432425,
+          "log_loss": 0.029781735301774203,
+          "conflict_recall_at_half": 0.9832635983263598,
+          "clear_specificity_at_half": 0.9957886676875957
+        },
+        "validation": {
+          "rows": 1432,
+          "conflict": 224,
+          "auc": 0.9955320186849576,
+          "brier": 0.008622370847558085,
+          "log_loss": 0.047972213854140675,
+          "conflict_recall_at_half": 0.9955357142857143,
+          "clear_specificity_at_half": 0.9900662251655629
+        },
+        "test": {
+          "rows": 1001,
+          "conflict": 48,
+          "auc": 0.9966115774746415,
+          "brier": 0.008519962430704065,
+          "log_loss": 0.04543360795571038,
+          "conflict_recall_at_half": 0.9583333333333334,
+          "clear_specificity_at_half": 0.9926547743966422
+        }
+      },
+      "parity": {
+        "torch_numpy_max_abs_error": 3.8906648211489703e-07,
+        "robot_pair_swap_max_abs_error": 0.0,
+        "masked_extra_axes_max_abs_error": 1.7513659347767607e-07,
+        "axis_token_order_max_abs_error": 2.0948079448857015e-07,
+        "mean_past_order_effect": 0.002583860004951054,
+        "samples": 64
+      }
+    },
+    "last_state": {
+      "parameters": 19013,
+      "checkpoint_sha256": "4760dd89951ec247211351ae030349872e383fd021874aab0a34eef02a2264d2",
+      "metrics": {
+        "train": {
+          "rows": 2851,
+          "conflict": 239,
+          "auc": 0.9993039848270296,
+          "brier": 0.004337918057321592,
+          "log_loss": 0.026746315105719176,
+          "conflict_recall_at_half": 0.9832635983263598,
+          "clear_specificity_at_half": 0.9965543644716692
+        },
+        "validation": {
+          "rows": 1432,
+          "conflict": 224,
+          "auc": 0.9961307060075687,
+          "brier": 0.00958653587649154,
+          "log_loss": 0.050381752308366085,
+          "conflict_recall_at_half": 0.9910714285714286,
+          "clear_specificity_at_half": 0.9900662251655629
+        },
+        "test": {
+          "rows": 1001,
+          "conflict": 48,
+          "auc": 0.996786463798531,
+          "brier": 0.009614979187723437,
+          "log_loss": 0.046950804296285634,
+          "conflict_recall_at_half": 0.8958333333333334,
+          "clear_specificity_at_half": 0.993704092339979
+        }
+      },
+      "parity": {
+        "torch_numpy_max_abs_error": 6.58571003286923e-08,
+        "robot_pair_swap_max_abs_error": 0.0,
+        "masked_extra_axes_max_abs_error": 4.395768171683301e-08,
+        "axis_token_order_max_abs_error": 5.718712860203201e-08,
+        "mean_past_order_effect": 0.0,
+        "samples": 64
+      }
+    }
+  },
+  "new_geometry_queries": 0,
+  "new_vehicle_experiment": false,
+  "used_in_live_planning": false,
+  "wall_s": 156.0704493999947,
+  "normalization": "fixed_initial_pair",
+  "original_dataset_sha256": "8a08e910deabee6c51e37476061e4aa9e30ba58fd18620a84beaf4b7b7cfc29e",
+  "training_scope": "Same vehicle; held out combinations of routes, not disjoint single routes."
+}

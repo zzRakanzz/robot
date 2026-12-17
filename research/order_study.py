@@ -5,6 +5,8 @@ import json
 import math
 import sys
 
+import glueplan
+sys.path.insert(0, str(Path(glueplan.__file__).resolve().parent / "_training"))
 from transfers import circuit
 
 

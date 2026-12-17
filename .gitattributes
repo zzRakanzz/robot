@@ -1,0 +1,3 @@
+# Keep runtime-manifest source hashes stable after Git checkout.
+src/glueplan/_engine/** -text
+*.npz binary

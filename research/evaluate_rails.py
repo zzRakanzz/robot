@@ -3,6 +3,8 @@ from pathlib import Path
 import json
 import sys
 import numpy as np
+import glueplan
+sys.path.insert(0, str(Path(glueplan.__file__).resolve().parent / "_training"))
 from rail_adaptation import learn,rank
 
 

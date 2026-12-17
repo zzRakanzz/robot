@@ -1,0 +1,779 @@
+{
+  "schema": "glueplan_engine_source_manifest/v1",
+  "source_product_version": "ABBGluePlanner1.3.6",
+  "files": [
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/air_contact_recovery.py",
+      "sha256": "c2d4bbc04ae63272ff8ba7dec98bb38a4d9ccb787f0f2341c9f3f77a423f266c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/air_entry_path.py",
+      "sha256": "398e16a57fa669f685869b15d762736d5836e0661e520851953ce25292c50c9e"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/allocation.py",
+      "sha256": "3516daa2c5fd8c7508fa5435a8dca82d0de6321d2018d91cd1ea8b0270adcef4"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/analytic_spray_ik.py",
+      "sha256": "8aef8ce693a676054de819153201afcc8354c11e15fcc9f15232054b06c5f6db"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/aperture_pivot.py",
+      "sha256": "94ed3d12f0a7d59228966bc51044b7bca4622c095156d87cfda74afae5c6bec6"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/audit_alignment.py",
+      "sha256": "6f3a102392315331874ff5e7cd89cd02fd4526c6352a1b9c5c22a2f297550a8f"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/backward_shoulder_ik.py",
+      "sha256": "56bcded84ca494744a08084ed9517f3db711ccd97427e6dccb142afb873e6fa2"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/benchmark_scenario_risk.py",
+      "sha256": "7e792f84ca7e7069ee26a628d1cfad31ce51d0802ede7a28c281168e914e1022"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/bounded_connection_feedback.py",
+      "sha256": "f30b366d63deb5fe4bd34441568821b7b337431cacbe2afeb09600a6ea7e9a51"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/bounded_ik_branches.py",
+      "sha256": "9ba5f9bfb8a2c43e6aad01de271be3146c5871774d221e276ae34f8a46a4377a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/bounded_portal_subspace.py",
+      "sha256": "55ea8b24170ea227ff2a0764924c0b39a00804e83ac9b0f39ac1a82134b4c97e"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/collision_motion_dependencies.py",
+      "sha256": "d8c0eb89d5d3ffefade4eb5f544b7f8744dae568c5cdb323aac439bf15d77d1a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/command_motion.py",
+      "sha256": "1987895cf7778ba29451fdbb0298158469f1bc08addfb6ffd4f3cf62c4a065ff"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/component_connection_feedback.py",
+      "sha256": "8d56b976a9f22f652fa7eff4040e7b03496a7efea0e8761c90c5aff6fa7e9a02"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/component_frontier_join.py",
+      "sha256": "6c4c7d0c767fb27baaa598371bff7a9e64e3dce54246a69a6313beaa1e7f4d99"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/compose_current_execution.py",
+      "sha256": "6aefc65a2be69f0e27f6cf91b1057c2861047ca96a38b9404a1a897899febced"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/configured_motion.py",
+      "sha256": "2bcb7ce805f2ac83d0f5f645fda40e6515c8ec03f226491afa3b0316c35290d8"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/contact_learning_feedback.py",
+      "sha256": "4ff87607fa1642c6e8beb5a616ba63dfa0fd5c84e42410f89ccbc00d0023e778"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/cooperative_geometry.py",
+      "sha256": "a7b385659376a6832d70c4d3479b6b0057052a24a607317be298521558ee8684"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/cooperative_registry.py",
+      "sha256": "1eb4c6e1f1079b28c58d2b9d55170c36ef08723918cf3638e66c458282e506c5"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/cooperative_reservation.py",
+      "sha256": "22b8b307a8fb4795dee97791cca52f18074b73c5ac2301a9568257df44d18388"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/coupled_task_allocation.py",
+      "sha256": "32ad0424baeb8b8c011a558ecfd0f0149c6af3f3de768b094ca621881e023a48"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/coupled_window_repair.py",
+      "sha256": "1081ad5f22e9dc5d2342264d9be1fc2c36eeabffd5cad2052e4c506308cde19e"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/cross_side_batch.py",
+      "sha256": "cccedb61f5292dae86da916d3bd52b2c55c113384e3ee0db0b080ee90727c008"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/cross_side_constraint.py",
+      "sha256": "7c531ca91d906715bf67bf3293642e811abfa0ef30856fecde909bfa8b4a3d06"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/cross_side_scheduler.py",
+      "sha256": "9afe8f28669dabaf1c6178406ee9de42c00967f7dcac4f0033dada5cfe1641d3"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/current_initial_geometry.py",
+      "sha256": "9618fc9609532cf73ee77ec400ecfca4f756705229fc83aae3f9bd0daadd79a3"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/current_path_export.py",
+      "sha256": "2758435fe5cf94801dc183450050274b9bc1ecb9cf325f81c965197c1ce003be"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/current_verified_playback.py",
+      "sha256": "4f2f44ee6e28f4abf22bbbb58ca135f2cece5aa09ebfb8ae04e9fbbbd3475131"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/curve_mode_planner.py",
+      "sha256": "1777f3aab0bc4a6eace7308093ce23a16cfa41cca2489954b73f8801600a4006"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/dead_end_status.py",
+      "sha256": "0ee1d98f457242a6e57359cf0c28c72d24281d09a1a69a8e3bed09933d4f4c8b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/direction_joint_mode_strategy_adapter.py",
+      "sha256": "cc1db1099d56dc2e75a311e616dee33f72b3b746292e922d9f728a6ee355d20b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/direction_mode_strategy_adapter.py",
+      "sha256": "51968c386d100010fe4f91e4940c3dc68e3e8573fdb9c321423e4c08c7dc9ef4"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/dynamic_playback.py",
+      "sha256": "9771df86e3692ff2636330958e5d74a856ea0585541e23444a5e84b7f158d824"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/entry_style_context.py",
+      "sha256": "eab8ff6100e0e7d7e8b941f4d8a6858c3cce96ddb2cbcb93e338e04e78e6cd28"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/evidence.py",
+      "sha256": "14cc6944329525bab56c26577bc27e5bfdaa40bdf37b64ef60dbfa4326f871ce"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/evidence_relocation.py",
+      "sha256": "e8271e8c0659b2ac85c2c874af647a6bc0b050d37444efca62c2b78301cf47bd"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/exact_subset_body_adapter.py",
+      "sha256": "8bc283bb53470556f29956cda50ab578b5177e3faefff31c36694517d996c1b0"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/experience_graph.py",
+      "sha256": "4edfa2bd385ddf89ca65a979d8767692d6013fcc1090f496ed07d9f3e46a2f88"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/export_initial_corridor_mode_seeds.py",
+      "sha256": "d86731c13f92e5914482b8086cd1a08910d66bbf374986901b30cff790afa33c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/extract_strategy_demonstrations.py",
+      "sha256": "8bc7e306d89014a1314854c88962683919a07093d5a9d0d27361adb78c9a758a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/feedback_ranker.py",
+      "sha256": "2ea000571374d4fcc5c6777832c3e576ee6b197eb33840d7e7e99e7cab73076e"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/four_glue_excerpt.py",
+      "sha256": "5322002b728a2af256da1ac389d3873386199c38888cab502b17f922a1337b3c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/generate_remaining_process_modes.py",
+      "sha256": "58c4b30d2ef5d9ad98f86b36e68039c26e07566e8bb0e947aea390958d2b1035"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/lazy_geometry.py",
+      "sha256": "bbac01a60af895fe2390cd64a842c963a7504c00abaed71d53cb592496676beb"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/legacy_gluegats.py",
+      "sha256": "140787e3298529b6d5921d7fc9eb278bd64dcbec65a9e98d13cd55e8db1cfb23"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/legacy_optimizers.py",
+      "sha256": "443e2ce1102b0070733091209829cc3d2206bee0dfcfef89e6820c8153985901"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/lookahead_contact_activation.py",
+      "sha256": "86b0473eef3d652d318e6861f3ed33980ecee68e8f3b7b7a0e5a9f3bdd60611b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/mode_generation.py",
+      "sha256": "ac33ab2f46eb556de6d276c57c86b71f73f11f1c4471c09ca83a66e19c768734"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/motion.py",
+      "sha256": "c37476f7ef4dfebf54e411dcdc1cd435085abda3767ac6359bf7172e83f616ef"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/multi_entry_allocator.py",
+      "sha256": "3e9c7dd186cbced572b286080e326d5da45d2d3e7b9130bd1c90623c23765da7"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/multi_frontier_connection.py",
+      "sha256": "be140dbd4b727a87bf1e099510f24ef9fdef126136e8678b3eb8c6b9bc4403e7"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_feedback/air_feedback_ranker.npz",
+      "sha256": "b280a3b840da9a8be2d43824b6020765e1b9d168524b49c081d6e59ef0a29bc2"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_feedback/expansion.npz",
+      "sha256": "16d3b768752e9adac2157b11bcee875f7dd3062ce712e1afba0635ddeee5e78d"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_feedback/human_turn.npz",
+      "sha256": "da8f6ca8bfd8999bed85088be14b84586a6ea85afa61428370001fb1b6ca8941"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_feedback/learned_motion_shapes_v1.json",
+      "sha256": "c089faa045754c70f9c9d200ff49b3a4b3313400e556fad0961b758af1a1b224"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_feedback/relative_motion_shape_prior.json",
+      "sha256": "1f8162953b9f4a15890826029e624d34d312fabbabc5368da3edff61960ec464"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_feedback/tool_direction_ranker.npz",
+      "sha256": "e5cbee840d488db252656af60ba9df4f4c713a0dc5422706dd3c88851294c56b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_temporal/shift_priority.npz",
+      "sha256": "a92fa167b75e1e4eb14a09976b91475a46393e8930b3fd7aed37c5b51bed8bff"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_temporal/temporal_ranker.npz",
+      "sha256": "107d524ea411542de8e1db04721cd0e0316dc3d2530ed5bdd670ed6084ddf2e6"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/neural_temporal/training_summary.json",
+      "sha256": "8b644621bff555e6a814484ff4590c447ad760c7910d562905340668cb15b031"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/nonlinear_contact_step.py",
+      "sha256": "c42572f7837b513651df4063617f5138b84fd9d0e44a10f3e4dd9bebeb8fee79"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/oriented_body_bounds.py",
+      "sha256": "4efaf90716518ed8207428fcf9a44217353b78309e032192b3a47d462a62c60c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_air_feedback.py",
+      "sha256": "9c1d433d39d2fadd081523266ab3754de918fb7092120a39d665a68f9d29f2eb"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_checked_transport.py",
+      "sha256": "a96da3aa7d67ba7131b3488b2100502a59dd0b64ae54a8b0e66b7f468f389b9f"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_closed_loop_shared.py",
+      "sha256": "5ea6a7c14777754ef91b118d438006b9e4be2ab53be6d681ca38a85ecd09b123"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_cold_modes.py",
+      "sha256": "96c5422db5d6edce358f9878e7649e4d0cd70ff6cf8d8d51544cc46b1ca8072a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_contact_feedback.py",
+      "sha256": "6705d816798b27cddb209248068de4d3bc384b33785edf0e009913eb7276d731"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_cooperative_runtime.py",
+      "sha256": "59ab535d3090a66931b4447462076f7fabbaa5a68e1150901afcfcad4e084915"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/paper_temporal_feedback.py",
+      "sha256": "9ac65ec1edfa4b7e2978a98083bbf103ed6ed64b0c7d0c5203d05587d9d5cabf"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/portal_geometry.py",
+      "sha256": "5e744ca425049b504bacefbfe6e11bcfc20091e3c5c689c421c5287b0e1f92c6"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/prepare_bidirectional_bridge_requests.py",
+      "sha256": "18bb9a32c630e213fe9408ac66227d564965769fb1cd7879302e6d5b92cfade9"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/prepare_frontier_inputs.py",
+      "sha256": "121cd2384bcba088aec2e2368c4668fdbd4d2d0aeae428fa5f86f894da504f47"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/prepare_phase_boundary_wait_feedback.py",
+      "sha256": "85453fe8dbef1208bf8f33e5c906ace5241de7fa3f0399b16261fd5f666e822d"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/process_accuracy.py",
+      "sha256": "0dc29c97b2f0607cad86f1858f8f481fdea21b5451514bf0e5ca19c99f3c99ef"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/process_audit_interpretation.py",
+      "sha256": "901604fd0e75dc9179eb2dfe4b2794baacdf38cdb7ded43f375d15ab406ca562"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/process_audit_legacy.py",
+      "sha256": "51c435036bff25e4cbfc46665f46d1007003b2d9441634e658f262466e4e9f75"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/process_audit_runtime.py",
+      "sha256": "9bd4b4f06ca6d77147161d39abeef5e53564b933476640adef0547495ce5644c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/process_audit_state.py",
+      "sha256": "e0da5efb870764a0a9f2c4d6027cb53470c552ac38b048540403abb71d14198b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/process_overlap_seeds.py",
+      "sha256": "dd1476939f0d73e009c24ab5fe5d80087aba0d370494246310c8c2dd41ed6904"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/publish_current_execution.py",
+      "sha256": "7fda48afe668103761e277843a6dde0e1e59bbdade7f8852d77406e6bab279da"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/rail_pairing.py",
+      "sha256": "2a51463579489a6b869f3f1e49f267918731edb73ed007bed11d3cc5cf7b3bb9"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/rail_profiles.py",
+      "sha256": "48207acc0e20facd111a7f35b8ee06f2a44d885e71c2043c2f4738231e2b2edf"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/recovery.py",
+      "sha256": "89e5efbce5fe0742e46f2617be0e9ed4698593e66898979d5965aecc61141f77"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/recovery_mode_strategy_adapter.py",
+      "sha256": "2fd7a605b3f3cc71f26322e482dbabf56ab1a500ca59f34b8b8d78bcf0ec203c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/reference_curves.py",
+      "sha256": "8002bb3b03269b162b731aac265511e86145346904f1adefd321bc2ecd65cc61"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/refresh_process_proposals.py",
+      "sha256": "386ad565ec8a4c5737480c63c7724f99b4af042bda8ccde6c88fadc2e44a0d1c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/relative_motion_recovery.py",
+      "sha256": "50306d6ef298a5192a83671689c6d3af0da2fd70666382642e14a2a4b8b2ad0b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/relative_motion_shape_bank.py",
+      "sha256": "285bf3c6a7e8871b5172dced3282a12ac5dcc9a99e3f7202fe9a7aeead881bad"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/replay_export.py",
+      "sha256": "95d18d4c240596e54b3695791db9d2530da4a4a6296175d02ad349de231d50b7"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/replay_session.py",
+      "sha256": "5badd0c0e3945b2d036db8e4190ea0b101469edf91b4a4a5f2c303510122b011"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/reservation_progress_feedback.py",
+      "sha256": "f7abeaa29f64e94d348defed1499ab3efaefdafb476d44afb2b116e91ddd50c2"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/retained_air_graph.py",
+      "sha256": "eb2b43be643fc39eb9b6843aabf56497e656536045fc94167855e97b8b66dcf0"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/retained_air_timing.py",
+      "sha256": "fa371003b73d5c7073ec39687b9dd571cf3efa1d61d69aefe135816610e13dde"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/reverse_multi_frontier_connection.py",
+      "sha256": "66764faf9723aac289241727488d8dd48519dd695438176c69b5183b97e1664f"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/risk_integration.py",
+      "sha256": "027e83857a08f422dd1f3f6da54f754963f0b3637cf627644c4d866504035add"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/route_path_export.py",
+      "sha256": "024394f67271dff6f8721433cafb438caac3b491c59b244c1ee9d51a06787786"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/route_reuse_components.py",
+      "sha256": "2245196632464118f7aedc8cfc86ef6cb623f4b43241e0ea0ccee0c2eafe396a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/run_current_execution_schedule.py",
+      "sha256": "48e2ade4d5b6cf24d7d6660f254f38903fbfa00bd641a501c3813d31dd1d174c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/scenario_risk.py",
+      "sha256": "1fb4d8b3569e98b64289b0ac14dbdeb66ae82fb5bd4eedbf3bced063102fae46"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/schedule_current_execution.py",
+      "sha256": "afd036701d8e9b33b9a60bc5fbd37fae813f9ed474780abc811da2d1e828ff3b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk.py",
+      "sha256": "c8df4c0403aaa7c3eeb8ffc748e136adf27672471a4733f9f24644f23bf779b9"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_air_contact_recovery.py",
+      "sha256": "e57b7b13727ab1e14055e5eff67207d314e0cca6d279084f2657980c264c8d73"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_air_refinement.py",
+      "sha256": "86fc13688e00aa99c2830978f243763083057e57cce6927e5ae839187c541a2c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_air_retiming.py",
+      "sha256": "47881d8cd51133dd7b2a591dcf692150a752fa2d8ffe7d9c93c92ccc77498497"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_air_shortcut.py",
+      "sha256": "2ee09ac1b3cb327878b2e6922c563dd05c8a7cdf951abcd82bcbb0801fc015fc"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_arm_transfer.py",
+      "sha256": "5fc8a3def8273ea0eeec0b73afb117b43157821d76e7cebd08356c3dbe09d30c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_arrival_feedback.py",
+      "sha256": "df09791c1b72b83f88b527fbccb464424dae4db4f2a71c85c0ae31cda0b6af93"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_candidate_expansion.py",
+      "sha256": "d468fa2622ca3ec9623a3571c5480e1f2359a96f45d3de46402f1b7c8c51eb57"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_exchange_assignment.py",
+      "sha256": "0f2a9e803574b74364a00df35fea98f8d3715e5dd0cf048c2ea39895f5883200"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_exchange_runtime.py",
+      "sha256": "0d3e96355d22edfd5e5d3df65a966d00117272dd948deb4eac033bbb9bae8bf2"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_exchange_search.py",
+      "sha256": "4924a11b0458d16ae07389e0cb7d18549dcebb42afb5b898ce3a23951b9c18a3"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_gate_exchange.py",
+      "sha256": "0f25af84a3f98a5540e38a10b2c11bbb1104037a8301ae087c8411e1667f97d9"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_group_retiming.py",
+      "sha256": "ba35eb24132cf7cb4769363871bac4c211160ee17847c3691bcbe37c3fd137e2"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_group_runtime.py",
+      "sha256": "382191ef263d22b559e026fff9f577fdcd79a3b50de9427efa93b227e05c1a8f"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_hold_shift.py",
+      "sha256": "cfad875cf74e6e790406d8a1ac58b0079db526c3428f46b61a74aa0ea5e2a074"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_joint_air_clock.py",
+      "sha256": "f97485d27c03707244ef5daa07a69cc352af1367aa27470f08dcb04f3dd31fce"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_joint_intervals.py",
+      "sha256": "9b6bef0a1589e930f962dec415acbdc6d2a0ce96bcce8c0a4e4cf4a37d066751"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_overlap_windows.py",
+      "sha256": "978daf0862960f53ab0b79b27ba85bf23ca20ab78b1669213caafe560860ffed"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_paired_releases.py",
+      "sha256": "04197354b584c5c0937a37dee657db4f78567409fcb334c012beeeaab23df05a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_paired_windows.py",
+      "sha256": "680cf2a47aed62daad14314b4c04bc3b1718ba02ac55af9737884044543f52d1"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_phase_arrival.py",
+      "sha256": "453e977ccc512ba73270498fb66ac203f9c1a693de0708794ca87ee807289272"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_rail_turns.py",
+      "sha256": "30fd04c01abb71452ec54caa781be5a052828f84814576bd19ae611ae7db6a28"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_reach_envelope.py",
+      "sha256": "90ed8dde34df6dafc4c8e065078bec7a7e35ae995c69876b90807e8100978664"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_reservation_windows.py",
+      "sha256": "0aacc87da8766b86069590563a52cc592ca15ce2c7eb8e05f31d05bbeb7a668d"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_reserved_air.py",
+      "sha256": "f70af5034d92657438fe7717735588bf7b9038e7b81521fcb849ee89f7fed3a5"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_retimed_pairs.py",
+      "sha256": "c85f98044df45faac1ca72f52452effe6b3ac09b437a917a49144d0e6b91e486"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_slack_overlap.py",
+      "sha256": "e14b0b3fd53ca2467057354d0c4d1df0b53884778e140149e3f97305adc91092"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_split_windows.py",
+      "sha256": "4cee23c6dca253c7263c5eab35b5bea62d23c8db0b1b2afdf2b01a96f72d120b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_suffix_milp.py",
+      "sha256": "ad0e339cc76952758c4816e919cc55db426cda979b6b7e9d3c26b8c964ca01a2"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_suffix_waits.py",
+      "sha256": "81fccf7dccca1b975f23901bb748e90061bbf94ab283b4f98d4f09f9570c29a0"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_tail_evidence.py",
+      "sha256": "4b602e4175756806e664f58efc6babe4c093ec2554151116cdd45592dc93b58f"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_tail_order.py",
+      "sha256": "8d014b7d20c8ebf593b8415708ded4849740535d05e468bf313fc119ea3a8608"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_tail_runtime.py",
+      "sha256": "5c75c8c3e6a9fa9a702a006e7c184be096d692a276e66bbff625b18e2fd25727"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_tail_shortcuts.py",
+      "sha256": "d60ee6fedf938a7e857780a14b35e3683147a0c95ed72e4ba05835c243c5495c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_tail_static.py",
+      "sha256": "5b26251ca47029cb66e3cd1f4e26d35973546dcd54220016a4931e962f111f8d"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_timing_seed.py",
+      "sha256": "19f7419019b8fc8d7f222634b8a11049d19d6b7a4d1224a1ceab4b742d64a1dd"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_transfer_assignment.py",
+      "sha256": "652bffe699b5cd21737c79a09183658cc16c2bbc8015e64e14793be06ddacb9f"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_transfer_runtime.py",
+      "sha256": "599481a9a1fb8b8789ea7a7c02a5a921716cf1abda93623c40936af1feb887d4"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_transfer_static.py",
+      "sha256": "b77a0ead7df662a8bc4cee016fb34c4daaf9cf0ecaaa462957f4c0409d1c90f1"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_transfer_timing.py",
+      "sha256": "c30b9fdccc783093615afb58626be21e8c1006da8b6fd3390287fd14f7be8b08"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/sdk_wait_policy.py",
+      "sha256": "13d98d5a5b45fac29cd4693c5fedcad2d9d211e0ec4112bc9790cab3999e8510"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_rail_station_profile.py",
+      "sha256": "e2a41e22c7d679a2122a7c3368403328e7ad5ae97890d3ed955a29a73ce5881c"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_route_common_time.py",
+      "sha256": "e3a9d3306629fa474ffc4f0dc016dd728f55cc2b98e5fe49939a42f4698745a6"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_route_master.py",
+      "sha256": "a73e573d1cae0e918ed0d075f713051cfcaee68206eaade870ec59cc964b2b9b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_route_start_delay.py",
+      "sha256": "015d85b84e0a517d46f5c3940b2822124ed7e0c7ef45bd43ccb7ca27adad94ff"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_verified_batch.py",
+      "sha256": "6000148d8903d85929d05bc1035cd4e1d3418ba9a9f7918f0b3db9a0466be595"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_verified_batch_cache.py",
+      "sha256": "0c00a2b8b19c6a5d0908c35520248c91d5353628231d18f055dcd4f634cf22a3"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_verified_batch_multi.py",
+      "sha256": "e3aea28faba5aee1043b8bef7840301953516f492c919860bc0749ab907e97bd"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/shared_verified_publication.py",
+      "sha256": "a020e7e3b3d0bdbb094873039273f54c7e34a410d2e9ba5f603c75493120cf46"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/source_contract.py",
+      "sha256": "8650ff13a04a9bfbdf66712b3b2df389ec698ff86eb518169d6a9f991ba78145"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/source_interval_metadata.py",
+      "sha256": "80158bad969625cc24aad824d7d46f2a694b268a7fd99e3d704cbce4e8b65272"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/source_station_profile.py",
+      "sha256": "8efb5e6ef7c3d6119741a87a63ee6f6c2b9510e7703a432d2e0ad775ebc3fd8d"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/source_zero_batch.py",
+      "sha256": "d0cae8dfe2d3d1b22064b50dc410d9e7cf11d64671516cbd9834e7ff1623b62b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/static_body_self_equivalence.py",
+      "sha256": "80e6ba26c6635ec92c3f609da5b7396c9a5134ca455ad91ef2eb6f190985eb53"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/station_scenario.py",
+      "sha256": "14c52f79e319f18b472cf79f07de9e9830e045570749811ba829161da0a7da51"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/surface_guided_entry.py",
+      "sha256": "79aa2f0e7f903a0298e86c65dd298d36ab7f95140c6ce02d7d442b53158e78a7"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/temporal_reservation_policy.py",
+      "sha256": "09694f6c302eba3f1dd6b67ad09a25174235f261d5e84f841f6bdf7fdf8183bd"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/temporal_reservation_ranker.py",
+      "sha256": "281b28f427e11a369f7792ad0e2c70d2910a3995d19637ac3df0e0402c7d6a09"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/temporal_wait_exchange.py",
+      "sha256": "0792ee992ac90d6c8417f3ae2f19346e0eaf0cf10a0ecda308a90a307b80fbeb"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/tool_direction_ranker.py",
+      "sha256": "40538c4b05facf28194c1d771922d8367d668ff3190bf877c1f1565042d79f26"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/tool_preference_ranker.py",
+      "sha256": "129879a31cdcc6b441c670bac79e120c79f9e9a62136f7b318cd97f3897aac73"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/tool_reference_policy.py",
+      "sha256": "670e18299d4e44ea5049ee2985a97c3d0457ddb50888f4a9c448a13a9a12f51a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/verifier.py",
+      "sha256": "64881f56317234fde7389a816b1351f5c593afe181d6a8782f9e3ff420250022"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/virtual_tcp_route_runtime.py",
+      "sha256": "ccdb369665b16134e67bdb010f843465cf6b342b896a326aa80b025265c35a64"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/whole_route_assignment.py",
+      "sha256": "a1add22d0318f5214ca02bf16372fce0f780a5cd708028b88ffbf23e30d6b952"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/window_reservations.py",
+      "sha256": "67ad86767b6be99f9edb15376a0ed880325f45cd4a8259894907d3c1dbb5f75a"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/witness_trajectory_repair.py",
+      "sha256": "6dfed6c662b1d5edc92155fcf889f605430df67d16555753dc1aff719d8a49a5"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/abb_planner_release/backend/worker.py",
+      "sha256": "d08174fe0226621e7d1d4f1ce4f749fbdb952911e513e2e3073ceb5e58122dfa"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/geometry.py",
+      "sha256": "f0e0819bac3da2b0c347d2dde954d4abfa81c0a2c85a4ad7aae430e652881157"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/kinematics.py",
+      "sha256": "f6de8eca9d2da1224a2ba46fa7b6c4180d447a353b55205171bb830fae0919f6"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/planning.py",
+      "sha256": "d1f2b580f8ebf2d1dd898beb30333ad2291bac7c23c127a96cd780677b00a148"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/risk/geometry_certificates.py",
+      "sha256": "9b761c2788a0d14c881c0fdf7460c7c198739b728cacfef6892c2d4ecab81811"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/risk/scheduler.py",
+      "sha256": "301e8a3bdcebae60b6ce0816149087e710444307baf49cff2318f9f6910b3799"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/risk/synthetic_example.json",
+      "sha256": "785a1d78022497ea9606a4f1efd115266c1640543c78484f1469dd8f703dcd4f"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/schedule_station.py",
+      "sha256": "f9199cf917b38c03d50e70a578dc58751c19ca6fef0b5c0d02cd24c5d3038a6b"
+    },
+    {
+      "path": "src/glueplan/_engine/workspace/realistic_station_20261104/search_modes.py",
+      "sha256": "38f112e5bf4bd503bda706a8b07d41bb67b4d250f980dc70281090ab6b72a3e9"
+    }
+  ],
+  "actual_station_assets_included": false,
+  "cached_execution_results_included": false,
+  "sdk_algorithm_version": "0.1.13.dev50",
+  "sdk_changed_modules": [
+    "current_verified_playback.py",
+    "paper_closed_loop_shared.py",
+    "paper_cooperative_runtime.py",
+    "reservation_progress_feedback.py",
+    "schedule_current_execution.py",
+    "sdk_timing_seed.py",
+    "sdk_candidate_expansion.py",
+    "paper_cold_modes.py",
+    "generate_remaining_process_modes.py",
+    "paper_air_feedback.py",
+    "sdk_exchange_runtime.py",
+    "sdk_paired_releases.py",
+    "temporal_reservation_policy.py",
+    "curve_mode_planner.py",
+    "worker.py",
+    "exact_subset_body_adapter.py",
+    "aperture_pivot.py",
+    "entry_recovery.py",
+    "fleet_repair.py",
+    "station_fleet.py",
+    "wrist_reservation.py"
+  ],
+  "sdk_new_modules": [
+    "sdk_timing_seed.py",
+    "sdk_slack_overlap.py",
+    "sdk_paired_windows.py",
+    "sdk_gate_exchange.py",
+    "sdk_exchange_runtime.py",
+    "sdk_exchange_assignment.py",
+    "sdk_exchange_search.py",
+    "sdk_rail_turns.py",
+    "sdk_paired_releases.py",
+    "sdk_reach_envelope.py",
+    "sdk_arm_transfer.py",
+    "sdk_transfer_assignment.py",
+    "sdk_transfer_timing.py",
+    "sdk_transfer_runtime.py",
+    "sdk_transfer_static.py",
+    "sdk_tail_runtime.py",
+    "sdk_tail_order.py",
+    "sdk_tail_shortcuts.py",
+    "sdk_tail_static.py",
+    "sdk_tail_evidence.py",
+    "sdk_retimed_pairs.py",
+    "sdk_group_retiming.py",
+    "sdk_group_runtime.py",
+    "sdk_overlap_windows.py",
+    "sdk_hold_shift.py",
+    "sdk_suffix_waits.py",
+    "sdk_suffix_milp.py",
+    "sdk_wait_policy.py",
+    "sdk_joint_intervals.py",
+    "sdk_split_windows.py",
+    "aperture_pivot.py",
+    "sdk_reservation_windows.py",
+    "surface_guided_entry.py",
+    "entry_recovery.py",
+    "wrist_reservation.py"
+  ],
+  "sdk_version": "0.1.13.dev50",
+  "revision": "wrist_entry_reservation"
+}

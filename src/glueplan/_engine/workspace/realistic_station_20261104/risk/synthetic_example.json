@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scene_id": "synthetic-unit-example-not-station",
+  "required_seams": ["seam_A", "seam_B"],
+  "tick_s": 1,
+  "horizon_ticks": 8,
+  "warning_distance_m": 0.010,
+  "scenarios": {"nominal": "nom", "robust": ["nom", "shared_shift"]},
+  "candidates": [
+    {
+      "id": "A_r1", "seam_id": "seam_A", "robot_id": "r1",
+      "approach_s": 1, "process_s": 2, "exit_s": 1,
+      "certificate": {
+        "method": "sampled_geometry",
+        "evidence_ref": "synthetic-unit-example:A_r1",
+        "returns_to_fixed_park_and_checks_other_parks": true,
+        "full_process_pose_checked": true,
+        "by_scenario": {"nom": 0.025, "shared_shift": 0.018}
+      }
+    },
+    {
+      "id": "B_r2", "seam_id": "seam_B", "robot_id": "r2",
+      "approach_s": 1, "process_s": 2, "exit_s": 1,
+      "certificate": {
+        "method": "sampled_geometry",
+        "evidence_ref": "synthetic-unit-example:B_r2",
+        "returns_to_fixed_park_and_checks_other_parks": true,
+        "full_process_pose_checked": true,
+        "by_scenario": {"nom": 0.025, "shared_shift": 0.018}
+      }
+    }
+  ],
+  "pair_certificates": [
+    {
+      "a": "A_r1", "b": "B_r2",
+      "method": "sampled_geometry",
+      "checked_clearance_m": 0.010,
+      "evidence_ref": "synthetic-unit-example:A_r1/B_r2",
+      "by_scenario": {
+        "nom": {"offset_bounds": [-3, 3], "forbidden": []},
+        "shared_shift": {"offset_bounds": [-3, 3], "forbidden": [[0, 0]]}
+      }
+    }
+  ]
+}

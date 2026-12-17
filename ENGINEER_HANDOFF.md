@@ -1,68 +1,37 @@
-# 工程师接入与版本选择
+# 工站自动训练与工程交接
 
-## 首次联调
+适用范围为 Windows x64 开发版 1.3.18-dev.58 的工站学习入口和 GluePlan SDK 0.1.13.dev58。仓库位于 https://github.com/zzRakanzz/robot/tree/codex/neural-common-clock 。独立集成仅需安装 wheel 及其依赖，执行 run_station.py。源码构建使用 research/build_training.py 编译距离计算动态库，直接安装源码目录会缺少该库。
 
-1. 保留当前工程师联调环境，另建 Python 环境安装本开发包。以 [README](README.md) 中的版本核对命令确认宿主应用调用的实际路径。
-2. 在模型准备阶段录入工件坐标、基座、六关节轴向与零位、外轴端点、停车姿态及喷口。导入时提交已登记工站。新车型使用独立目录。每臂仅在各自区间内滑动，能否承担对侧前后区胶路由完整路线决定。
-3. 先执行空目录求解，观察最后一行的已请求数量、共同复核结果与待解任务。若用显式子集测试，完成该子集只代表子集通过。
-4. 对已导出的时间表选择是否进一步调时。开发版输入从 `Planner.export` 产生，无需制作独立 ZIP。软件默认保留原时间表。切换车型、导轨或喷口后使用新的求解会话。
+## 1　导入前的现场定义
 
-## Python 接入
+以已经完成注册的 glueplan_station/v1 压缩包为输入。Hercules 范例的根目录有 station.json（格式、工站编号、后端、工作目录、单位与文件摘要）、station_manifest.json（车型、修订号、机器人与任务数量）、runtime_asset_references.json（展示资产与工作目录）、station.glb 和 workspace。原始 CAD 和 RAPID 需要在打包前登记到统一坐标下。工程师应提交车身、车门及其开闭状态，机器人及其运动范围、基座和待机位，喷口相对法兰的位置与方向，按实际开关胶区间组织的有向工艺点。
 
-```python
-from glueplan import Planner, import_station
+每台车的登记数据分别给出各滑座的理论零位、正方向、两个行程端点及基座到车身的横向距离。保留独立直线导轨的分段边界。导轨在工站中沿 X 方向布置，改变长度和安装距离后应重新生成工站及文件摘要。换型时同时切换渲染模型与计算数据。只替换展示模型会导致屏幕和求解场景不一致。
 
-station = import_station("station.zip", extract_to="work/input")
-with Planner(station, results_dir="work/results") as planner:
-    batch = planner.solve_fleet(
-        use_motion_shapes=False, settings={"online_connection_rank": True},
-        continue_on_plateau=True, reflection_plane_y_m=0.0, progress=print)
-    if batch["joint_verified"] and batch["verified_count"] == len(batch["allocation"]["requested_task_ids"]):
-        planner.export(batch, destination="work/output")
-        paired = planner.retime_fleet("work/output", destination="work/paired",
-                                     max_trials=48, progress=print)
-        print(paired["execution_metrics"])
-    else:
-        print(batch["status"], batch.get("pending"))
-```
+## 2　桌面与算法调用
 
-原生工站包、输出目录和工作缓存应分别存放。调时可在独立的新会话运行，只需重新加载相同工站并指定原生导出。每次写入新的空目录。
+桌面程序用独立进程执行训练；Python 公共接口是阻塞调用，应用端宜从后台任务调用。表中内部文件用于追踪实现，应用只需使用公开入口。桌面原有历史批次浏览和基准算法入口独立保留。
 
-## 中断后续算
+| 桌面操作 | SDK 或内部实现 | 读取和写入 | 工程师判读 |
+| --- | --- | --- | --- |
+| 导入工站、切换车型 | 桌面 station-library.cjs；SDK glueplan.import_station | 工站 ZIP → 工站对象与标识 | 目录读取成功只说明工站可载入 |
+| 切换后自动训练 | 桌面 training-job.cjs → desktop_training.py；独立程序调用 glueplan.train_station | 工站、新作业目录 → summary.json | 桌面勾选自动训练；集成程序在导入事件中启动训练调用 |
+| 独立求解 | glueplan.train_station(source, folder, cold=True) | 新目录，隔离共享模型 | 不读历史路线；不读取或更新共享模型库 |
+| 继续训练并重算 | glueplan.train_station(source, folder, model_dir=library) | 同工站模型库、新目录 → training.json、weights.npz | 比较 previous 和 revision；每轮重新求解 |
+| 恢复中断作业 | glueplan.train_station(source, folder, resume=True) | 原目录、原工站、原参数 | 如原任务指定 cold 或 model_dir，恢复时同时指定原设置 |
+| 执行臂分配与路线恢复 | 训练流程内部 cold_station.py、end_recovery.py | rail_layout.json、progress.json、chain-*.json | static_pass 为单臂结果，不能代替多机时间表 |
+| 多机排程与复核 | 训练流程内部 simultaneous.py | summary.json、clock.json | 同时检查 scheduled、pending、deferred、joint_verified |
+| 查看开关胶与轴位姿 | 训练流程内部 cold_station.export | events.csv、clock.json | 按同一作业的时刻关联；保留单位和初始位姿 |
+| 定位多机同步加工、拖动、复位 | 桌面 desktop_training.prepare 与播放器 | 从开关胶区间求交集 | 仅桌面展示；无需再次训练 |
 
-以上 Python 示例使用 Y = 0 m 的工站中面。更换车身后从登记的位姿确定该值。首次调用须使用空的解包、结果和导出目录。首次命令见 [快速开始](README.md#快速开始)。中断后，若 `work/results/fleet_checkpoint.json` 已生成，保留目录和安装版本，直接读取解包后的输入。
+## 3　模型保存与持续更新
 
-```powershell
-python examples/solve_station.py work/input work/results --fleet --online-connection-rank --continue-on-plateau --plane-y 0 --resume --export work/output
-```
+首次调用时选用新的作业目录。默认模型库为作业目录的同级 station_models，程序在工站摘要子目录下保存 weights.npz。再次求解同一工站时更换作业目录，保持模型库不变。一个工站同一时间只启动一个写入任务。每轮结束后进程退出，下一轮由重新导入或显式调用触发。单独的 import_station 调用不触发训练。
 
-将 ZIP 再次解压到已填写的输入目录会触发目录非空错误。若导出目录已有文件，给 `--export` 指定新的空目录。同一轮续算需要保持工站、任务范围、模型选择和预算语义一致。更换车型、导轨区间、安装位姿或喷口后，从独立目录重新开始。
+training.json 的 previous 表示启动时读入的版本，revision 表示当前版本，observations 表示本轮采集量。分配、关键位置恢复和时序网络分别更新。缺少正负样本时可保留原版本。十条胶路联调首轮用时约 840 秒，三个网络分别采集 20、25、805 个样本，版本从 0、0、0 更新至 1、2、3。第二轮新作业启动时已读回 1、2、3。该实验检验权重传递。比较训练收益时还需固定任务集合及计算预算。
 
-## 宿主软件如何显示进度
+## 4　如何读取计算结果
 
-| 回调或返回值 | 界面含义 |
-|---|---|
-| 导入成功 | 已解包并读入工站信息，尚无完成轨迹 |
-| `fleet_coverage` | 已接通的单机路线数，保留调用次数 |
-| `fleet_recovered` | 显示 `pending_task_ids` 和本次接入清单 `recovered_task_ids`，用完成数更新界面 |
-| `fleet_result` | 示例程序最后一条汇总，用 `verified`、`requested`、`joint_verified` 和 `all_active_complete` 决定整车状态 |
-| `Planner.solve_fleet` 的 Python 返回值 | Python 读取 `verified_count`、`allocation.requested_task_ids` 和 `joint_verified`，显式选择的子集应单列 |
+先查看 summary.json 中 active、deferred 和 pending，再读取 scheduled 与 joint_verified。个别路径通过单臂检查后仍需处理同时占用车窗、共享车内空间与转场冲突。clock.json 中各臂的 time_s 使用秒，q7 中导轨使用米，转轴使用弧度。events.csv 的位置和外轴使用毫米，角度使用度。按时间与胶路编号关联开胶、关胶和转场。若中断时只有 progress.json 和阶段记录，应按原配置恢复。工程师应保留整份作业目录。
 
-例如本轮主循环的 159 表示首轮接通数，最后的 164 才是已通过共同时间表检查的数量。若规划尚未结束，导出目录可能为空。宿主应持续读取标准输出，异步更新界面。详见 [接口清单](SDK_REFERENCE_INDEX.md) 及 [研究交接指南](research_handoff.md)。
-
-## 研究补丁的使用
-
-dev50 仅供隔离研究环境使用。解压本页 dev45 源码包到空目录，将 [补丁](research/dev50-recovery.patch) 放在该目录的上一级。在包含 pyproject.toml 的目录中执行以下命令。补丁已经包含转向复用、对侧入口迁移和余下胶路的恢复改动，只应用一次。
-
-```powershell
-git -c core.autocrlf=false apply --check ../dev50-recovery.patch
-git -c core.autocrlf=false apply ../dev50-recovery.patch
-python -m pip install ".[geometry,solver,export]"
-python -c "import glueplan; print(glueplan.__version__, glueplan.__file__)"
-```
-
-确认版本为 0.1.13.dev50 后，按[开发版复测方法](research/README.md)在新的结果目录中启动求解。应用本补丁的版本已将空间入口、等效腕姿和多机调时接入 `--fleet`。无需再导入单独的研究脚本。工程师手中已有的安装包仍按各自版本运行。
-
-直接接入 Python 时，在进度回调的 `attempt.stage` 字段收到 `wrist_probe` 时可提示“尝试关胶入口”。收到 `stroke_static_pass` 表示机器人单独运动时通过了检查。若出现 `clock_unresolved`，该任务尚未排入共同时间表。命令行示例只显示部分进度字段，批次完成情况读取最终的 `fleet_result`。使用新的结果目录前先保留旧版本的输出，便于比较相同任务集合下的周期和净距。
-
-开发版在 `Planner.solve_fleet` 和 `Planner.retime_fleet` 内增加了干涉区让行次序的求解。调用方式不变。若已有共同开胶区间，保留它。若没有，且末机在待机位有可调整的等待，程序将尝试把等待放到关胶节点。采用新时间表后，用最新导出中的时间和事件更新界面，勿沿用旧的开关胶时刻。离线设计的额外退让路径只做对照，不随本次算法自动执行。
+桌面内置 164 条时间表来自分阶段恢复与统一调时，末机回位 225.915 秒，其中四台同时开胶累计 1.688 秒。该批次的 review5ms.json 是附加复核记录。新工站独立求解以自身输出为准。当前数据供离线联调，控制器认证和第二车型试验待补充。

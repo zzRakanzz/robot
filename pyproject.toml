@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glueplan-sdk"
+version = "0.1.13.dev58"
+description = "Input-driven reachability-first allocation and cooperative trajectory planning SDK"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "python-fcl>=0.7,<0.8", "ortools>=9.10,<10"]
+
+[project.optional-dependencies]
+geometry = ["numpy>=1.26,<3", "scipy>=1.11,<2", "python-fcl>=0.7,<0.8"]
+export = ["pyarrow>=15"]
+solver = ["ortools>=9.10,<10"]
+test = ["pytest>=8", "build>=1", "ortools>=9.10,<10", "numpy>=1.26,<3", "scipy>=1.11,<2"]
+training = ["torch>=2.2,<3", "numpy>=1.26,<3"]
+
+[project.scripts]
+glueplan = "glueplan.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["glueplan*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+glueplan = ["_training/separation.dll", "_engine/**/*.py", "_engine/**/*.json", "_engine/**/*.npz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

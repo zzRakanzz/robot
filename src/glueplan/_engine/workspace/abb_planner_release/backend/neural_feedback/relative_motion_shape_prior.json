@@ -1,0 +1,11 @@
+{
+  "schema": "frozen_TRAIN_shape_mass/v1",
+  "bank_sha256": "c089faa045754c70f9c9d200ff49b3a4b3313400e556fad0961b758af1a1b224",
+  "cluster_sizes": [
+    3,
+    26,
+    1,
+    1
+  ],
+  "source": "fixed TRAIN shared transitions only"
+}

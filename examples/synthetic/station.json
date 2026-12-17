@@ -1,0 +1,11 @@
+{
+  "schema": "glueplan_station/v1",
+  "station_id": "synthetic_four_robot",
+  "backend": "reachable_modes",
+  "units": {
+    "length": "m",
+    "angle": "rad",
+    "time": "s"
+  },
+  "problem_file": "problem.json"
+}

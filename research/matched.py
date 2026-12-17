@@ -1,8 +1,10 @@
 """Paired simulation using source order and the same qualified single-arm strokes."""
-from cold_station import Installation, read, save, export, glueplan
-from pathlib import Path
-import os
 import sys
+from pathlib import Path
+import glueplan
+sys.path.insert(0, str(Path(glueplan.__file__).resolve().parent / "_training"))
+from cold_station import Installation, read, save, export, glueplan
+import os
 import numpy as np
 from dataclasses import replace
 from transfers import circuit,route_transfers

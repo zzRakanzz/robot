@@ -1,0 +1,2516 @@
+{
+  "schema": "glueplan_reachable_modes/v1",
+  "artifact_kind": "synthetic_analytic_fixture_not_real_vehicle",
+  "robots": {
+    "robot_1": {
+      "side": "left",
+      "initial_q": [
+        0.0,
+        0.0
+      ],
+      "axis_bounds": [
+        [
+          0.0,
+          3.2
+        ],
+        [
+          -3.0,
+          3.0
+        ]
+      ],
+      "axis_speed_limits": [
+        0.35,
+        1.0
+      ],
+      "geometry_base_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "robot_2": {
+      "side": "right",
+      "initial_q": [
+        0.0,
+        0.0
+      ],
+      "axis_bounds": [
+        [
+          0.0,
+          3.2
+        ],
+        [
+          -3.0,
+          3.0
+        ]
+      ],
+      "axis_speed_limits": [
+        0.35,
+        1.0
+      ],
+      "geometry_base_m": [
+        10.0,
+        0.0,
+        0.0
+      ]
+    },
+    "robot_3": {
+      "side": "left",
+      "initial_q": [
+        0.0,
+        0.0
+      ],
+      "axis_bounds": [
+        [
+          0.0,
+          3.2
+        ],
+        [
+          -3.0,
+          3.0
+        ]
+      ],
+      "axis_speed_limits": [
+        0.35,
+        1.0
+      ],
+      "geometry_base_m": [
+        20.0,
+        0.0,
+        0.0
+      ]
+    },
+    "robot_4": {
+      "side": "right",
+      "initial_q": [
+        0.0,
+        0.0
+      ],
+      "axis_bounds": [
+        [
+          0.0,
+          3.2
+        ],
+        [
+          -3.0,
+          3.0
+        ]
+      ],
+      "axis_speed_limits": [
+        0.35,
+        1.0
+      ],
+      "geometry_base_m": [
+        30.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "modes": [
+    {
+      "mode_id": "path_1_robot_1",
+      "task_id": "path_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.2,
+            0.1
+          ],
+          [
+            0.25,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_1_robot_2",
+      "task_id": "path_1",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.2,
+            0.1
+          ],
+          [
+            0.25,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_2_robot_2",
+      "task_id": "path_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.30000000000000004,
+            0.1
+          ],
+          [
+            0.35000000000000003,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_2_robot_3",
+      "task_id": "path_2",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.30000000000000004,
+            0.1
+          ],
+          [
+            0.35000000000000003,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_3_robot_3",
+      "task_id": "path_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.4,
+            0.1
+          ],
+          [
+            0.45,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_3_robot_4",
+      "task_id": "path_3",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.4,
+            0.1
+          ],
+          [
+            0.45,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_4_robot_1",
+      "task_id": "path_4",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.5,
+            0.1
+          ],
+          [
+            0.55,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_4_robot_4",
+      "task_id": "path_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.5,
+            0.1
+          ],
+          [
+            0.55,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_5_robot_1",
+      "task_id": "path_5",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.2,
+            0.1
+          ],
+          [
+            0.25,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_5_robot_2",
+      "task_id": "path_5",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.2,
+            0.1
+          ],
+          [
+            0.25,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_6_robot_2",
+      "task_id": "path_6",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.30000000000000004,
+            0.1
+          ],
+          [
+            0.35000000000000003,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_6_robot_3",
+      "task_id": "path_6",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.30000000000000004,
+            0.1
+          ],
+          [
+            0.35000000000000003,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_7_robot_3",
+      "task_id": "path_7",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.4,
+            0.1
+          ],
+          [
+            0.45,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_7_robot_4",
+      "task_id": "path_7",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.4,
+            0.1
+          ],
+          [
+            0.45,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_8_robot_1",
+      "task_id": "path_8",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.5,
+            0.1
+          ],
+          [
+            0.55,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "mode_id": "path_8_robot_4",
+      "task_id": "path_8",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "new_numeric_process_pass": true,
+      "evidence_ref": "synthetic_analytic_fixture",
+      "process": {
+        "q7": [
+          [
+            0.5,
+            0.1
+          ],
+          [
+            0.55,
+            0.15
+          ]
+        ],
+        "time_s": [
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "transfers": [
+    {
+      "proposal_id": "initial:robot_1->path_1_robot_1",
+      "source_task_id": "@initial",
+      "target_task_id": "path_1",
+      "source_mode_id": "initial:robot_1",
+      "target_mode_id": "path_1_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.5714285714285715
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_1->path_4_robot_1",
+      "source_task_id": "@initial",
+      "target_task_id": "path_4",
+      "source_mode_id": "initial:robot_1",
+      "target_mode_id": "path_4_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.4285714285714286
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_1->path_5_robot_1",
+      "source_task_id": "@initial",
+      "target_task_id": "path_5",
+      "source_mode_id": "initial:robot_1",
+      "target_mode_id": "path_5_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.5714285714285715
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_1->path_8_robot_1",
+      "source_task_id": "@initial",
+      "target_task_id": "path_8",
+      "source_mode_id": "initial:robot_1",
+      "target_mode_id": "path_8_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.4285714285714286
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_1->initial:robot_1",
+      "source_task_id": "path_1",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_1_robot_1",
+      "target_mode_id": "initial:robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_1->path_4_robot_1",
+      "source_task_id": "path_1",
+      "target_task_id": "path_4",
+      "source_mode_id": "path_1_robot_1",
+      "target_mode_id": "path_4_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_1->path_5_robot_1",
+      "source_task_id": "path_1",
+      "target_task_id": "path_5",
+      "source_mode_id": "path_1_robot_1",
+      "target_mode_id": "path_5_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_1->path_8_robot_1",
+      "source_task_id": "path_1",
+      "target_task_id": "path_8",
+      "source_mode_id": "path_1_robot_1",
+      "target_mode_id": "path_8_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_1->initial:robot_1",
+      "source_task_id": "path_4",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_4_robot_1",
+      "target_mode_id": "initial:robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.5714285714285716
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_1->path_1_robot_1",
+      "source_task_id": "path_4",
+      "target_task_id": "path_1",
+      "source_mode_id": "path_4_robot_1",
+      "target_mode_id": "path_1_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_1->path_5_robot_1",
+      "source_task_id": "path_4",
+      "target_task_id": "path_5",
+      "source_mode_id": "path_4_robot_1",
+      "target_mode_id": "path_5_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_1->path_8_robot_1",
+      "source_task_id": "path_4",
+      "target_task_id": "path_8",
+      "source_mode_id": "path_4_robot_1",
+      "target_mode_id": "path_8_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_1->initial:robot_1",
+      "source_task_id": "path_5",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_5_robot_1",
+      "target_mode_id": "initial:robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_1->path_1_robot_1",
+      "source_task_id": "path_5",
+      "target_task_id": "path_1",
+      "source_mode_id": "path_5_robot_1",
+      "target_mode_id": "path_1_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_1->path_4_robot_1",
+      "source_task_id": "path_5",
+      "target_task_id": "path_4",
+      "source_mode_id": "path_5_robot_1",
+      "target_mode_id": "path_4_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_1->path_8_robot_1",
+      "source_task_id": "path_5",
+      "target_task_id": "path_8",
+      "source_mode_id": "path_5_robot_1",
+      "target_mode_id": "path_8_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_1->initial:robot_1",
+      "source_task_id": "path_8",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_8_robot_1",
+      "target_mode_id": "initial:robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.5714285714285716
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_1->path_1_robot_1",
+      "source_task_id": "path_8",
+      "target_task_id": "path_1",
+      "source_mode_id": "path_8_robot_1",
+      "target_mode_id": "path_1_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_1->path_4_robot_1",
+      "source_task_id": "path_8",
+      "target_task_id": "path_4",
+      "source_mode_id": "path_8_robot_1",
+      "target_mode_id": "path_4_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_1->path_5_robot_1",
+      "source_task_id": "path_8",
+      "target_task_id": "path_5",
+      "source_mode_id": "path_8_robot_1",
+      "target_mode_id": "path_5_robot_1",
+      "robot_id": "robot_1",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_2->path_1_robot_2",
+      "source_task_id": "@initial",
+      "target_task_id": "path_1",
+      "source_mode_id": "initial:robot_2",
+      "target_mode_id": "path_1_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.5714285714285715
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_2->path_2_robot_2",
+      "source_task_id": "@initial",
+      "target_task_id": "path_2",
+      "source_mode_id": "initial:robot_2",
+      "target_mode_id": "path_2_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.8571428571428573
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_2->path_5_robot_2",
+      "source_task_id": "@initial",
+      "target_task_id": "path_5",
+      "source_mode_id": "initial:robot_2",
+      "target_mode_id": "path_5_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.5714285714285715
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_2->path_6_robot_2",
+      "source_task_id": "@initial",
+      "target_task_id": "path_6",
+      "source_mode_id": "initial:robot_2",
+      "target_mode_id": "path_6_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.8571428571428573
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_2->initial:robot_2",
+      "source_task_id": "path_1",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_1_robot_2",
+      "target_mode_id": "initial:robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_2->path_2_robot_2",
+      "source_task_id": "path_1",
+      "target_task_id": "path_2",
+      "source_mode_id": "path_1_robot_2",
+      "target_mode_id": "path_2_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_2->path_5_robot_2",
+      "source_task_id": "path_1",
+      "target_task_id": "path_5",
+      "source_mode_id": "path_1_robot_2",
+      "target_mode_id": "path_5_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_1_robot_2->path_6_robot_2",
+      "source_task_id": "path_1",
+      "target_task_id": "path_6",
+      "source_mode_id": "path_1_robot_2",
+      "target_mode_id": "path_6_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_2->initial:robot_2",
+      "source_task_id": "path_2",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_2_robot_2",
+      "target_mode_id": "initial:robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_2->path_1_robot_2",
+      "source_task_id": "path_2",
+      "target_task_id": "path_1",
+      "source_mode_id": "path_2_robot_2",
+      "target_mode_id": "path_1_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_2->path_5_robot_2",
+      "source_task_id": "path_2",
+      "target_task_id": "path_5",
+      "source_mode_id": "path_2_robot_2",
+      "target_mode_id": "path_5_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_2->path_6_robot_2",
+      "source_task_id": "path_2",
+      "target_task_id": "path_6",
+      "source_mode_id": "path_2_robot_2",
+      "target_mode_id": "path_6_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_2->initial:robot_2",
+      "source_task_id": "path_5",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_5_robot_2",
+      "target_mode_id": "initial:robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.7142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_2->path_1_robot_2",
+      "source_task_id": "path_5",
+      "target_task_id": "path_1",
+      "source_mode_id": "path_5_robot_2",
+      "target_mode_id": "path_1_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_2->path_2_robot_2",
+      "source_task_id": "path_5",
+      "target_task_id": "path_2",
+      "source_mode_id": "path_5_robot_2",
+      "target_mode_id": "path_2_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_5_robot_2->path_6_robot_2",
+      "source_task_id": "path_5",
+      "target_task_id": "path_6",
+      "source_mode_id": "path_5_robot_2",
+      "target_mode_id": "path_6_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.25,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_2->initial:robot_2",
+      "source_task_id": "path_6",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_6_robot_2",
+      "target_mode_id": "initial:robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_2->path_1_robot_2",
+      "source_task_id": "path_6",
+      "target_task_id": "path_1",
+      "source_mode_id": "path_6_robot_2",
+      "target_mode_id": "path_1_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_2->path_2_robot_2",
+      "source_task_id": "path_6",
+      "target_task_id": "path_2",
+      "source_mode_id": "path_6_robot_2",
+      "target_mode_id": "path_2_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_2->path_5_robot_2",
+      "source_task_id": "path_6",
+      "target_task_id": "path_5",
+      "source_mode_id": "path_6_robot_2",
+      "target_mode_id": "path_5_robot_2",
+      "robot_id": "robot_2",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.2,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_3->path_2_robot_3",
+      "source_task_id": "@initial",
+      "target_task_id": "path_2",
+      "source_mode_id": "initial:robot_3",
+      "target_mode_id": "path_2_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.8571428571428573
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_3->path_3_robot_3",
+      "source_task_id": "@initial",
+      "target_task_id": "path_3",
+      "source_mode_id": "initial:robot_3",
+      "target_mode_id": "path_3_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_3->path_6_robot_3",
+      "source_task_id": "@initial",
+      "target_task_id": "path_6",
+      "source_mode_id": "initial:robot_3",
+      "target_mode_id": "path_6_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.8571428571428573
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_3->path_7_robot_3",
+      "source_task_id": "@initial",
+      "target_task_id": "path_7",
+      "source_mode_id": "initial:robot_3",
+      "target_mode_id": "path_7_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_3->initial:robot_3",
+      "source_task_id": "path_2",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_2_robot_3",
+      "target_mode_id": "initial:robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_3->path_3_robot_3",
+      "source_task_id": "path_2",
+      "target_task_id": "path_3",
+      "source_mode_id": "path_2_robot_3",
+      "target_mode_id": "path_3_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_3->path_6_robot_3",
+      "source_task_id": "path_2",
+      "target_task_id": "path_6",
+      "source_mode_id": "path_2_robot_3",
+      "target_mode_id": "path_6_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_2_robot_3->path_7_robot_3",
+      "source_task_id": "path_2",
+      "target_task_id": "path_7",
+      "source_mode_id": "path_2_robot_3",
+      "target_mode_id": "path_7_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_3->initial:robot_3",
+      "source_task_id": "path_3",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_3_robot_3",
+      "target_mode_id": "initial:robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.2857142857142858
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_3->path_2_robot_3",
+      "source_task_id": "path_3",
+      "target_task_id": "path_2",
+      "source_mode_id": "path_3_robot_3",
+      "target_mode_id": "path_2_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.4285714285714285
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_3->path_6_robot_3",
+      "source_task_id": "path_3",
+      "target_task_id": "path_6",
+      "source_mode_id": "path_3_robot_3",
+      "target_mode_id": "path_6_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.4285714285714285
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_3->path_7_robot_3",
+      "source_task_id": "path_3",
+      "target_task_id": "path_7",
+      "source_mode_id": "path_3_robot_3",
+      "target_mode_id": "path_7_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_3->initial:robot_3",
+      "source_task_id": "path_6",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_6_robot_3",
+      "target_mode_id": "initial:robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.0000000000000002
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_3->path_2_robot_3",
+      "source_task_id": "path_6",
+      "target_task_id": "path_2",
+      "source_mode_id": "path_6_robot_3",
+      "target_mode_id": "path_2_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_3->path_3_robot_3",
+      "source_task_id": "path_6",
+      "target_task_id": "path_3",
+      "source_mode_id": "path_6_robot_3",
+      "target_mode_id": "path_3_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_6_robot_3->path_7_robot_3",
+      "source_task_id": "path_6",
+      "target_task_id": "path_7",
+      "source_mode_id": "path_6_robot_3",
+      "target_mode_id": "path_7_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.35000000000000003,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_3->initial:robot_3",
+      "source_task_id": "path_7",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_7_robot_3",
+      "target_mode_id": "initial:robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.2857142857142858
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_3->path_2_robot_3",
+      "source_task_id": "path_7",
+      "target_task_id": "path_2",
+      "source_mode_id": "path_7_robot_3",
+      "target_mode_id": "path_2_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.4285714285714285
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_3->path_3_robot_3",
+      "source_task_id": "path_7",
+      "target_task_id": "path_3",
+      "source_mode_id": "path_7_robot_3",
+      "target_mode_id": "path_3_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_3->path_6_robot_3",
+      "source_task_id": "path_7",
+      "target_task_id": "path_6",
+      "source_mode_id": "path_7_robot_3",
+      "target_mode_id": "path_6_robot_3",
+      "robot_id": "robot_3",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.30000000000000004,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.4285714285714285
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_4->path_3_robot_4",
+      "source_task_id": "@initial",
+      "target_task_id": "path_3",
+      "source_mode_id": "initial:robot_4",
+      "target_mode_id": "path_3_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_4->path_4_robot_4",
+      "source_task_id": "@initial",
+      "target_task_id": "path_4",
+      "source_mode_id": "initial:robot_4",
+      "target_mode_id": "path_4_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.4285714285714286
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_4->path_7_robot_4",
+      "source_task_id": "@initial",
+      "target_task_id": "path_7",
+      "source_mode_id": "initial:robot_4",
+      "target_mode_id": "path_7_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "initial:robot_4->path_8_robot_4",
+      "source_task_id": "@initial",
+      "target_task_id": "path_8",
+      "source_mode_id": "initial:robot_4",
+      "target_mode_id": "path_8_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.4285714285714286
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_4->initial:robot_4",
+      "source_task_id": "path_3",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_3_robot_4",
+      "target_mode_id": "initial:robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.2857142857142858
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_4->path_4_robot_4",
+      "source_task_id": "path_3",
+      "target_task_id": "path_4",
+      "source_mode_id": "path_3_robot_4",
+      "target_mode_id": "path_4_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_4->path_7_robot_4",
+      "source_task_id": "path_3",
+      "target_task_id": "path_7",
+      "source_mode_id": "path_3_robot_4",
+      "target_mode_id": "path_7_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_3_robot_4->path_8_robot_4",
+      "source_task_id": "path_3",
+      "target_task_id": "path_8",
+      "source_mode_id": "path_3_robot_4",
+      "target_mode_id": "path_8_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_4->initial:robot_4",
+      "source_task_id": "path_4",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_4_robot_4",
+      "target_mode_id": "initial:robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.5714285714285716
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_4->path_3_robot_4",
+      "source_task_id": "path_4",
+      "target_task_id": "path_3",
+      "source_mode_id": "path_4_robot_4",
+      "target_mode_id": "path_3_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_4->path_7_robot_4",
+      "source_task_id": "path_4",
+      "target_task_id": "path_7",
+      "source_mode_id": "path_4_robot_4",
+      "target_mode_id": "path_7_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_4_robot_4->path_8_robot_4",
+      "source_task_id": "path_4",
+      "target_task_id": "path_8",
+      "source_mode_id": "path_4_robot_4",
+      "target_mode_id": "path_8_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_4->initial:robot_4",
+      "source_task_id": "path_7",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_7_robot_4",
+      "target_mode_id": "initial:robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.2857142857142858
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_4->path_3_robot_4",
+      "source_task_id": "path_7",
+      "target_task_id": "path_3",
+      "source_mode_id": "path_7_robot_4",
+      "target_mode_id": "path_3_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_4->path_4_robot_4",
+      "source_task_id": "path_7",
+      "target_task_id": "path_4",
+      "source_mode_id": "path_7_robot_4",
+      "target_mode_id": "path_4_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_7_robot_4->path_8_robot_4",
+      "source_task_id": "path_7",
+      "target_task_id": "path_8",
+      "source_mode_id": "path_7_robot_4",
+      "target_mode_id": "path_8_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.45,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.14285714285714282
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_4->initial:robot_4",
+      "source_task_id": "path_8",
+      "target_task_id": "@initial",
+      "source_mode_id": "path_8_robot_4",
+      "target_mode_id": "initial:robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "time_s": [
+        0.0,
+        1.5714285714285716
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_4->path_3_robot_4",
+      "source_task_id": "path_8",
+      "target_task_id": "path_3",
+      "source_mode_id": "path_8_robot_4",
+      "target_mode_id": "path_3_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_4->path_4_robot_4",
+      "source_task_id": "path_8",
+      "target_task_id": "path_4",
+      "source_mode_id": "path_8_robot_4",
+      "target_mode_id": "path_4_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.5,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.142857142857143
+      ],
+      "current_connection_verified": true
+    },
+    {
+      "proposal_id": "path_8_robot_4->path_7_robot_4",
+      "source_task_id": "path_8",
+      "target_task_id": "path_7",
+      "source_mode_id": "path_8_robot_4",
+      "target_mode_id": "path_7_robot_4",
+      "robot_id": "robot_4",
+      "tool_symbol": "port_0",
+      "q7": [
+        [
+          0.55,
+          0.15
+        ],
+        [
+          0.4,
+          0.1
+        ]
+      ],
+      "time_s": [
+        0.0,
+        0.42857142857142866
+      ],
+      "current_connection_verified": true
+    }
+  ],
+  "task_points": {
+    "path_1": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.05,
+        0.0,
+        0.0
+      ]
+    ],
+    "path_2": [
+      [
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.15000000000000002,
+        0.0,
+        0.0
+      ]
+    ],
+    "path_3": [
+      [
+        0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.25,
+        0.0,
+        0.0
+      ]
+    ],
+    "path_4": [
+      [
+        0.30000000000000004,
+        0.0,
+        0.0
+      ],
+      [
+        0.35000000000000003,
+        0.0,
+        0.0
+      ]
+    ],
+    "path_5": [
+      [
+        0.4,
+        0.0,
+        0.0
+      ],
+      [
+        0.45,
+        0.0,
+        0.0
+      ]
+    ],
+    "path_6": [
+      [
+        0.5,
+        0.0,
+        0.0
+      ],
+      [
+        0.55,
+        0.0,
+        0.0
+      ]
+    ],
+    "path_7": [
+      [
+        0.6000000000000001,
+        0.0,
+        0.0
+      ],
+      [
+        0.6500000000000001,
+        0.0,
+        0.0
+      ]
+    ],
+    "path_8": [
+      [
+        0.7000000000000001,
+        0.0,
+        0.0
+      ],
+      [
+        0.7500000000000001,
+        0.0,
+        0.0
+      ]
+    ]
+  }
+}
