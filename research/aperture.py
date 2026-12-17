@@ -53,7 +53,11 @@ class _Spent(Exception):
 
 
 class Portal:
-    def __init__(self,m,opening,surface,check):
+    def __init__(self,m,opening,surface,check,*,direction=1,front=False):
+        if direction not in (-1,1):
+            raise ValueError('Window direction must be a sign')
+        self.direction=direction
+        self.front=front
         self.m=m
         self.x,self.z,self.r=opening
         self.xb,self.yb,self.zb=m.base_zero[:3,3]
@@ -71,6 +75,8 @@ class Portal:
         self.tilt=atan2(self.rise,self.forearm)
         self.tool_length=np.linalg.norm(m.mount[:3,:3]@m.physical_tip+m.mount[:3,3]-p[4])
         self.calls=0;self.check=check
+    def aim(self,theta):
+        return self.sign*(pi-theta if self.direction>0 else theta)
     def allowed(self,q):
         if q is None or not ((q>=self.lo)&(q<=self.hi)).all():return False
         self.calls+=1
@@ -84,7 +90,7 @@ class Portal:
         beta=asin((h-z)/self.link)+self.tilt
         rho=u+self.link*cos(beta-self.tilt)
         if rho<=abs(self.distance-y):return
-        a=self.sign*(pi-asin((self.distance-y)/rho))
+        a=self.aim(asin((self.distance-y)/rho))
         rail=(x+rho*cos(a)-self.xb)/m.rail_sign
         if not self.lo[0]<=rail<=self.hi[0] or not self.lo[1]<=a<=self.hi[1]:return
         q=np.array([rail,a,b,beta-b,0.,0.,roll])
@@ -103,13 +109,13 @@ class Portal:
     def probe(self,seed,count):
         s=self.sign; r=self.r
         for u in qmc.Sobol(8,seed=seed).random_base2(count):
-            z=self.z+r*(.2-1.3*u[0]);x=self.x+r*(-.45+1.95*u[1])
+            z=self.z+r*(.2-1.3*u[0]);x=self.x+self.direction*r*(-.45+1.95*u[1])
             # Sample a cone aimed inwards, allowing both axial and oblique entries.
             rise=.15+.8*u[2]
-            skew=.9*u[3]-.15
+            skew=self.direction*(.9*u[3]-.15)
             outside=self.tool_length*(.75-.24*u[4])
             b=.48*(u[5]-.5)
-            roll=s*(pi/3 if u[6]<.5 else -2*pi/3)
+            roll=self.direction*s*(pi/3 if u[6]<.5 else -2*pi/3)
             axis=(-skew,-s,rise)
             a=self.inverse(x+outside*skew,outside,z-outside*rise,b,axis,roll)
             if a is None:continue
@@ -126,6 +132,22 @@ class Portal:
     def outside(self,start):
         """Fold outside the longer free end and transfer along the rail."""
         s=self.sign
+        # When the aperture is approached from the opposite rail end, first
+        # fold on that end. A shorter rail may not allow the usual long sweep.
+        if self.direction<0 or self.front:
+            ends=self.xb+self.m.rail_sign*np.asarray([self.lo[0],self.hi[0]])
+            index=np.argmin(ends) if self.direction>0 else np.argmax(ends)
+            at=start.copy()
+            at[0]=(self.lo[0],self.hi[0])[index]
+            if not self.allowed(at) or not self.edge(start,at,.06):
+                return
+            for angle in [2.87,2.74,2.47]:
+                for bend in [-.58,-.4,-.24,-.09,.0]:
+                    for j3 in [.5,-.05,1.1]:
+                        end=np.array([at[0],self.aim(pi-angle),bend,j3,0.,0.,0.])
+                        if self.allowed(end) and self.edge(at,end,.06):
+                            return [start,at,end] if not np.array_equal(at,start) else [start,end]
+            return
         side=self.hi[1] if s>0 else self.lo[1]
         for b in [-.12,-.19,-.06,.0,.06]:
             pre=np.array([self.lo[0],0.,self.lo[2]*(-b),self.hi[3]*.995,
@@ -163,8 +185,8 @@ class Portal:
                     for turn,pitch in [(1.25,-.6),(.6,.15),(1.5,0.),(.1,.4)]:
                         seq=[]
                         for theta in np.linspace(first,last,max(3,int((last-first)/.05)+2)):
-                            q=self.shaft(self.sign*(pi-theta),b,self.x+i*radius,self.z+j*radius,
-                                         self.sign*turn,pitch)
+                            q=self.shaft(self.aim(theta),b,self.x+self.direction*i*radius,self.z+j*radius,
+                                         self.direction*self.sign*turn,pitch)
                             if not self.allowed(q):break
                             seq.append(q)
                         else:
@@ -213,8 +235,8 @@ class Portal:
         keep=[]
         for u in qmc.Sobol(6,seed=91).random_base2(11):
             theta=a0+self.r/self.forearm*(u[0]*1.6-.7)
-            q=self.shaft(self.sign*(pi-theta),u[1]*.26-.16,self.x+(1.5*u[2]-.35)*self.r,
-                         self.z+self.r*(u[3]*.9-.8),self.sign*(1+u[4]*.7),-1.6+.9*u[5])
+            q=self.shaft(self.aim(theta),u[1]*.26-.16,self.x+self.direction*(1.5*u[2]-.35)*self.r,
+                         self.z+self.r*(u[3]*.9-.8),self.sign*self.direction*(1+u[4]*.7),-1.6+.9*u[5])
             if self.allowed(q):
                 keep.append(q)
                 if len(keep)>=32:break
@@ -246,7 +268,7 @@ def strokes(p,curves,limit,cap=3,*,upper_seed=None):
     """Propose ordered strokes. Supply upper_seed for high sidewall targets."""
     m=p.m
     upper=upper_seed is not None
-    ref=p.x+p.tool_length
+    ref=p.x+p.direction*p.tool_length
     work=sorted(curves,key=lambda k:abs(np.mean(curves[k],axis=0)[0]-ref))
     knots=[(k,len(curves[k])//2)for k in work[:limit]]
     targets=np.asarray([curves[k][j]for k,j in knots],float)
@@ -254,14 +276,14 @@ def strokes(p,curves,limit,cap=3,*,upper_seed=None):
     solved=set()
     for u in qmc.Sobol(5,seed=upper_seed if upper else 317).random_base2(10 if upper else 9):
         if upper:
-            x=p.x+p.r*(1.8*u[0]-.42)
+            x=p.x+p.direction*p.r*(1.8*u[0]-.42)
             z=p.z+p.r*(.48-1.12*u[1])
-            beta=p.sign*(pi/2+u[2]*.42-.08)
+            beta=p.sign*(pi/2+p.direction*(u[2]*.42-.08))
             bend=u[3]*.41-.055
         else:
-            x=p.x+p.r*(1.35*u[0]-.25)
+            x=p.x+p.direction*p.r*(1.35*u[0]-.25)
             z=p.z+p.r*(.1-.72*u[1])
-            beta=p.sign*(pi/2+u[2]*.53)
+            beta=p.sign*(pi/2+p.direction*u[2]*.53)
             bend=u[3]*.54+.12
         q=p.shaft(beta,bend,x,z,0.,0.)
         if q is None:continue

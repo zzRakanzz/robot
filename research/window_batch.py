@@ -13,6 +13,7 @@ from glueplan.rail_seeds import follow_target
 from glueplan.route_recovery import follow_seed, recover_trip
 from glueplan.wrist_reservation import branches
 from stroke_repair import repair_process
+from bridge_local import repair_bridge
 from aperture import shorten, Portal, strokes
 
 def through(nodes, modes, arm, allowed, *, budget=4400, seed=299):
@@ -113,9 +114,9 @@ def transfer(target, modes, tools, margin, *, limit=14):
             return dict(process=dict(q7=result['q7'],source_u=result['u']),tool=tool)
 
 
-def _candidates(robot, opening, plane, curves, tools, margin):
+def _candidates(robot, opening, plane, curves, tools, margin, *, direction=1):
     def portal(t):
-        return Portal(tools[t], opening, plane, lambda q:margin(t,q)>=.001)
+        return Portal(tools[t], opening, plane, lambda q:margin(t,q)>=.001, direction=direction)
 
     ordered = sorted(tools, key=lambda t:abs(1-tools[t].spray_axis[2]))
     primary = ordered[0]
@@ -141,7 +142,8 @@ def _candidates(robot, opening, plane, curves, tools, margin):
 
 
 def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
-                         clearance, duration, *, notify=None, rounds=4):
+                         clearance, duration, *, notify=None, rounds=4,
+                         stroke_direction=1, entry_direction=1):
     """Recover selected source curves for one permitted arm and common mount.
 
     clearance(tool,q) must include the complete tool, body shifts and self
@@ -167,12 +169,17 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
     def gap(tool,q):
         return cached(tool,tuple(q))
 
-    p, primary, modes, high = _candidates(robot,opening,plane,curves,tools,gap)
+    p, primary, modes, high = _candidates(robot,opening,plane,curves,tools,gap,direction=stroke_direction)
     output = dict(trips={}, proposals={}, attempts=[], pending=list(curves),
                   missing_strokes=sorted(set(curves)-set(modes)))
     if not modes:
         return output
-    p.check = lambda q:gap(primary,q)>=.001 and p.m.process_point(q)[2][-1]>p.m.base_zero[2,3]+.07
+    alternate = entry_direction != stroke_direction
+    if alternate:
+        p=Portal(tools[primary],opening,plane,lambda q:gap(primary,q)>=.001,
+                 direction=entry_direction,front=stroke_direction<0)
+    else:
+        p.check=lambda q:gap(primary,q)>=.001 and p.m.process_point(q)[2][-1]>p.m.base_zero[2,3]+.07
     stage = p.connect(np.asarray(parked['q7'][0]),64,2200)
     if not stage:
         output['failure']='entry'
@@ -204,11 +211,16 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
             known[task]=row
         if notify:
             notify(rec)
+        if result['stage']=='connection' and method=='portal':
+            adjusted=repair_bridge(parked['q7'][0],row,tools[t],lambda q:gap(t,q),
+                                   lambda a,b:duration(t,a,b,False))
+            if adjusted:
+                return check(adjusted,'bridge_repair')
         return task in accepted
 
     def seed_group(group, seed):
         if group:
-            proposal = through(nodes,group,p.m,p.allowed,seed=seed)
+            proposal = through(nodes,group,p.m,p.allowed,seed=seed,budget=7000 if alternate else 4400)
             if proposal:
                 return check(proposal,'portal')
         return False
@@ -219,14 +231,33 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
             if all(gap(t,a+f*(b-a))>=.001 for f in (.5,.85,.15,.96,.03,.25,.75)):
                 if check(item,method):
                     return True
+                if method=='shared' and (alternate or row['task'] in broken):
+                    return False
         return False
 
-    for group in ([v for k,v in modes.items() if k in high],
-                  [v for k,v in modes.items() if len(curves[k])>=8],list(modes.values())):
+    groups=[[v for k,v in modes.items() if k in high],
+            [v for k,v in modes.items() if len(curves[k])>=8],list(modes.values())]
+    if alternate:
+        # Keep already successful prefixes and grow to adjacent tasks.
+        # A single unsuitable local shortcut cannot invalidate an aperture.
+        for i in range(rounds):
+            remainder=[modes[k] for k in modes if k not in accepted]
+            if not remainder:break
+            if not seed_group(remainder,299+i):
+                continue
+            while True:
+                previous=len(accepted)
+                for k in modes:
+                    if k in accepted or k in broken:continue
+                    branch(modes[k],18,'shared')
+                if previous==len(accepted):break
+        groups=[]
+    for group in groups:
         if seed_group(group,299):
             break
     order = sorted(modes,key=lambda k:(-np.mean(curves[k],axis=0)[2],-len(curves[k])))
-    for i in range(rounds):
+    if alternate:order=list(modes)
+    for i in range(0 if alternate else rounds):
         while True:
             previous=len(accepted)
             for k in order:
@@ -252,7 +283,7 @@ def recover_window_group(robot, opening, plane, curves, tools, parked, speeds,
             if ident==(0,0,0) or any(gap(t,q)<.001 for q in z):
                 continue
             alt=dict(row,process=dict(row['process'],q7=z.tolist()))
-            if branch(alt,70,'wrist'):
+            if branch(alt,12 if alternate else 70,'wrist'):
                 break
     output['pending']=sorted(set(curves)-set(accepted))
     return output
