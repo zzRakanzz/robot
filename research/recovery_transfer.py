@@ -31,6 +31,7 @@ def growth(a,r,k,modes,layers,counts):
         for (start,end,prop),feat in layers.joins(options,goal,arm,a.speeds):
             if not all(gap(start+f*(end-start))>=.001 for f in (.5,.85,.15,.96,.03,.25,.75)):
                 counts['blocked']+=1
+                layers.observe('recovery',feat,False)
                 continue
             counts['checked']+=1
             v=recover_trip(k,goal,parked,arm,
@@ -38,9 +39,10 @@ def growth(a,r,k,modes,layers,counts):
                 lambda u,v,on:a.edge(r,t,tuple(u),tuple(v),on),
                 anchors=0,process_hint=prop['process'],clearance_cap=.0012)
             counts[v['stage']]+=1
+            if v['stage']=='refine':break
+            layers.observe('recovery',feat,v['stage']=='static_pass')
             if v['stage']=='static_pass':
                 return dict(robot=r,proposal=prop,trip=v['trip'],seed_distance_m=float(cost))
-            if v['stage']=='refine':break
             if counts['checked']>=6:return
 
 def extend_pending(a,choices,proposals,found,notify):
@@ -55,3 +57,4 @@ def extend_pending(a,choices,proposals,found,notify):
                 proposals[r][k]=hit['proposal']
             notify(k,r,dict(counts))
             if hit:break
+    a.learning.fit('recovery')

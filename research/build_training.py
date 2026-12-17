@@ -39,10 +39,10 @@ def main():
         subprocess.run(["zig", "cc", "-shared", "-O3", "-o", "separation.dll",
                         str(research / "separation.c")], cwd=dst, check=True)
         init = sdk / "__init__.py"
-        write(init, init.read_text("utf8").replace("0.1.13.dev50", "0.1.13.dev52").rstrip()
+        write(init, init.read_text("utf8").replace("0.1.13.dev50", "0.1.13.dev53").rstrip()
               + '\nfrom .training_api import train_station\n__all__.append("train_station")\n')
         config = root / "pyproject.toml"
-        text = config.read_text("utf8").replace("0.1.13.dev50", "0.1.13.dev52")
+        text = config.read_text("utf8").replace("0.1.13.dev50", "0.1.13.dev53")
         text = text.replace('dependencies = []', 'dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2", "python-fcl>=0.7,<0.8", "ortools>=9.10,<10"]')
         text = text.replace('glueplan = ["_engine/', 'glueplan = ["_training/separation.dll", "_engine/')
         write(config, text)
@@ -50,7 +50,7 @@ def main():
         write(root / "setup.cfg", "[bdist_wheel]\nplat_name = win_amd64\n")
         subprocess.run([sys.executable, "-m", "build", "--wheel", "--no-isolation", "--outdir",
                         str(research.parent / "dist")], cwd=root, check=True)
-        wheel = research.parent / "dist/glueplan_sdk-0.1.13.dev52-py3-none-win_amd64.whl"
+        wheel = research.parent / "dist/glueplan_sdk-0.1.13.dev53-py3-none-win_amd64.whl"
         with ZipFile(wheel) as package:
             assert package.read("glueplan/_training/separation.dll") == (dst / "separation.dll").read_bytes()
             assert package.read("glueplan/training_api.py") == (research / "training_api.py").read_bytes()
