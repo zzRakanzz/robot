@@ -242,26 +242,34 @@ class Portal:
         return arrival[:len(arrival)-min(len(path),16)+k]+res+lanes[h][1:],net.ranked,net.changed
 
 
-def strokes(p,curves,limit,cap=3):
+def strokes(p,curves,limit,cap=3,*,upper_seed=None):
+    """Propose ordered strokes. Supply upper_seed for high sidewall targets."""
     m=p.m
-    """Generate ordered proposals on prefiltered opposite-side curves for the axial outlet."""
+    upper=upper_seed is not None
     ref=p.x+p.tool_length
     work=sorted(curves,key=lambda k:abs(np.mean(curves[k],axis=0)[0]-ref))
     knots=[(k,len(curves[k])//2)for k in work[:limit]]
     targets=np.asarray([curves[k][j]for k,j in knots],float)
     if not len(knots):return
     solved=set()
-    for u in qmc.Sobol(5,seed=317).random_base2(9):
-        x=p.x+p.r*(1.35*u[0]-.25)
-        z=p.z+p.r*(.1-.72*u[1])
-        beta=p.sign*(pi/2+u[2]*.53)
-        q=p.shaft(beta,u[3]*.54+.12,x,z,0.,0.)
+    for u in qmc.Sobol(5,seed=upper_seed if upper else 317).random_base2(10 if upper else 9):
+        if upper:
+            x=p.x+p.r*(1.8*u[0]-.42)
+            z=p.z+p.r*(.48-1.12*u[1])
+            beta=p.sign*(pi/2+u[2]*.42-.08)
+            bend=u[3]*.41-.055
+        else:
+            x=p.x+p.r*(1.35*u[0]-.25)
+            z=p.z+p.r*(.1-.72*u[1])
+            beta=p.sign*(pi/2+u[2]*.53)
+            bend=u[3]*.54+.12
+        q=p.shaft(beta,bend,x,z,0.,0.)
         if q is None:continue
         T=m.transforms(q)[3];w=T[:3,:3]@m.pivots[4]+T[:3,3]
         size=np.linalg.norm((m.mount[:3,:3]@(m.physical_tip+m.virtual_extension_m*m.spray_axis)+m.mount[:3,3])-m.pivots[4])
         cost=abs(np.linalg.norm(targets-w,axis=1)-size)
-        for i in cost.argsort()[:5]:
-            if cost[i]>.095:break
+        for i in cost.argsort()[:8 if upper else 5]:
+            if cost[i]>(.049 if upper else .095):break
             k,j=knots[i]
             if k in solved:continue
             d=T[:3,:3].T@(targets[i]-w)

@@ -2,6 +2,32 @@
 
 本目录用于开发测试。工程接入请按[交接说明](../ENGINEER_HANDOFF.md)选择版本。根目录的安装包保持不变。
 
+## 成组恢复与四机复核
+
+[window_batch.py](window_batch.py) 与 [prefix.py](prefix.py) 供 Python 开发测试。安装下方 dev50 后进入 research 目录，执行 `python -m unittest test_window_batch test_aperture test_passage`。这组研究函数要由调用方显式使用。正式 EXE 和默认 solve_fleet 流程沿用原版。
+
+- 将原始有序 XYZ 曲线按当前机器人的准入条件和同一车窗分组。每条胶路保留原开胶方向。相邻曲线只提供逆解初值。候选喷口须属于同一机械臂的同一实体装配。
+- 从已注册的工作区域选择开口。先用轴向喷口求解，再对高位任务尝试不同喷口和腕姿。局部连接失败后，在本次通过的关胶路线中搜索可共用的起始段。若使用等效腕姿，每个点的工具变换须相同，仍要重查实体净距。
+- `recover_window_group` 的 clearance(tool, q) 输入喷口标识与七轴状态，返回自碰和车身各位移条件下的最小净距或保守下界，单位为米。duration(tool, a, b, gun) 返回已通过速度检查的段时长，无法满足速度限制时应抛出异常。speeds 依次是 E1 速度和六轴角速度，单位为 m/s 和 rad/s。该接口采用 1 mm 实体间隙、1.5 mm 虚拟末端位置容差，基于原始曲线点序检查插值轨迹。
+- 输出 trips 为本次完成进场、沿胶及退出检查的单臂路线，pending 保留未完成任务，missing_strokes 列出尚未得到沿胶候选的任务。attempts 记录连接与复核结果。proposals 可供复算。通过记录只适用于本次输入、净距函数和时间参数。
+- `add_excursions` 只接收当前四机时间表 pending 中的任务。调用方须确保工站一致、同一实体喷头、允许换序和中途不回位。base 需要提供 paths 和 pending。pose 与 distance 使用 SDK 的全装配放置和机间距离接口。新增路线先做启动预约，再合入原时间表，每个指令节点和不超过 25 ms 的中间时刻都要复核机间净距。失败返回 None。默认不改动原等待，只有调用方传入 movable(paths) 时，才可释放其列出的非工艺等待。算法输出的七轴位置按 E1、J1 至 J6 排列，单位为米和弧度。
+
+```python
+from window_batch import recover_window_group
+from prefix import add_excursions
+
+result = recover_window_group(
+    robot_id, opening, plane, permitted_curves, registered_tools,
+    park_hold, speeds, clearance, duration)
+if result["trips"]:
+    merged = add_excursions(
+        base, {robot_id: list(result["trips"].values())}, pose, distance)
+    if merged is not None:
+        print(merged["report"]["makespan_s"], merged["pending"])
+```
+
+试验记录。2.8 m 行程下，从工站原始输入独立求解后侧高位的 10 条胶路，其中 8 条通过快速静态筛查及共同时间复核。每侧 4 条、其余两机待机，末机回位 65.223 s。该小组用于考察跨侧穿窗和换喷口，不能外推整车结果。
+
 ## 从工站几何生成关胶穿窗候选
 
 [aperture.py](aperture.py) 使用 dev50 研究接口。在 research 目录执行 `python -m unittest test_aperture test_passage`。车身、初始七轴位置、外轴上下限和开胶曲线全部由调用方提供。解析几何部分面向现有 ABB 机械臂、沿车身 X 轴平移且基座局部 X 反向的安装方式。所有长度用米，角度用弧度。
