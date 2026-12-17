@@ -181,3 +181,26 @@ def synchronize(paths, pose, distance, *, horizon, common_s=0., rounds=48,
             # Refresh the crossing-order hints with the new parameters too.
             if learning and i+1<rounds:
                 learning.hints(clock)
+
+def improve_schedule(paths, prior, pose, distance, *, probe=None, notify=None, learning=None):
+    """Keep coverage fixed. Try exchanging complete excursions at identical park poses."""
+    if not prior or not prior['report']['passed'] or len(paths)<2:
+        return prior
+    if not any(len(_blocks(p))>2 for p in paths.values()):
+        return prior
+    if any(p['q7'][0]!=p['q7'][-1] or any(e['phase'] not in ('air','glue','exit')
+               for e in p['events']) for p in paths.values()):
+        return prior
+    horizon=prior['report']['makespan_s']
+    longest=min(max((e['end']-e['start'] for e in p['events'] if e['phase']=='glue'),
+                    default=0.) for p in paths.values())
+    overlap=.2 if longest>=.2 else 0.
+    candidate=synchronize(paths,pose,distance,horizon=horizon,common_s=overlap,
+            probe=probe,notify=notify,learning=learning,order_limit=8,reviews=4,rounds=16)
+    if not candidate or not candidate['report']['passed']:
+        return prior
+    from glueplan.fleet_export import execution_summary
+    def score(result):
+        metrics=execution_summary(result['paths'])['execution_metrics']
+        return metrics['makespan_s'],-metrics['simultaneous_all_s']
+    return min((prior,candidate),key=score)

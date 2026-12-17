@@ -164,6 +164,7 @@ def solve(a,folder,log,*,passes=1):
     from window_batch import recover_window_group
     openings,choices=prepare(a,folder,log)
     found={r:{} for r in a.regs}
+    proposals={r:{} for r in a.regs}
     pending=set(a.curves)
     save(folder/'search.json',dict(openings=openings,choices=choices))
     for attempt in range(passes):
@@ -186,10 +187,24 @@ def solve(a,folder,log,*,passes=1):
             a.learning.fit('recovery')
             save(folder/f'search-{attempt}-{r}-{i}-{d}-{e}.json',rec)
             found[r].update(rec['trips'])
+            for k,v in rec.get('proposals',{}).items():
+                if k in rec['trips']:proposals[r][k]=v
             pending.difference_update(rec['trips'])
             log('recovered',r,len(rec['trips']),'remaining',len(pending))
             save(folder/'progress.json',dict(pending=sorted(pending),
                 static_pass={who:list(rows)for who,rows in found.items()},joint_verified=False))
+    if pending and passes>1:
+        from recovery_transfer import extend_pending
+        evidence=[]
+        def record(k,r,counts):
+            log('transfer',k,r,counts)
+            evidence.append(dict(task=k,arm=r,counters=counts))
+            if k in found[r]:
+                pending.remove(k)
+                save(folder/'progress.json',dict(pending=sorted(pending),
+                    static_pass={who:list(rows) for who,rows in found.items()},joint_verified=False))
+        extend_pending(a,choices,proposals,found,record)
+        save(folder/'extension.json',evidence)
     return found
 
 
@@ -259,6 +274,9 @@ def run(source,folder,passes,prior=None,model_dir=None):
             log('launch_search')
             result=releases(paths,a.pose,a.distance,probe=(a.direct,a.separation),notify=log)
         if result and result['report']['passed']:
+            from simultaneous import improve_schedule
+            result=improve_schedule(paths,result,a.pose,a.distance,probe=(a.direct,a.separation),
+                notify=log,learning=Coordination(a.learning,a.physical))
             actual=[(e['task'],r)for r,p in result['paths'].items()for e in p['events']
                     if e['phase']=='glue']
             if sorted(actual)!=sorted(owner.items()):raise ValueError('Task coverage changed')
@@ -294,7 +312,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('station',type=Path)
     parser.add_argument('folder',type=Path)
-    parser.add_argument('--passes',type=int,default=2,help='Maximum eligible arms tried per curve')
+    parser.add_argument('--passes',type=int,default=2,help='Direct arm trials per curve. With multiple passes, also transfer from all eligible arms in this run.')
     weights=parser.add_mutually_exclusive_group()
     weights.add_argument('--cold',action='store_true',help='Isolate this study from the station model library')
     weights.add_argument('--model-dir',type=Path,help='Maintain the latest weights per station automatically')
