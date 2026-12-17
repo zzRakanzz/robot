@@ -225,14 +225,14 @@ def export(a,folder,paths):
         out.writerows(sorted(events))
 
 
-def run(source,folder,passes,prior=None):
+def run(source,folder,passes,prior=None,model_dir=None):
     start=perf_counter()
     def log(*args):
         print(round(perf_counter()-start,2),*args,flush=True)
     folder.mkdir(parents=True,exist_ok=True)
     if any(folder.iterdir()) or passes<1:raise ValueError('Require empty destination and positive passes')
     a=Installation(source,folder)
-    a.learning=Learning(folder,a.identity,prior)
+    a.learning=Learning(folder,a.identity,prior,model_dir)
     stats=dict(identity=a.identity,active=len(a.curves),deferred=a.deferred,
           initial=a.initial,rails={r:v['fixed_e1_interval_m']for r,v in a.regs.items()},
           preparation_s=perf_counter()-start,controller_certified=False)
@@ -272,6 +272,8 @@ if __name__=='__main__':
     parser.add_argument('station',type=Path)
     parser.add_argument('folder',type=Path)
     parser.add_argument('--passes',type=int,default=2,help='Maximum eligible arms tried per curve')
-    parser.add_argument('--learn-from',type=Path,help='Same station weights.npz, without any solved paths')
+    weights=parser.add_mutually_exclusive_group()
+    weights.add_argument('--model-dir',type=Path,help='Maintain the latest weights per station automatically')
+    weights.add_argument('--learn-from',type=Path,help='Same station weights.npz, without any solved paths')
     args=parser.parse_args()
-    run(args.station,args.folder,args.passes,args.learn_from)
+    run(args.station,args.folder,args.passes,args.learn_from,args.model_dir)

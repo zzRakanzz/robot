@@ -51,3 +51,20 @@ class TestLearning(unittest.TestCase):
             return model.history({'A':p,'B':path},'A','B',[1.3],[1.3])
         self.assertEqual(history(p).shape,(1,8,16))
         np.testing.assert_array_equal(history(p),history(q))
+
+    def test_automatic_station_library(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            root=Path(tmp)
+            bank=root/'models'
+            for n in (1,2):
+                folder=root/str(n)
+                folder.mkdir()
+                st=Learning(folder,'a'*64,model_dir=bank)
+                self.assertEqual(st.start['allocation'],n-1)
+                for i in range(10):st.observe('allocation',np.array([i*.5,1.]),i<5)
+                st.fit('allocation')
+                self.assertEqual(len(list(bank.rglob('*.npz'))),1)
+            other=Learning(root,'b'*64,model_dir=bank)
+            self.assertFalse(other.models)
+            self.assertFalse(Learning(root,'a'*64).models)
+            self.assertEqual(Learning(root,'a'*64,model_dir=bank).start['allocation'],2)

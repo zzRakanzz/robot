@@ -42,6 +42,17 @@ python -B -u cold_station.py D:\inputs\station.zip D:\results\run02 --learn-from
 
 可用 `python -B -m unittest test_station_learning` 检查网络参数更新、跨工站隔离、序列历史截止时刻和样本不足时的行为。未附带任何实际车型的权重、轨迹或人工作业数据。正式控制程序和 EXE 不在本目录变更范围。
 
+### 固定模型目录
+
+在工程软件中，将下例的 D:\models 作为长期保留的模型目录。每次求解给一个空结果目录，并使用同一个模型目录。工站标识来自 SDK 导入结果。第一次从零训练，同一工站再次启动时自动读取上次保存的参数。其他工站单独保存。程序每次更新后只保留该标识最新的权重，求解结果副本仍在对应结果目录下。
+
+```powershell
+python -B -u cold_station.py D:\inputs\station.zip D:\results\trial01 --model-dir D:\models
+python -B -u cold_station.py D:\inputs\station.zip D:\results\trial02 --model-dir D:\models
+```
+
+仅允许一个进程同时更新同一工站的模型目录。检查 training.json 中的 previous 与 revision 即可区分首次训练和继续更新。指定某个权重文件时用 --learn-from，二者互斥。独立求解实验不传这两个选项。
+
 ## 与人工编程顺序比较
 
 `python order_study.py source_station.json fleet.json endpoints.csv` 读取同一工站的源任务和已核验四机时间表，固定胶路点序，计算各臂相邻胶路终点到起点的直线距离。只比较相同任务集合。对两种归属分别求一次以距离为代价的有向顺序，作为转场候选。输出不含进退场轨迹和共同时间核验，不能用该距离换算现场节拍。

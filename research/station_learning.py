@@ -53,7 +53,7 @@ def learn(X,y,previous=None,steps=100):
 class Learning:
     """Only an explicit continuation imports weights from an identical installation."""
     heads=('allocation','recovery','coordination')
-    def __init__(self,folder,identity,prior=None):
+    def __init__(self,folder,identity,prior=None,model_dir=None):
         self.folder=Path(folder)
         self.identity=identity
         self.models={}
@@ -62,6 +62,13 @@ class Learning:
         self.observed=dict.fromkeys(self.heads,0)
         self.pending=dict.fromkeys(self.heads,0)
         self.stats={k:dict(scored=0,changed=0)for k in self.heads}
+        self.library=None
+        if model_dir is not None:
+            if prior is not None:raise ValueError('Choose one weight source')
+            if len(identity)!=64 or any(v not in '0123456789abcdef' for v in identity):
+                raise ValueError('Expected a station SHA-256 identity')
+            self.library=Path(model_dir)/identity/'weights.npz'
+            if self.library.is_file():prior=self.library
         if prior is not None:
             with np.load(prior,allow_pickle=False)as f:
                 if str(f['identity'])!=identity:raise ValueError('Different station identity')
@@ -82,6 +89,11 @@ class Learning:
         tmp.replace(self.folder/'weights.npz')
         status=dict(identity=self.identity,previous=self.start,revision=self.revisions,
                     observations=self.observed,decisions=self.stats)
+        if self.library is not None and self.models and self.revisions!=self.start:
+            self.library.parent.mkdir(parents=True,exist_ok=True)
+            temp=self.library.with_suffix('.writing')
+            temp.write_bytes((self.folder/'weights.npz').read_bytes())
+            temp.replace(self.library)
         tmp=self.folder/'training.writing'
         tmp.write_text(json.dumps(status,allow_nan=False,indent=1),encoding='utf8')
         tmp.replace(self.folder/'training.json')
