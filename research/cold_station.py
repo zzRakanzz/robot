@@ -256,6 +256,9 @@ def solve(a,folder,log,*,passes=1,state=None,start=None):
                 save(folder/'progress.json',dict(pending=sorted(pending),
                     static_pass={who:list(rows) for who,rows in found.items()},joint_verified=False))
         extend_pending(a,choices,proposals,found,record)
+        if pending:
+            from end_recovery import recover_ends
+            recover_ends(a,openings,choices,found,record)
         save(folder/'extension.json',evidence)
     return found
 
