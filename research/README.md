@@ -2,6 +2,24 @@
 
 本目录用于开发测试。工程接入请按[交接说明](../ENGINEER_HANDOFF.md)选择版本。根目录的安装包保持不变。
 
+## 穿窗通道复用与关胶时序优化
+
+[passage.py](passage.py) 是基于 dev50 的研究接口。安装下文 SDK 后，在 research 目录执行 `python -m unittest test_passage`。无需修改 EXE 或重新安装工程版。此接口接收求解器生成的动作，不附带任何车型、胶路编号、轨迹或人工站位。自动生成车窗初始候选的研究脚本仍在本地试验。
+
+1. `roll_bridge(left, right, angles, bounds, edge_clear)` 在两个关胶姿态之间尝试绕第六轴转动工具。轴序为 E1、J1 至 J6，单位为米和弧度。angles 由调用方给出，bounds 为七组上下界，edge_clear 必须检查连杆和完整喷头在每段运动中的车身与自碰间隙。成功返回两个中间点，失败返回 None。沿胶姿态和胶路方向保持不变。
+2. `shared_passage(trips)` 接收同一台机械臂已经核验的闭合单条路线。每条包含 time_s、q7 和 events，事件依次为 air、glue、exit。仅适用于允许自由排序、无需中间回位、使用同一实体工具的任务组。连接只发生在完全相同的关胶七轴位置。以两条胶路可省去的往返时间作为有向边权，12 条以内用子集动态规划求最大累计节省，较大的组用贪心扩展。返回组合指令、顺序及节省时间。组合结果需要重新排程并作多机复核。
+3. `retime_passage(fleet, movable, pose, distance)` 的输入必须包含 paths 和已通过的 report。movable 按机器人编号列出允许重新安排的等待事件下标。只允许释放无任务标签、静止且工艺允许移动的等待，禁止释放工艺停留或设备互锁。pose 和 distance 与 SDK 的 check_peers 接口一致。算法在成对进度图中求通行顺序，将核验失败的时刻反馈为新的先后约束。仅在全部机器人对复核通过且完工时间缩短时返回新方案。对照实验遍历所有指令节点，时间采样间隔不超过 25 ms。
+
+```python
+from passage import shared_passage, retime_passage
+
+route, stats = shared_passage(reviewed_trips)
+# 将 route 接入共同时间表并通过 SDK 的 check_peers 后，再调用下行
+updated = retime_passage(reviewed_fleet, releasable_indices, pose, distance)
+```
+
+**研究数据**　2.8 m 行程的同一组 149 条候选中，分别有 9 条和 10 条共用两侧通道。保持任务、指令运动和沿胶顺序不变，重排等待后，末机回位时间由 310.066 s 降为 252.627 s，三台同时开胶 4.569 s，四台同时开胶 0 s。六对机器人最小采样净距 7.899 mm。该组基于以前的 130 条时间表增量构建，部分新路线仍待原车身检测器复核。实验数据不计为空目录独立求解结果。
+
 ## 安装 0.1.13.dev50
 
 将 [dev45 源码](../glueplan_sdk-0.1.13.dev45-source.zip) 解压至空目录，把[合并补丁](dev50-recovery.patch)放在上一级。在新的 Python 环境中进入包含 pyproject.toml 的目录。无须安装历史补丁。
