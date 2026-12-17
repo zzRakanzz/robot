@@ -1,6 +1,6 @@
 # 从工站 ZIP 求解闭门车身连续涂胶路线
 
-## Windows 研究版 SDK 0.1.13.dev53
+## Windows 研究版 SDK 0.1.13.dev54
 
 候选版将工站导入、三项在线学习、七轴路线计算、四机共同时间表和事件导出纳入一次 Python 调用。下方提供的安装包构建方法使用本仓库的源码。现有 EXE 和正式版下载分开管理。
 
@@ -14,7 +14,7 @@ python research/build_training.py
 **调用端**只需安装生成的 Windows wheel 及其依赖。无需下载研究源码、手动应用补丁或安装编译器。请使用常规的 64 位 CPython 环境，在工程软件的后台工作线程或独立进程中调用。安装与运行使用同一解释器。
 
 ```powershell
-python -m pip install .\dist\glueplan_sdk-0.1.13.dev53-py3-none-win_amd64.whl
+python -m pip install .\dist\glueplan_sdk-0.1.13.dev54-py3-none-win_amd64.whl
 python -m pip check
 ```
 
@@ -369,3 +369,31 @@ python -m unittest discover -s tests -p test_stroke_batch.py
 三个网络各自采用类别平衡的交叉熵。首次拟合 100 步，后续更新 25 步。每次拟合保留本轮最近 2048 条观测，正负样本均达到三条才更新。恢复网络每收集 64 条样本尝试一次更新，并在阶段结束时处理剩余样本。后期从相邻胶路迁移腕姿时，直连干涉与完整复核失败计入负样本，完整通过计入正样本。仍待细化的沿胶轨迹和没有尝试的候选不参与连接监督。
 
 同一工站持续优化时，每次指定新的结果目录和相同的 `model_dir`。程序按工站摘要读取并保存 `weights.npz`，同一工站同时只运行一个写入任务。独立实验使用 `cold=True`，省略 `model_dir` 和 `prior`。检查 `training.json` 中的 previous、revision 和 observations，可区分载入权重、实际更新和仅采集样本三种情况。续训由下一次调用触发。权重更新是否改善覆盖率或节拍，需要比较相同输入和相同任务集合的结果。
+
+## 中断后接着求解
+
+首次独立实验使用空目录。工站 ZIP 应保留到任务完成。
+
+```python
+from glueplan import train_station
+
+source = r"D:\stations\example.zip"
+job = r"D:\jobs\example-01"
+result = train_station(source, job, passes=2, cold=True)
+```
+
+若工作进程意外退出，确认该任务已停止，目录中有 `checkpoint.json` 且没有 `summary.json`，再单独执行下面一行。保持 SDK 版本、工站输入、求解轮数和权重来源不变。
+
+```python
+result = train_station(source, job, passes=2, cold=True, resume=True)
+```
+
+| 方式 | 结果目录 | 可读取的训练与路线信息 |
+|---|---|---|
+| 独立求解 | 新目录 | 从工站数据开始，不读取以前任务的权重和路线 |
+| 同轮恢复 | 中断的原目录 | 读取该任务最后完成分组的参数、训练样本、已验单臂路线和已完成的转场 |
+| 跨轮续训 | 新目录 | 指定相同的 model_dir，读取该工站上次保存的权重，重新生成路线 |
+
+工站准备结束、每个窗口分组结束、追加恢复结束及各臂转场完成后都会更新断点。中断时正在计算的分组、尚未完成的追加恢复或共同时间排程需要重新执行。首个断点生成前中断时换用新的空目录。保留完整任务目录，包括解包工站与各分组文件。恢复时核对输入摘要和已登记文件的散列值。
+
+完成后查看 `summary.json` 中的 `resumed`、`joint_verified`、`scheduled` 和 `pending`。恢复任务的 `wall_s` 累计到最后断点，再加恢复后的计算时间，不含停机等待及上次断点后未保存的计算。统计整次试验的实际用时时，应另记每次进程的起止时间。完整批次的交付依据是共同时间核验记录，单臂路线数量仅供跟踪进度。

@@ -5,12 +5,12 @@ import subprocess
 import sys
 
 
-def train_station(source, folder, *, passes=2, model_dir=None, cold=False, prior=None):
+def train_station(source, folder, *, passes=2, model_dir=None, cold=False, prior=None, resume=False):
     """Import, train and plan, writing an isolated result under folder.
 
     This blocking call needs the Windows training wheel installed in the worker's
     environment. Different vehicles can run sequentially in the same host.
-    Use a new output folder per call and one writer per station model library.
+    Use resume=True only for an interrupted job. Use a fresh folder for new jobs and one writer per station model library.
     """
     if sum([bool(cold), model_dir is not None, prior is not None]) > 1:
         raise ValueError("Choose one initialization mode")
@@ -24,5 +24,7 @@ def train_station(source, folder, *, passes=2, model_dir=None, cold=False, prior
         cmd.extend(["--model-dir", str(Path(model_dir).resolve())])
     elif prior is not None:
         cmd.extend(["--learn-from", str(Path(prior).resolve())])
+    if resume:
+        cmd.append("--resume")
     subprocess.run(cmd, check=True)
     return json.loads((job / "summary.json").read_bytes())

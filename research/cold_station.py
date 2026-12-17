@@ -1,5 +1,6 @@
 """Cold ZIP experiment with one registered ABB installation per Python process."""
 import csv
+import hashlib
 from functools import lru_cache
 import json
 import os
@@ -160,13 +161,56 @@ def prepare(a,folder,log):
     return openings,choices
 
 
-def solve(a,folder,log,*,passes=1):
+def digest(file):
+    with file.open('rb') as f:
+        return hashlib.file_digest(f,'sha256').hexdigest()
+
+
+def checkpoint(folder,state,learning,start):
+    # Commit weights, sample history and route file hashes at the same boundary.
+    state['elapsed_s']=state['previous_s']+perf_counter()-start
+    state['learning']={k:getattr(learning,k) for k in
+                       ('models','cache','revisions','pending','observed','stats','start')}
+    save(folder/'checkpoint.json',state)
+
+
+def restore(folder,config):
+    if (folder/'summary.json').exists():
+        raise ValueError('Completed job: use a new folder')
+    state=read(folder/'checkpoint.json')
+    if state['config']!=config:raise ValueError('Different job configuration')
+    for name,expected in state['files'].items():
+        if Path(name).name!=name or digest(folder/name)!=expected:
+            raise ValueError('Checkpoint file changed: '+name)
+    state['previous_s']=state['elapsed_s']
+    return state
+
+
+def reload_learning(learning,values):
+    learning.models={head:{k:np.asarray(v) for k,v in params.items()}
+                     for head,params in values['models'].items()}
+    learning.cache={head:[(np.asarray(x),y)for x,y in samples]
+                    for head,samples in values['cache'].items()}
+    for k in ('revisions','pending','observed','stats','start'):
+        setattr(learning,k,values[k])
+
+
+def solve(a,folder,log,*,passes=1,state=None,start=None):
     from window_batch import recover_window_group
-    openings,choices=prepare(a,folder,log)
+    if state and 'search.json' in state['files']:
+        saved=read(folder/'search.json')
+        openings=saved['openings']
+        choices={k:list(map(tuple,v)) for k,v in saved['choices'].items()}
+    else:
+        openings,choices=prepare(a,folder,log)
+        save(folder/'search.json',dict(openings=openings,choices=choices))
+        if state:
+            for key in ('learning.json','observations.json','search.json'):
+                state['files'][key]=digest(folder/key)
+            checkpoint(folder,state,a.learning,start)
     found={r:{} for r in a.regs}
     proposals={r:{} for r in a.regs}
     pending=set(a.curves)
-    save(folder/'search.json',dict(openings=openings,choices=choices))
     for attempt in range(passes):
         groups_now={}
         for k,seq in choices.items():
@@ -181,11 +225,19 @@ def solve(a,folder,log,*,passes=1):
             if any(not np.array_equal(m.mount,a.physical[r].mount) for m in tools.values()):
                 raise ValueError('Distinct tool mount geometry')
             log('window',r,i,d,e,len(curves))
-            rec=recover_window_group(r,win[i],plane,curves,tools,hold(a.regs[r]),a.speeds,
-                lambda t,q:a.clear(r,t,q),lambda t,x,y,on:a.edge(r,t,tuple(x),tuple(y),on),
-                notify=lambda row:log('attempt',r,row),stroke_direction=d,entry_direction=e,learning=a.learning)
-            a.learning.fit('recovery')
-            save(folder/f'search-{attempt}-{r}-{i}-{d}-{e}.json',rec)
+            file=folder/f'search-{attempt}-{r}-{i}-{d}-{e}.json'
+            if state and file.name in state['files']:
+                rec=read(file)
+                log('restored',file.name)
+            else:
+                rec=recover_window_group(r,win[i],plane,curves,tools,hold(a.regs[r]),a.speeds,
+                    lambda t,q:a.clear(r,t,q),lambda t,x,y,on:a.edge(r,t,tuple(x),tuple(y),on),
+                    notify=lambda row:log('attempt',r,row),stroke_direction=d,entry_direction=e,learning=a.learning)
+                a.learning.fit('recovery')
+                save(file,rec)
+                if state:
+                    state['files'][file.name]=digest(file)
+                    checkpoint(folder,state,a.learning,start)
             found[r].update(rec['trips'])
             for k,v in rec.get('proposals',{}).items():
                 if k in rec['trips']:proposals[r][k]=v
@@ -240,20 +292,40 @@ def export(a,folder,paths):
         out.writerows(sorted(events))
 
 
-def run(source,folder,passes,prior=None,model_dir=None):
+def run(source,folder,passes,prior=None,model_dir=None,resume=False):
     start=perf_counter()
     def log(*args):
         print(round(perf_counter()-start,2),*args,flush=True)
     folder.mkdir(parents=True,exist_ok=True)
-    if any(folder.iterdir()) or passes<1:raise ValueError('Require empty destination and positive passes')
-    a=Installation(source,folder)
-    a.learning=Learning(folder,a.identity,prior,model_dir)
-    stats=dict(identity=a.identity,active=len(a.curves),deferred=a.deferred,
-          initial=a.initial,rails={r:v['fixed_e1_interval_m']for r,v in a.regs.items()},
-          preparation_s=perf_counter()-start,controller_certified=False)
-    save(folder/'input.json',stats)
+    if (not resume and any(folder.iterdir())) or passes<1:raise ValueError('Require empty destination and positive passes')
+    source=Path(source)
+    zipped=source.suffix.lower()=='.zip'
+    config=dict(passes=passes,sdk=glueplan.__version__,source=digest(source) if zipped else str(source.resolve()),
+                prior=digest(Path(prior)) if prior else None,library=str(Path(model_dir).resolve()) if model_dir else None)
+    state=restore(folder,config) if resume else dict(config=config,files={},previous_s=0.)
+    a=Installation(folder/'station' if resume and zipped else source,folder)
+    if resume:
+        if state['identity']!=a.identity:raise ValueError('Different station')
+        a.learning=Learning(folder,a.identity)
+        if model_dir:a.learning.library=Path(model_dir)/a.identity/'weights.npz'
+        reload_learning(a.learning,state['learning'])
+        stats=read(folder/'input.json')
+    else:
+        a.learning=Learning(folder,a.identity,prior,model_dir)
+        state['identity']=a.identity
+        stats=dict(identity=a.identity,active=len(a.curves),deferred=a.deferred,
+              initial=a.initial,rails={r:v['fixed_e1_interval_m']for r,v in a.regs.items()},
+              preparation_s=perf_counter()-start,controller_certified=False)
+        save(folder/'input.json',stats)
+        state['files']['input.json']=digest(folder/'input.json')
     log('prepared',a.identity,len(a.curves))
-    found=solve(a,folder,log,passes=passes)
+    if 'found.json' in state['files']:
+        found=read(folder/'found.json')
+    else:
+        found=solve(a,folder,log,passes=passes,state=state,start=start)
+        save(folder/'found.json',found)
+        state['files']['found.json']=digest(folder/'found.json')
+        checkpoint(folder,state,a.learning,start)
     owner={k:r for r,ts in found.items() for k in ts}
     stats.update(learning=read(folder/'learning.json'),static_pass=owner,pending=sorted(set(a.curves)-set(owner)),
                  joint_verified=False,scheduled=0)
@@ -261,8 +333,14 @@ def run(source,folder,passes,prior=None,model_dir=None):
         from simultaneous import synchronize
         paths={}
         for r,trips in found.items():
-            p,info=chain(a,r,trips,log)
-            save(folder/f'chain-{r}.json',dict(path=p,info=info))
+            file=folder/f'chain-{r}.json'
+            if file.name in state['files']:
+                p=read(file)['path']
+            else:
+                p,info=chain(a,r,trips,log)
+                save(file,dict(path=p,info=info))
+                state['files'][file.name]=digest(file)
+                checkpoint(folder,state,a.learning,start)
             paths[r]=p
         horizon=sum(p['time_s'][-1]for p in paths.values())+1.
         result=synchronize(paths,a.pose,a.distance,horizon=horizon,
@@ -287,13 +365,15 @@ def run(source,folder,passes,prior=None,model_dir=None):
     stats['training']=read(folder/'training.json')
     stats['trained_heads']=[k for k,v in stats['training']['revision'].items()
                             if v>stats['training']['previous'][k]]
-    stats.update(wall_s=perf_counter()-start)
+    stats.update(wall_s=state['previous_s']+perf_counter()-start,resumed=resume)
     save(folder/'summary.json',stats)
+    (folder/'checkpoint.json').unlink()
+    (folder/'found.json').unlink()
     log('finished',len(owner),stats['scheduled'],stats['active'])
     return stats
 
 
-def train_station(source,folder,*,passes=2,model_dir=None,cold=False,prior=None):
+def train_station(source,folder,*,passes=2,model_dir=None,cold=False,prior=None,resume=False):
     """Import and solve one new job in a fresh worker process per installation.
 
     Keep the latest parameters per registered station next to the run folders.
@@ -304,7 +384,7 @@ def train_station(source,folder,*,passes=2,model_dir=None,cold=False,prior=None)
         raise ValueError('Choose one initialization mode')
     if not cold and model_dir is None and prior is None:
         model_dir=folder.resolve().parent/'station_models'
-    return run(source,folder,passes,prior,model_dir)
+    return run(source,folder,passes,prior,model_dir,resume=resume)
 
 
 if __name__=='__main__':
@@ -317,6 +397,7 @@ if __name__=='__main__':
     weights.add_argument('--cold',action='store_true',help='Isolate this study from the station model library')
     weights.add_argument('--model-dir',type=Path,help='Maintain the latest weights per station automatically')
     weights.add_argument('--learn-from',type=Path,help='Same station weights.npz, without any solved paths')
+    parser.add_argument('--resume',action='store_true')
     args=parser.parse_args()
     train_station(args.station,args.folder,passes=args.passes,prior=args.learn_from,
-                  cold=args.cold,model_dir=args.model_dir)
+                  cold=args.cold,model_dir=args.model_dir,resume=args.resume)
